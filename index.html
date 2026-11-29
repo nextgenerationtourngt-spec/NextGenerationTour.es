@@ -834,6 +834,26 @@ footer{padding:28px 56px;display:flex;justify-content:space-between;align-items:
 <style id="ngt-catalog-duration-top">
 #experiences .xp-slide-top .xp-slide-orbit{font-size:10px;letter-spacing:1.5px!important;padding:5px 11px;line-height:1.2}
 </style>
+<style id="ngt-bespoke-style">
+/* NGT — bespoke experiences for businesses and institutions */
+.ngt-bespoke{
+ position:relative;isolation:isolate;overflow:hidden;text-align:center;
+ padding:76px 24px 80px;scroll-margin-top:72px;
+ border-top:1px solid rgba(197,170,120,.13);
+ background:radial-gradient(ellipse at 50% 0%,rgba(197,170,120,.045),transparent 66%),#080705;
+}
+.ngt-bespoke-inner{max-width:900px;margin:0 auto;}
+.ngt-bespoke-accent{width:38px;height:1px;background:#C5AA78;opacity:.65;margin:0 auto 23px;}
+.ngt-bespoke-label{font-family:'Jost',sans-serif;font-size:10px;font-weight:400;letter-spacing:3.8px;text-transform:uppercase;color:#C5AA78;margin-bottom:23px;}
+.ngt-bespoke-title{font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(35px,3.8vw,57px);font-weight:300;line-height:1.13;letter-spacing:-.8px;color:#E8E2D9;margin:0 auto 23px;max-width:850px;}
+.ngt-bespoke-title em{font-style:italic;color:#C5AA78;}
+.ngt-bespoke-desc{font-family:'Jost',sans-serif;font-size:15px;font-weight:300;line-height:1.9;letter-spacing:.12px;color:rgba(232,226,217,.78);max-width:680px;margin:0 auto 32px;}
+.ngt-bespoke-cta{display:inline-flex;align-items:center;justify-content:center;gap:16px;min-height:49px;padding:14px 28px;border:1px solid rgba(197,170,120,.55);border-radius:999px;background:transparent;color:#C5AA78;font-family:'Jost',sans-serif;font-size:10px;font-weight:400;line-height:1.5;letter-spacing:2px;text-transform:uppercase;text-decoration:none;transition:background .25s,color .25s,border-color .25s;}
+.ngt-bespoke-cta:hover{background:#C5AA78;color:#080705;border-color:#C5AA78;}
+.ngt-bespoke-cta:focus-visible{outline:2px solid #C5AA78;outline-offset:5px;}
+@media(max-width:700px){.ngt-bespoke{padding:55px 24px 60px;}.ngt-bespoke-label{letter-spacing:2.8px;margin-bottom:17px;}.ngt-bespoke-title{font-size:clamp(31px,8vw,43px);margin-bottom:20px;}.ngt-bespoke-desc{font-size:14px;line-height:1.8;margin-bottom:27px;}.ngt-bespoke-cta{font-size:9px;letter-spacing:1.5px;padding:13px 23px;}}
+@media(prefers-reduced-motion:reduce){.ngt-bespoke-cta{transition:none;}}
+</style>
 </head>
 <body>
 <nav>
@@ -843,7 +863,7 @@ footer{padding:28px 56px;display:flex;justify-content:space-between;align-items:
 <div class="nav-links">
 <a class="nav-link" data-i18n="nav_filosofia" href="#filosofia">Filosofía</a>
 <a class="nav-link" data-i18n="nav_experiencias" href="#experiences">Experiencias</a>
-<a class="nav-link" data-i18n="nav_empresas" href="/sobre-ngt/">Empresas</a>
+<a class="nav-link" data-i18n="nav_empresas" href="#empresas">Empresas</a>
 <a class="nav-link" data-i18n="nav_contacto" href="#contact">Contacto</a>
 </div>
 <div class="nav-right">
@@ -866,7 +886,7 @@ footer{padding:28px 56px;display:flex;justify-content:space-between;align-items:
 <div class="mob-nav-links">
 <a class="mob-link" data-i18n="nav_filosofia" href="#filosofia" onclick="closeMenu()">Filosofía</a>
 <a class="mob-link" data-i18n="nav_experiencias" href="#experiences" onclick="closeMenu()">Experiencias</a>
-<a class="mob-link" data-i18n="nav_empresas" href="/sobre-ngt/" onclick="closeMenu()">Empresas</a>
+<a class="mob-link" data-i18n="nav_empresas" href="#empresas" onclick="closeMenu()">Empresas</a>
 <a class="mob-link" data-i18n="nav_contacto" href="#contact" onclick="closeMenu()">Contacto</a>
 </div>
 <div class="mob-divider"></div>
@@ -981,6 +1001,17 @@ footer{padding:28px 56px;display:flex;justify-content:space-between;align-items:
  <p class="xp-coming-copy">Imágenes conceptuales de las experiencias NGT. Los espacios se anunciarán cuando estén confirmados.</p>
  </div>
 </section>
+<!-- NGT — experiencias a medida -->
+<section class="ngt-bespoke" id="empresas" aria-labelledby="ngt-bespoke-title">
+ <div class="ngt-bespoke-inner">
+  <div class="ngt-bespoke-accent" aria-hidden="true"></div>
+  <p class="ngt-bespoke-label" data-i18n="bespoke_label">Empresas e instituciones</p>
+  <h2 class="ngt-bespoke-title" id="ngt-bespoke-title" data-i18n="bespoke_title">Tu espacio. Tu marca. <em>Una experiencia única.</em></h2>
+  <p class="ngt-bespoke-desc" data-i18n="bespoke_desc">Diseñamos experiencias de realidad mixta a medida para empresas, instituciones, museos y destinos. Transformamos tus espacios, tu historia y tu identidad de marca en experiencias interactivas y memorables.</p>
+  <a class="ngt-bespoke-cta" href="#contact" onclick="var s=document.getElementById('f-exp');if(s&amp;&amp;s.options.length&gt;1)s.selectedIndex=1;"><span data-i18n="bespoke_cta">Hablemos de tu proyecto</span><span aria-hidden="true">→</span></a>
+ </div>
+</section>
+
 <!-- ══ CONTACT ══ -->
 <section class="contact" id="contact">
 <div class="contact-left">
@@ -1296,6 +1327,7 @@ fr:{
 }
 };
 
+Object.entries({"es":{"bespoke_label":"Empresas e instituciones","bespoke_title":"Tu espacio. Tu marca. <em>Una experiencia única.</em>","bespoke_desc":"Diseñamos experiencias de realidad mixta a medida para empresas, instituciones, museos y destinos. Transformamos tus espacios, tu historia y tu identidad de marca en experiencias interactivas y memorables.","bespoke_cta":"Hablemos de tu proyecto"},"en":{"bespoke_label":"Businesses and institutions","bespoke_title":"Your space. Your brand. <em>A unique experience.</em>","bespoke_desc":"We design bespoke mixed reality experiences for businesses, institutions, museums and destinations. We transform your spaces, your story and your brand identity into memorable, interactive experiences.","bespoke_cta":"Let's talk about your project"},"de":{"bespoke_label":"Unternehmen und Institutionen","bespoke_title":"Dein Raum. Deine Marke. <em>Ein einzigartiges Erlebnis.</em>","bespoke_desc":"Wir gestalten maßgeschneiderte Mixed-Reality-Erlebnisse für Unternehmen, Institutionen, Museen und Reiseziele. Wir verwandeln deine Räume, deine Geschichte und deine Markenidentität in interaktive, unvergessliche Erlebnisse.","bespoke_cta":"Über dein Projekt sprechen"},"fr":{"bespoke_label":"Entreprises et institutions","bespoke_title":"Votre espace. Votre marque. <em>Une expérience unique.</em>","bespoke_desc":"Nous concevons des expériences de réalité mixte sur mesure pour les entreprises, les institutions, les musées et les destinations. Nous transformons vos espaces, votre histoire et votre identité de marque en expériences interactives et mémorables.","bespoke_cta":"Parlons de votre projet"}}).forEach(function(pair){if(T[pair[0]])Object.assign(T[pair[0]],pair[1]);});
 function setLang(l){
   var t=T[l];if(!t)return;
   var routes={es:'/',en:'/en/',de:'/de/',fr:'/fr/'};
