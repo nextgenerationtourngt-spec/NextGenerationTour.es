@@ -851,6 +851,20 @@ footer{padding:28px 56px;display:flex;justify-content:space-between;align-items:
 @media(max-width:700px){.ngt-bespoke{padding:55px 24px 60px;}.ngt-bespoke-label{letter-spacing:2.8px;margin-bottom:17px;}.ngt-bespoke-title{font-size:clamp(31px,8vw,43px);margin-bottom:20px;}.ngt-bespoke-desc{font-size:14px;line-height:1.8;margin-bottom:27px;}.ngt-bespoke-cta{font-size:9px;letter-spacing:1.5px;padding:13px 23px;}}
 @media(prefers-reduced-motion:reduce){.ngt-bespoke-cta{transition:none;}}
 </style>
+<style id="ngt-process-refinement">
+/* NGT — process section typography and symmetric label */
+.proceso-label::after{content:'';display:block;width:28px;height:1px;background:rgba(197,170,120,.25);flex-shrink:0;}
+.proceso-label::before{flex-shrink:0;}
+.steps>.step .step-title[data-i18n],.steps>.step.step--select .step-title[data-i18n]{
+ font-family:'Cormorant Garamond',Georgia,serif!important;
+ font-size:clamp(25px,2.05vw,33px)!important;
+ font-weight:400!important;line-height:1.14!important;letter-spacing:-.25px!important;
+ color:#E8E2D9!important;margin:0 0 16px!important;
+}
+@media(max-width:700px){
+ .steps>.step .step-title[data-i18n],.steps>.step.step--select .step-title[data-i18n]{font-size:clamp(26px,6vw,30px)!important;}
+}
+</style>
 </head>
 <body>
 <nav>
@@ -936,7 +950,7 @@ footer{padding:28px 56px;display:flex;justify-content:space-between;align-items:
 <div class="proceso-header">
 <div class="proceso-left">
 <span class="proceso-label" data-i18n="proceso_label">Comment ça marche</span>
-<div class="proceso-titulo" data-i18n="proceso_titulo">Trois étapes.<br/><em>La réalité s'étend.</em></div>
+<div class="proceso-titulo" data-i18n="proceso_titulo">Trois étapes et<br/><em>votre réalité s’étend.</em></div>
 </div>
 <div class="proceso-right">
 <div class="proceso-sub" data-i18n="proceso_sub">Sans installations fixes. Sans complications. L'expérience s'active là où vous êtes.</div>
@@ -1211,7 +1225,7 @@ es:{
   sec_mision:'Nuestra misión',
   filosofia_titulo:"Llevamos la experiencia turística al <em>siguiente nivel.</em>",
   filosofia_texto:"Diseñamos experiencias de realidad mixta que dan nuevas posibilidades a museos, destinos, espacios culturales y marcas. Convertimos las visitas pasivas tradicionales en experiencias interactivas, donde el usuario descubre la historia a través de enigmas virtuales que se sintetizan con el entorno real.",
-  proceso_label:'Cómo funciona',proceso_titulo:'Tres pasos.<br/><em>La realidad se expande.</em>',proceso_sub:'Sin instalaciones fijas. Sin complicaciones. La experiencia se activa donde estás.',
+  proceso_label:'Cómo funciona',proceso_titulo:"Tres pasos y<br/><em>tu realidad se expande.</em>",proceso_sub:'Sin instalaciones fijas. Sin complicaciones. La experiencia se activa donde estás.',
   paso_01:'01',paso_02:'02',paso_03:'03',
   paso1_titulo:'Elige tu experiencia',paso1_desc:'Selecciona la experiencia XR que quieres vivir. Cada una está diseñada para activarse sobre el entorno real sin ningún tipo de instalación permanente.',
   paso2_titulo:'Ponte las gafas',paso2_desc:'El momento en que se colocan, el mundo se expande y la experiencia deja de ser pasiva y monótona. <strong>Solo quien lo experimenta lo entiende.</strong>',
@@ -1241,7 +1255,7 @@ en:{
   sec_mision:'Our mission',
   filosofia_titulo:"We take the tourism experience to the <em>next level.</em>",
   filosofia_texto:"We design mixed reality experiences that open up new possibilities for museums, destinations, cultural spaces and brands. We turn traditional passive visits into interactive experiences, where visitors uncover history through virtual puzzles that blend with the real-world environment.",
-  proceso_label:'How it works',proceso_titulo:'Three steps.<br/><em>Reality expands.</em>',proceso_sub:'No fixed installations. No complications. The experience activates where you are.',
+  proceso_label:'How it works',proceso_titulo:"Three steps and<br/><em>your reality expands.</em>",proceso_sub:'No fixed installations. No complications. The experience activates where you are.',
   paso_01:'01',paso_02:'02',paso_03:'03',
   paso1_titulo:'Choose your experience',paso1_desc:'Select the XR experience you want to live. Each one is designed to activate on the real environment without any permanent installation.',
   paso2_titulo:'Put on the headset',paso2_desc:'The moment you put them on, the world expands. <strong>Only those who experience it truly understand it.</strong>',
@@ -1271,7 +1285,7 @@ de:{
   sec_mision:'Unsere Mission',
   filosofia_titulo:"Wir bringen das Tourismuserlebnis auf das <em>nächste Level.</em>",
   filosofia_texto:"Wir gestalten Mixed-Reality-Erlebnisse, die Museen, Reisezielen, Kulturstätten und Marken neue Möglichkeiten eröffnen. Wir verwandeln traditionelle, passive Besuche in interaktive Erlebnisse, bei denen Besucher die Geschichte durch virtuelle Rätsel entdecken, die mit der realen Umgebung verschmelzen.",
-  proceso_label:'Wie es funktioniert',proceso_titulo:'Drei Schritte.<br/><em>Die Realität erweitert sich.</em>',proceso_sub:'Keine festen Installationen. Keine Komplikationen. Das Erlebnis aktiviert sich, wo du bist.',
+  proceso_label:'Wie es funktioniert',proceso_titulo:"Drei Schritte und<br/><em>deine Realität erweitert sich.</em>",proceso_sub:'Keine festen Installationen. Keine Komplikationen. Das Erlebnis aktiviert sich, wo du bist.',
   paso_01:'01',paso_02:'02',paso_03:'03',
   paso1_titulo:'Wähle dein Erlebnis',paso1_desc:'Wähle das XR-Erlebnis, das du erleben möchtest. Jedes ist so konzipiert, dass es sich über die reale Umgebung aktiviert — ohne permanente Installation.',
   paso2_titulo:'Brille aufsetzen',paso2_desc:'In dem Moment, in dem du sie aufsetzt, erweitert sich die Welt. <strong>Nur wer es erlebt, versteht es wirklich.</strong>',
@@ -1301,7 +1315,7 @@ fr:{
   sec_mision:'Notre mission',
   filosofia_titulo:"Nous emmenons l’expérience touristique au <em>niveau suivant.</em>",
   filosofia_texto:"Nous concevons des expériences de réalité mixte qui ouvrent de nouvelles possibilités aux musées, aux destinations, aux espaces culturels et aux marques. Nous transformons les visites traditionnelles passives en expériences interactives, où les visiteurs découvrent l’histoire à travers des énigmes virtuelles qui se fondent dans l’environnement réel.",
-  proceso_label:'Comment ça marche',proceso_titulo:'Trois étapes.<br/><em>La réalité s\'étend.</em>',proceso_sub:"Sans installations fixes. Sans complications. L'expérience s'active là où vous êtes.",
+  proceso_label:'Comment ça marche',proceso_titulo:"Trois étapes et<br/><em>votre réalité s’étend.</em>",proceso_sub:"Sans installations fixes. Sans complications. L'expérience s'active là où vous êtes.",
   paso_01:'01',paso_02:'02',paso_03:'03',
   paso1_titulo:"Choisissez votre expérience",paso1_desc:"Sélectionnez l'expérience XR que vous souhaitez vivre. Chacune est conçue pour s'activer sur l'environnement réel sans installation permanente.",
   paso2_titulo:'Mettez le casque',paso2_desc:"Au moment où vous le mettez, le monde s'élargit. <strong>Seul celui qui le vit le comprend vraiment.</strong>",
