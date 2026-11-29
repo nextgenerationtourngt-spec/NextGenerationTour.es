@@ -868,6 +868,22 @@ footer{padding:28px 56px;display:flex;justify-content:space-between;align-items:
  .steps>.step .step-title[data-i18n],.steps>.step.step--select .step-title[data-i18n]{font-size:clamp(26px,6vw,30px)!important;}
 }
 </style>
+<style id="ngt-process-compact">
+/* NGT — compact three-step captions */
+.steps>.step .step-body,.steps>.step.step--select .step-body{
+ align-items:center!important;justify-content:center!important;text-align:center!important;
+ padding:25px 20px 29px!important;gap:10px;
+}
+.steps>.step .step-num,.steps>.step.step--select .step-num{
+ width:100%!important;text-align:center!important;margin:0!important;
+}
+.steps>.step .step-title[data-i18n],.steps>.step.step--select .step-title[data-i18n]{
+ width:100%!important;text-align:center!important;margin:0!important;
+}
+@media(max-width:900px){
+ .steps>.step .step-body,.steps>.step.step--select .step-body{padding:22px 18px 25px!important;}
+}
+</style>
 </head>
 <body>
 <nav>
@@ -965,15 +981,13 @@ footer{padding:28px 56px;display:flex;justify-content:space-between;align-items:
 <div class="step-body">
 <div class="step-num" data-i18n="paso_01">01</div>
 <div class="step-title" data-i18n="paso1_titulo">Elige tu experiencia</div>
-<div class="step-desc" data-i18n="paso1_desc">Selecciona la experiencia XR que quieres vivir. Cada una está diseñada para activarse sobre el entorno real sin ningún tipo de instalación permanente.</div>
 </div>
 </div>
 <div class="step step--wear">
-<div class="step-img-wrap"><img loading="lazy" decoding="async" alt="Ponte las gafas" src="/assets/ponte-las-gafas.webp"/></div>
+<div class="step-img-wrap"><img loading="lazy" decoding="async" alt="Colócate las gafas" src="/assets/ponte-las-gafas.webp"/></div>
 <div class="step-body">
 <div class="step-num" data-i18n="paso_02">02</div>
-<div class="step-title" data-i18n="paso2_titulo">Ponte las gafas</div>
-<div class="step-desc" data-i18n="paso2_desc">El momento en que se colocan, el mundo se expande y la experiencia deja de ser pasiva y monótona. <strong>Solo quien lo experimenta lo entiende.</strong></div>
+<div class="step-title" data-i18n="paso2_titulo">Colócate las gafas</div>
 </div>
 </div>
 <div class="step">
@@ -981,7 +995,6 @@ footer{padding:28px 56px;display:flex;justify-content:space-between;align-items:
 <div class="step-body">
 <div class="step-num" data-i18n="paso_03">03</div>
 <div class="step-title" data-i18n="paso3_titulo">Inicia la experiencia</div>
-<div class="step-desc" data-i18n="paso3_desc">No te separamos del mundo físico. Ampliamos la realidad con elementos virtuales que se superponen con el mundo real, <strong>permitiéndote interactuar con la historia.</strong></div>
 </div>
 </div>
 </div>
@@ -1231,7 +1244,7 @@ es:{
   proceso_label:'Cómo funciona',proceso_titulo:"Tres pasos y<br/><em>tu realidad se expande.</em>",proceso_sub:'Sin instalaciones fijas. Sin complicaciones. La experiencia se activa donde estás.',
   paso_01:'01',paso_02:'02',paso_03:'03',
   paso1_titulo:'Elige tu experiencia',paso1_desc:'Selecciona la experiencia XR que quieres vivir. Cada una está diseñada para activarse sobre el entorno real sin ningún tipo de instalación permanente.',
-  paso2_titulo:'Ponte las gafas',paso2_desc:'El momento en que se colocan, el mundo se expande y la experiencia deja de ser pasiva y monótona. <strong>Solo quien lo experimenta lo entiende.</strong>',
+  paso2_titulo:'Colócate las gafas',paso2_desc:'El momento en que se colocan, el mundo se expande y la experiencia deja de ser pasiva y monótona. <strong>Solo quien lo experimenta lo entiende.</strong>',
   paso3_titulo:'Inicia la experiencia',paso3_desc:'No te separamos del mundo físico. Ampliamos la realidad con elementos virtuales que se superponen con el mundo real, <strong>permitiéndote interactuar con la historia.</strong>',
   filosofia_quote:'Una experiencia <em>exclusiva, única y personalizada.</em>',
   xp_titulo:'Catálogo de experiencias exclusivas',xp_nota:'NGT · Curaduría XR',xp_desc_general:'<strong>Próximamente anunciaremos los espacios reales</strong> donde NGT desplegará sus experiencias. Mientras tanto, este catálogo funciona como una antesala visual: lateral, inmersiva y con protagonismo absoluto para cada experiencia.',
