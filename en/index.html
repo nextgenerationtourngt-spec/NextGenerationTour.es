@@ -881,6 +881,23 @@ footer{padding:28px 56px;display:flex;justify-content:space-between;align-items:
  .steps>.step .step-body,.steps>.step.step--select .step-body{padding:22px 18px 25px!important;}
 }
 </style>
+<style id="ngt-hero-final-refinement">
+/* NGT — portada: titular elevado y CTA ampliado */
+.hero h1{top:clamp(-150px,-18vh,-85px)}
+.hero .hero-desc{top:clamp(-112px,-13vh,-65px)}
+.hero .hero-desc span{font-size:16px!important}
+.hero .btn-main{min-width:min(100%,365px);padding:19px 48px;font-size:10px;letter-spacing:3.5px;border-radius:15px}
+@media(max-width:767px){
+ .hero h1{top:-40px}
+ .hero .hero-desc{top:-28px}
+ .hero .hero-desc span{font-size:clamp(14px,3.8vw,16px)!important}
+ .hero .btn-main{width:auto;min-width:min(100%,300px);max-width:100%;padding:18px 24px;letter-spacing:2.5px}
+}
+@media(max-height:500px) and (min-width:768px){
+ .hero h1{top:-45px}
+ .hero .hero-desc{top:-30px}
+}
+</style>
 </head>
 <body>
 <nav>
@@ -940,7 +957,7 @@ footer{padding:28px 56px;display:flex;justify-content:space-between;align-items:
 <h1 data-i18n="hero_titulo">Make every destination an <em>experience impossible to forget.</em></h1>
 <div class="hero-footer">
 <div class="hero-desc">
-<span data-i18n="hero_desc1">We create experiences that transform the way people discover, learn and connect with the world.</span>
+<span data-i18n="hero_desc1">We are pioneers of the future of tourism.</span>
 </div>
 <div class="hero-actions">
 <button class="btn-main" data-i18n="hero_btn1" onclick="document.querySelector('#experiences').scrollIntoView({behavior:'smooth'})">Discover experiences</button>
@@ -1231,7 +1248,7 @@ es:{
   nav_filosofia:'Filosofía',nav_experiencias:'Experiencias',nav_empresas:'Empresas',nav_contacto:'Contacto',nav_reservar:'Reservar',
   hero_eyebrow:'Realidad Extendida · XR · Turismo del Futuro',
   hero_titulo:'Haz de cada destino una experiencia <em>imposible de olvidar.</em>',
-  hero_desc1:'Creamos experiencias que transforman la forma de descubrir, aprender y conectar con el mundo.',
+  hero_desc1:"Somos pioneros del turismo del futuro.",
   hero_btn1:'Descubre las experiencias',hero_btn2:'Contactar',
   sec_mision:'Nuestra misión',
   filosofia_titulo:"Llevamos la experiencia turística al <em>siguiente nivel.</em>",
@@ -1261,7 +1278,7 @@ en:{
   nav_filosofia:'Philosophy',nav_experiencias:'Experiences',nav_empresas:'Business',nav_contacto:'Contact',nav_reservar:'Book',
   hero_eyebrow:'Extended Reality · XR · Tourism of the Future',
   hero_titulo:'Make every destination an <em>experience impossible to forget.</em>',
-  hero_desc1:'We create experiences that transform the way people discover, learn and connect with the world.',
+  hero_desc1:"We are pioneers of the future of tourism.",
   hero_btn1:'Discover experiences',hero_btn2:'Contact',
   sec_mision:'Our mission',
   filosofia_titulo:"We take the tourism experience to the <em>next level.</em>",
@@ -1291,7 +1308,7 @@ de:{
   nav_filosofia:'Philosophie',nav_experiencias:'Erlebnisse',nav_empresas:'Unternehmen',nav_contacto:'Kontakt',nav_reservar:'Buchen',
   hero_eyebrow:'Extended Reality · XR · Tourismus der Zukunft',
   hero_titulo:'Mach jeden Ort zu einem <em>unvergesslichen Erlebnis.</em>',
-  hero_desc1:'Wir schaffen Erlebnisse, die verändern, wie Menschen die Welt entdecken, lernen und sich mit ihr verbinden.',
+  hero_desc1:"Wir sind Pioniere des Tourismus der Zukunft.",
   hero_btn1:'Erlebnisse entdecken',hero_btn2:'Kontakt',
   sec_mision:'Unsere Mission',
   filosofia_titulo:"Wir bringen das Tourismuserlebnis auf das <em>nächste Level.</em>",
@@ -1321,7 +1338,7 @@ fr:{
   nav_filosofia:'Philosophie',nav_experiencias:'Expériences',nav_empresas:'Entreprises',nav_contacto:'Contact',nav_reservar:'Réserver',
   hero_eyebrow:'Réalité Étendue · XR · Tourisme du Futur',
   hero_titulo:"Faites de chaque destination une <em>expérience impossible à oublier.</em>",
-  hero_desc1:'Nous créons des expériences qui transforment notre façon de découvrir, d’apprendre et de nous connecter au monde.',
+  hero_desc1:"Nous sommes les pionniers du tourisme du futur.",
   hero_btn1:'Découvrir les expériences',hero_btn2:'Nous contacter',
   sec_mision:'Notre mission',
   filosofia_titulo:"Nous emmenons l’expérience touristique au <em>niveau suivant.</em>",
