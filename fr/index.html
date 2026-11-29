@@ -739,6 +739,32 @@ footer{padding:28px 56px;display:flex;justify-content:space-between;align-items:
 .mision-eyebrow::after{content:'';width:28px;height:1px;background:rgba(197,170,120,0.75);flex-shrink:0}
 @media(max-width:767px){.hero h1,.hero .hero-desc{top:-12px}}
 </style>
+<style>
+/* NGT: native, interruptible horizontal catalogue */
+.ngt-catalog{padding:24px 0 44px;background:#080705}
+.ngt-catalog-shell{display:grid;grid-template-columns:54px minmax(0,1fr) 54px;align-items:center;gap:10px;max-width:1440px;margin:auto;padding:0 22px}
+.ngt-catalog-scroll{--card:min(380px,75vw);display:flex;gap:22px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-inline:max(0px,calc((100% - var(--card))/2));padding:16px max(0px,calc((100% - var(--card))/2)) 22px;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y;cursor:grab;outline-offset:4px}
+.ngt-catalog-scroll::-webkit-scrollbar{display:none}
+.ngt-catalog-scroll.dragging{scroll-snap-type:none;cursor:grabbing;user-select:none}
+.ngt-catalog-card{flex:0 0 var(--card);min-width:0;scroll-snap-align:center;border:1px solid rgba(197,170,120,.22);border-radius:22px;overflow:hidden;background:linear-gradient(150deg,#1a1511,#0d0b09);display:flex;flex-direction:column;box-shadow:0 8px 24px rgba(0,0,0,.22);transition:border-color .25s ease}
+.ngt-catalog-card.is-current{border-color:rgba(197,170,120,.68)}
+.ngt-catalog-media{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:#19140f;pointer-events:none}
+.ngt-catalog-body{padding:20px 22px 24px;flex:1;display:flex;flex-direction:column;gap:11px}
+.ngt-catalog-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#c5aa78;font-size:10px;letter-spacing:1.5px;text-transform:uppercase}
+.ngt-catalog-duration{border:1px solid rgba(197,170,120,.3);border-radius:999px;padding:5px 9px;white-space:nowrap;letter-spacing:.6px}
+.ngt-catalog-title{font-family:'Cormorant Garamond',serif;color:#e8e2d9;font-size:clamp(29px,3vw,37px);font-weight:400;line-height:1.05;letter-spacing:-.5px}
+.ngt-catalog-desc{font-size:14px;line-height:1.65;color:rgba(232,226,217,.78);font-weight:300}
+.ngt-catalog-arrow{width:46px;height:46px;border-radius:50%;border:1px solid rgba(197,170,120,.35);color:#c5aa78;background:transparent;font-size:27px;line-height:1;cursor:pointer;transition:background .2s}
+.ngt-catalog-arrow:hover:not(:disabled){background:rgba(197,170,120,.1)}
+.ngt-catalog-arrow:disabled{opacity:.26;cursor:default}
+.ngt-catalog-dots{display:flex;justify-content:center;align-items:center;gap:5px;margin:8px 0 12px}
+.ngt-catalog-dot{width:29px;height:30px;background:none;border:0;display:grid;place-items:center;cursor:pointer}
+.ngt-catalog-dot::after{content:'';width:7px;height:7px;border-radius:999px;background:rgba(197,170,120,.3);transition:width .2s,background .2s}
+.ngt-catalog-dot[aria-current="true"]::after{width:19px;background:#c5aa78}
+.ngt-catalog-note{text-align:center;max-width:650px;margin:12px auto 0;padding:0 24px;color:rgba(232,226,217,.62);font-size:12px;line-height:1.7}
+@media(max-width:700px){.ngt-catalog-shell{display:block;padding:0}.ngt-catalog-arrow{display:none}.ngt-catalog-scroll{--card:min(83vw,380px);gap:14px;padding-top:10px;padding-bottom:18px}.ngt-catalog-body{padding:17px 18px 20px}.ngt-catalog-desc{font-size:13px}.ngt-catalog{padding-top:12px}}
+@media(prefers-reduced-motion:reduce){.ngt-catalog *{transition:none!important;scroll-behavior:auto!important}}
+</style>
 </head>
 <body>
 <nav>
@@ -870,51 +896,19 @@ footer{padding:28px 56px;display:flex;justify-content:space-between;align-items:
 </div>
 <div class="xp-note">3D · Immersif · NGT</div>
 </div>
-<div class="xp-showcase xp-showcase--carousel">
-  <div class="xp-carousel-shell">
-    <button class="xp-nav xp-nav--prev" type="button" aria-label="Précédent" onclick="moveExperienceCarousel(-1)">‹</button>
-    <div class="xp-carousel-viewport" id="xp-carousel-viewport" tabindex="0" aria-label="Catálogo de experiencias. Arrastra horizontalmente o usa las flechas para cambiar de tarjeta.">
-      <div class="xp-carousel-track" id="xp-carousel-track">
-        <article class="xp-slide is-active" style="--card-pos:8% 50%;" data-index="0">
-          <div class="xp-slide-top"><span class="xp-slide-id">NGT · 01</span><span class="xp-slide-badge">Bientôt</span></div>
-          <div class="xp-slide-title">Musées</div>
-          <div class="xp-slide-desc">Des expériences qui révèlent l’histoire, les collections et la mémoire d’un lieu dans la réalité.</div>
-          <div class="xp-slide-footer"><span class="xp-slide-footnote">Réalité mixte</span><span class="xp-slide-orbit">Próximamente</span></div>
-          <div class="xp-slide-discover"><span>Découvrir</span></div>
-        </article>
-        <article class="xp-slide" style="--card-pos:30% 50%;" data-index="1">
-          <div class="xp-slide-top"><span class="xp-slide-id">NGT · 02</span><span class="xp-slide-badge">Bientôt</span></div>
-          <div class="xp-slide-title">Centres<br/><em>culturels</em></div>
-          <div class="xp-slide-desc">Des activations immersives pensées pour rendre chaque visite unique et mémorable.</div>
-          <div class="xp-slide-footer"><span class="xp-slide-footnote">Expérience spatiale</span><span class="xp-slide-orbit">Selección abierta</span></div>
-          <div class="xp-slide-discover"><span>Découvrir</span></div>
-        </article>
-        <article class="xp-slide" style="--card-pos:56% 50%;" data-index="2">
-          <div class="xp-slide-top"><span class="xp-slide-id">NGT · 03</span><span class="xp-slide-badge">Bientôt</span></div>
-          <div class="xp-slide-title">Art<br/><em>augmenté</em></div>
-          <div class="xp-slide-desc">Des espaces et des œuvres enrichis de couches numériques sans remplacer le lieu réel.</div>
-          <div class="xp-slide-footer"><span class="xp-slide-footnote">Curation immersive</span><span class="xp-slide-orbit">Muy pronto</span></div>
-          <div class="xp-slide-discover"><span>Découvrir</span></div>
-        </article>
-        <article class="xp-slide" style="--card-pos:86% 50%;" data-index="3">
-          <div class="xp-slide-top"><span class="xp-slide-id">NGT · 04</span><span class="xp-slide-badge">Bientôt</span></div>
-          <div class="xp-slide-title">Patrimoine historique<br/><em>et légendaire</em></div>
-          <div class="xp-slide-desc">Un format mystérieux et haut de gamme pour de futurs lieux patrimoniaux.</div>
-          <div class="xp-slide-footer"><span class="xp-slide-footnote">Catalogue vivant</span><span class="xp-slide-orbit">En expansión</span></div>
-          <div class="xp-slide-discover"><span>Découvrir</span></div>
-        </article>
-      </div>
-    </div>
-    <button class="xp-nav xp-nav--next" type="button" aria-label="Suivant" onclick="moveExperienceCarousel(1)">›</button>
-  </div>
-  <div class="xp-carousel-dots" id="xp-carousel-dots">
-    <button class="xp-dot" type="button" onclick="goToExperienceSlide(0)" aria-label="Jump to Musées"></button>
-    <button class="xp-dot" type="button" onclick="goToExperienceSlide(1)" aria-label="Jump to Centres culturels"></button>
-    <button class="xp-dot" type="button" onclick="goToExperienceSlide(2)" aria-label="Jump to Art expansif"></button>
-    <button class="xp-dot" type="button" onclick="goToExperienceSlide(3)" aria-label="Jump to Patrimoine historique et légendaire"></button>
-  </div>
-  <div class="xp-coming-copy" data-i18n="xp_desc_general"><strong>Nous annoncerons bientôt les lieux réels</strong> où NGT présentera ses expériences. En attendant, découvrez les prochaines catégories.</div>
-</div>
+<div class="ngt-catalog"><div class="ngt-catalog-shell">
+<button class="ngt-catalog-arrow ngt-catalog-prev" type="button" aria-label="Précédent" disabled>‹</button>
+<div class="ngt-catalog-scroll" tabindex="0" aria-label="Catalogue d’expériences. Faites défiler horizontalement ou utilisez les flèches." role="region">
+<article class="ngt-catalog-card is-current" data-index="0"><img class="ngt-catalog-media" src="/assets/catalogo/batalla-campal.webp" alt="Bataille épique" width="960" height="540" loading="eager" decoding="async" draggable="false"><div class="ngt-catalog-body"><div class="ngt-catalog-meta"><span class="ngt-catalog-badge">Bientôt</span><span class="ngt-catalog-duration">3–6 min</span></div><h3 class="ngt-catalog-title">Bataille épique</h3><p class="ngt-catalog-desc">Participez à des combats historiques, actionnez des canons et revivez des batailles navales dans votre environnement réel.</p></div></article>
+<article class="ngt-catalog-card" data-index="1"><img class="ngt-catalog-media" src="/assets/catalogo/experiencia-magica.webp" alt="Expérience magique" width="960" height="540" loading="lazy" decoding="async" draggable="false"><div class="ngt-catalog-body"><div class="ngt-catalog-meta"><span class="ngt-catalog-badge">Bientôt</span><span class="ngt-catalog-duration">10–15 min</span></div><h3 class="ngt-catalog-title">Expérience magique</h3><p class="ngt-catalog-desc">Maîtrisez des sorts, résolvez des énigmes ancestrales et affrontez des créatures surnaturelles.</p></div></article>
+<article class="ngt-catalog-card" data-index="2"><img class="ngt-catalog-media" src="/assets/catalogo/experiencia-infantil.webp" alt="Expérience pour enfants" width="960" height="540" loading="lazy" decoding="async" draggable="false"><div class="ngt-catalog-body"><div class="ngt-catalog-meta"><span class="ngt-catalog-badge">Bientôt</span><span class="ngt-catalog-duration">3–6 min</span></div><h3 class="ngt-catalog-title">Expérience pour enfants</h3><p class="ngt-catalog-desc">Découvrez un monde de magie, de créativité et d’apprentissage grâce à des défis interactifs.</p></div></article>
+<article class="ngt-catalog-card" data-index="3"><img class="ngt-catalog-media" src="/assets/catalogo/experiencia-museistica.webp" alt="Expérience muséale" width="960" height="540" loading="lazy" decoding="async" draggable="false"><div class="ngt-catalog-body"><div class="ngt-catalog-meta"><span class="ngt-catalog-badge">Bientôt</span><span class="ngt-catalog-duration">3–6 min</span></div><h3 class="ngt-catalog-title">Expérience muséale</h3><p class="ngt-catalog-desc">Transformez le musée en une scène vivante où l’histoire dépasse ses murs.</p></div></article>
+<article class="ngt-catalog-card" data-index="4"><img class="ngt-catalog-media" src="/assets/catalogo/experiencia-taina.webp" alt="Expérience taïno" width="960" height="540" loading="lazy" decoding="async" draggable="false"><div class="ngt-catalog-body"><div class="ngt-catalog-meta"><span class="ngt-catalog-badge">Bientôt</span><span class="ngt-catalog-duration">3–6 min</span></div><h3 class="ngt-catalog-title">Expérience taïno</h3><p class="ngt-catalog-desc">Explorez les symboles, les croyances et les traditions d’une culture ancestrale.</p></div></article>
+<article class="ngt-catalog-card" data-index="5"><img class="ngt-catalog-media" src="/assets/catalogo/experiencia-accion.webp" alt="Expérience d’action" width="960" height="540" loading="lazy" decoding="async" draggable="false"><div class="ngt-catalog-body"><div class="ngt-catalog-meta"><span class="ngt-catalog-badge">Bientôt</span><span class="ngt-catalog-duration">3–6 min</span></div><h3 class="ngt-catalog-title">Expérience d’action</h3><p class="ngt-catalog-desc">Mettez vos réflexes et vos compétences à l’épreuve face à des menaces virtuelles et des défis extraordinaires.</p></div></article>
+<article class="ngt-catalog-card" data-index="6"><img class="ngt-catalog-media" src="/assets/catalogo/experiencia-arqueologica.webp" alt="Expérience archéologique" width="960" height="540" loading="lazy" decoding="async" draggable="false"><div class="ngt-catalog-body"><div class="ngt-catalog-meta"><span class="ngt-catalog-badge">Bientôt</span><span class="ngt-catalog-duration">3–6 min</span></div><h3 class="ngt-catalog-title">Expérience archéologique</h3><p class="ngt-catalog-desc">Découvrez les vestiges du passé, reconstituez des objets historiques et dévoilez leurs secrets.</p></div></article>
+</div><button class="ngt-catalog-arrow ngt-catalog-next" type="button" aria-label="Suivant">›</button></div>
+<div class="ngt-catalog-dots"><button type="button" class="ngt-catalog-dot" aria-label="Bataille épique" aria-current="true" data-index="0"></button><button type="button" class="ngt-catalog-dot" aria-label="Expérience magique" aria-current="false" data-index="1"></button><button type="button" class="ngt-catalog-dot" aria-label="Expérience pour enfants" aria-current="false" data-index="2"></button><button type="button" class="ngt-catalog-dot" aria-label="Expérience muséale" aria-current="false" data-index="3"></button><button type="button" class="ngt-catalog-dot" aria-label="Expérience taïno" aria-current="false" data-index="4"></button><button type="button" class="ngt-catalog-dot" aria-label="Expérience d’action" aria-current="false" data-index="5"></button><button type="button" class="ngt-catalog-dot" aria-label="Expérience archéologique" aria-current="false" data-index="6"></button></div>
+<p class="ngt-catalog-note">Nous annoncerons bientôt les lieux où vous pourrez vivre nos expériences. Visuels conceptuels.</p></div>
 </section>
 <!-- ══ CONTACT ══ -->
 <section class="contact" id="contact">
@@ -990,161 +984,42 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&menuOpen)cl
 
 
 /* NGT V7 — pista real, desplazamiento visible y circular con copias contiguas */
-var ngtCarousel={index:0,position:0,count:0,viewport:null,track:null,slides:[],dragging:false,animating:false,lastMove:0};
-function ngtMeasure(){
-  var c=ngtCarousel;
-  if(!c.slides.length)return 0;
-  var el=c.slides[0];
-  var gap=parseFloat(getComputedStyle(c.track).columnGap)||25;
-  return el.offsetWidth+gap;
-}
-function ngtX(pos){
-  var c=ngtCarousel;
-  var slideWidth=c.slides[0].offsetWidth;
-  return c.viewport.clientWidth/2-slideWidth/2-pos*ngtMeasure();
-}
-function ngtPaintCarousel(instant){
-  var c=ngtCarousel;
-  if(!c.track||!c.slides.length)return;
-  c.track.style.transition=instant?'none':'transform 1.05s cubic-bezier(.22,.72,.13,1)';
-  c.track.style.transform='translate3d('+ngtX(c.position)+'px,0,0)';
-  c.slides.forEach(function(slide,i){
-    var d=i-c.position;
-    slide.classList.toggle('is-active',d===0);
-    slide.classList.toggle('is-prev',d===-1);
-    slide.classList.toggle('is-next',d===1);
-    slide.classList.toggle('is-far',Math.abs(d)>1);
-    slide.setAttribute('aria-hidden',d===0?'false':'true');
-    slide.tabIndex=d===0?0:-1;
-  });
-  document.querySelectorAll('#xp-carousel-dots .xp-dot').forEach(function(dot,i){
-    var active=i===c.index;
-    dot.classList.toggle('is-active',active);
-    dot.setAttribute('aria-current',active?'true':'false');
-  });
-}
-function ngtWrapAfterAnimation(){
-  var c=ngtCarousel;
-  c.animating=false;
-  if(c.position<c.count){c.position+=c.count;ngtPaintCarousel(true);}
-  else if(c.position>=2*c.count){c.position-=c.count;ngtPaintCarousel(true);}
-  // La copia es idéntica; el reajuste ocurre sin cambiar la tarjeta visible.
-}
-function ngtGoPhysical(nextPosition){
-  var c=ngtCarousel;
-  if(!c.track||c.animating||c.dragging)return;
-  if(nextPosition===c.position){ngtPaintCarousel(false);return;}
-  c.position=nextPosition;
-  c.index=((nextPosition%c.count)+c.count)%c.count;
-  c.animating=true;
-  ngtPaintCarousel(false);
-  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-    c.animating=false;ngtWrapAfterAnimation();
-  }
-}
-function moveExperienceCarousel(dir){
-  if(!ngtCarousel.count)return;
-  ngtGoPhysical(ngtCarousel.position+(dir>0?1:-1));
-}
-function goToExperienceSlide(index){
-  var c=ngtCarousel;
-  if(!c.count||c.animating)return;
-  var desired=((index%c.count)+c.count)%c.count;
-  var candidates=[desired,desired+c.count,desired+2*c.count];
-  candidates.sort(function(a,b){return Math.abs(a-c.position)-Math.abs(b-c.position);});
-  ngtGoPhysical(candidates[0]);
+
+var ngtCatalogueData={"es":{"prev":"Anterior","next":"Siguiente","label":"Catálogo de experiencias. Desliza horizontalmente o usa las flechas.","duration":"min","badge":"Próximamente","note":"Próximamente anunciaremos los espacios donde podrás vivir nuestras experiencias. Imágenes conceptuales.","cards":[["Batalla campal","Participa en épicos combates históricos, activa cañones y revive batallas navales en el entorno real."],["Experiencia mágica","Domina hechizos, resuelve enigmas ancestrales y enfréntate a criaturas sobrenaturales."],["Experiencia infantil","Descubre un mundo de magia, creatividad y aprendizaje mediante desafíos interactivos."],["Experiencia museística","Transforma el museo en un escenario vivo donde la historia trasciende sus paredes."],["Experiencia taína","Explora los símbolos, creencias y tradiciones de una cultura ancestral."],["Experiencia de acción","Pon a prueba tus reflejos y habilidades frente a amenazas virtuales y desafíos extraordinarios."],["Experiencia arqueológica","Descubre vestigios del pasado, reconstruye piezas históricas y desvela sus secretos."]]},"en":{"prev":"Previous","next":"Next","label":"Experience catalogue. Swipe horizontally or use the arrows.","duration":"min","badge":"Coming soon","note":"We will soon announce the venues where you can enjoy our experiences. Concept imagery.","cards":[["Epic Battle","Take part in epic historical battles, fire cannons and relive naval encounters in your real surroundings."],["Magic Experience","Master spells, solve ancient riddles and face supernatural creatures."],["Kids Experience","Discover a world of magic, creativity and learning through interactive challenges."],["Museum Experience","Transform the museum into a living stage where history goes beyond its walls."],["Taíno Experience","Explore the symbols, beliefs and traditions of an ancestral culture."],["Action Experience","Put your reflexes and skills to the test against virtual threats and extraordinary challenges."],["Archaeology Experience","Discover traces of the past, reconstruct historical artefacts and uncover their secrets."]]},"fr":{"prev":"Précédent","next":"Suivant","label":"Catalogue d’expériences. Faites défiler horizontalement ou utilisez les flèches.","duration":"min","badge":"Bientôt","note":"Nous annoncerons bientôt les lieux où vous pourrez vivre nos expériences. Visuels conceptuels.","cards":[["Bataille épique","Participez à des combats historiques, actionnez des canons et revivez des batailles navales dans votre environnement réel."],["Expérience magique","Maîtrisez des sorts, résolvez des énigmes ancestrales et affrontez des créatures surnaturelles."],["Expérience pour enfants","Découvrez un monde de magie, de créativité et d’apprentissage grâce à des défis interactifs."],["Expérience muséale","Transformez le musée en une scène vivante où l’histoire dépasse ses murs."],["Expérience taïno","Explorez les symboles, les croyances et les traditions d’une culture ancestrale."],["Expérience d’action","Mettez vos réflexes et vos compétences à l’épreuve face à des menaces virtuelles et des défis extraordinaires."],["Expérience archéologique","Découvrez les vestiges du passé, reconstituez des objets historiques et dévoilez leurs secrets."]]},"de":{"prev":"Zurück","next":"Weiter","label":"Erlebniskatalog. Horizontal wischen oder die Pfeiltasten verwenden.","duration":"Min.","badge":"Demnächst","note":"Bald geben wir die Orte bekannt, an denen du unsere Erlebnisse entdecken kannst. Konzeptbilder.","cards":[["Epische Schlacht","Erlebe historische Schlachten, feuere Kanonen ab und tauche in Seeschlachten in deiner realen Umgebung ein."],["Magisches Erlebnis","Meistere Zaubersprüche, löse uralte Rätsel und stelle dich übernatürlichen Wesen."],["Kindererlebnis","Entdecke eine Welt voller Magie, Kreativität und Lernen durch interaktive Herausforderungen."],["Museumserlebnis","Verwandle das Museum in eine lebendige Bühne, auf der Geschichte über seine Mauern hinausreicht."],["Taíno-Erlebnis","Entdecke Symbole, Glaubensvorstellungen und Traditionen einer alten Kultur."],["Action-Erlebnis","Stelle deine Reflexe und Fähigkeiten gegen virtuelle Bedrohungen und außergewöhnliche Herausforderungen unter Beweis."],["Archäologisches Erlebnis","Entdecke Spuren der Vergangenheit, rekonstruiere historische Fundstücke und enthülle ihre Geheimnisse."]]}};
+function localizeNGTCatalogue(l){
+ var d=ngtCatalogueData[l];if(!d)return;
+ var r=document.querySelector('.ngt-catalog');if(!r)return;
+ r.querySelectorAll('.ngt-catalog-card').forEach(function(card,i){
+  card.querySelector('.ngt-catalog-title').textContent=d.cards[i][0];
+  card.querySelector('.ngt-catalog-desc').textContent=d.cards[i][1];
+  card.querySelector('img').alt=d.cards[i][0];
+  card.querySelector('.ngt-catalog-badge').textContent=d.badge;
+  card.querySelector('.ngt-catalog-duration').textContent=(i===1?'10–15':'3–6')+' '+d.duration;
+ });
+ r.querySelector('.ngt-catalog-prev').setAttribute('aria-label',d.prev);
+ r.querySelector('.ngt-catalog-next').setAttribute('aria-label',d.next);
+ r.querySelector('.ngt-catalog-scroll').setAttribute('aria-label',d.label);
+ r.querySelectorAll('.ngt-catalog-dot').forEach(function(dot,i){dot.setAttribute('aria-label',d.cards[i][0]);});
+ r.querySelector('.ngt-catalog-note').textContent=d.note;
 }
 function initNGTCarousel(){
-  var v=document.getElementById('xp-carousel-viewport');
-  var t=document.getElementById('xp-carousel-track');
-  if(!v||!t)return;
-  var c=ngtCarousel;
-  c.viewport=v;c.track=t;
-  var originals=Array.from(t.querySelectorAll('.xp-slide'));
-  c.count=originals.length;
-  if(!c.count)return;
-  // Tres bloques en una única pista: permite pasar de la última a la primera mediante movimiento real.
-  var head=document.createDocumentFragment(),tail=document.createDocumentFragment();
-  originals.forEach(function(el){head.appendChild(el.cloneNode(true));tail.appendChild(el.cloneNode(true));});
-  t.insertBefore(head,t.firstChild);t.appendChild(tail);
-  c.slides=Array.from(t.querySelectorAll('.xp-slide'));
-  c.position=c.count;
-  c.index=0;
-  ngtPaintCarousel(true);
-  t.addEventListener('transitionend',function(e){
-    if(e.target===t&&e.propertyName==='transform'&&c.animating)ngtWrapAfterAnimation();
-  });
-  var pointerId=null,startX=0,deltaX=0,baseX=0,startTime=0,dragMoved=false;
-  v.addEventListener('pointerdown',function(e){
-    if(e.pointerType==='mouse'&&e.button!==0)return;
-    if(c.animating)return;
-    pointerId=e.pointerId;startX=e.clientX;deltaX=0;dragMoved=false;startTime=performance.now();
-    baseX=ngtX(c.position);c.dragging=true;
-    v.classList.add('is-dragging');
-    try{v.setPointerCapture(e.pointerId);}catch(err){}
-  });
-  v.addEventListener('pointermove',function(e){
-    if(!c.dragging||e.pointerId!==pointerId)return;
-    deltaX=e.clientX-startX;
-    if(Math.abs(deltaX)>4){
-      dragMoved=true;
-      t.style.transition='none';
-      t.style.transform='translate3d('+(baseX+deltaX)+'px,0,0)';
-    }
-  });
-  function endDrag(e,cancel){
-    if(!c.dragging||(e&&e.pointerId!==pointerId))return;
-    c.dragging=false;v.classList.remove('is-dragging');
-    var elapsed=performance.now()-startTime;
-    var fast=elapsed<340&&Math.abs(deltaX)>26;
-    var move=!cancel&&(Math.abs(deltaX)>Math.max(50,ngtMeasure()*.18)||fast);
-    c.lastMove=dragMoved?Date.now():c.lastMove;
-    pointerId=null;
-    if(move){
-      var sign=deltaX<0?1:-1;
-      // Partimos de la posición arrastrada: la tarjeta continúa el gesto y encaja suavemente.
-      c.position+=sign;c.index=((c.position%c.count)+c.count)%c.count;c.animating=true;
-      ngtPaintCarousel(false);
-      if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)ngtWrapAfterAnimation();
-    }else ngtPaintCarousel(false);
-  }
-  v.addEventListener('pointerup',function(e){endDrag(e,false);});
-  v.addEventListener('pointercancel',function(e){endDrag(e,true);});
-  v.addEventListener('lostpointercapture',function(){if(c.dragging)endDrag(null,true);});
-  v.addEventListener('dragstart',function(e){e.preventDefault();});
-  v.addEventListener('click',function(e){
-    if(Date.now()-c.lastMove<450)return;
-    var slide=e.target.closest('.xp-slide');
-    if(!slide)return;
-    var idx=Number(slide.dataset.index);
-    if(idx!==c.index)goToExperienceSlide(idx);
-  });
-  v.addEventListener('keydown',function(e){
-    if(e.key==='ArrowRight'){e.preventDefault();moveExperienceCarousel(1);}
-    else if(e.key==='ArrowLeft'){e.preventDefault();moveExperienceCarousel(-1);}
-  });
-  var lastWheel=0;
-  v.addEventListener('wheel',function(e){
-    var delta=Math.abs(e.deltaX)>10&&Math.abs(e.deltaX)>=Math.abs(e.deltaY)*.85?e.deltaX:(e.shiftKey?e.deltaY:0);
-    if(!delta)return;
-    e.preventDefault();
-    if(performance.now()-lastWheel>1070){lastWheel=performance.now();moveExperienceCarousel(delta>0?1:-1);}
-  },{passive:false});
-  window.addEventListener('resize',function(){ngtPaintCarousel(true);});
-}
-
-var ngtCatalogueData={"cards": {"es": [{"title": "Museos", "desc": "Experiencias que activan la historia, las colecciones y la memoria del espacio sobre el entorno real.", "foot": "Realidad mixta"}, {"title": "Centros<br/><em>culturales</em>", "desc": "Activaciones inmersivas pensadas para convertir cada visita en una experiencia elegante, singular y memorable.", "foot": "Experiencia espacial"}, {"title": "Arte<br/><em>expansivo</em>", "desc": "Salas, piezas y recorridos donde la obra se expande con capas digitales sin perder la presencia del lugar.", "foot": "Curaduría inmersiva"}, {"title": "Patrimonio histórico<br/><em>y legendario</em>", "desc": "Un formato misterioso y premium para futuros espacios donde la herencia cultural se convierte en experiencia viva.", "foot": "Catálogo vivo"}], "en": [{"title": "Museums", "desc": "Experiences that bring the history, collections and memory of a place into mixed reality.", "foot": "Mixed reality"}, {"title": "Cultural<br/><em>centres</em>", "desc": "Immersive activities conceived to make every visit elegant, distinctive and memorable.", "foot": "Spatial experience"}, {"title": "Expansive<br/><em>art</em>", "desc": "Galleries, objects and tours where art expands with digital layers while preserving the real place.", "foot": "Immersive curation"}, {"title": "Historic and<br/><em>legendary heritage</em>", "desc": "A mysterious premium format for future heritage venues where culture becomes a living experience.", "foot": "Living catalogue"}], "de": [{"title": "Museen", "desc": "Erlebnisse, die Geschichte, Sammlungen und die Erinnerung des Ortes in die reale Umgebung bringen.", "foot": "Mixed Reality"}, {"title": "Kultur-<br/><em>zentren</em>", "desc": "Immersive Erlebnisse, die jeden Besuch besonders und unvergesslich machen.", "foot": "Raumerlebnis"}, {"title": "Erweiterte<br/><em>Kunst</em>", "desc": "Säle, Werke und Wege, in denen sich Kunst mit digitalen Ebenen erweitert.", "foot": "Immersive Kuration"}, {"title": "Historisches und<br/><em>legendäres Erbe</em>", "desc": "Ein geheimnisvolles Premiumformat für künftige historische und kulturelle Orte.", "foot": "Lebendiger Katalog"}], "fr": [{"title": "Musées", "desc": "Des expériences qui révèlent l’histoire, les collections et la mémoire d’un lieu dans la réalité.", "foot": "Réalité mixte"}, {"title": "Centres<br/><em>culturels</em>", "desc": "Des activations immersives pensées pour rendre chaque visite unique et mémorable.", "foot": "Expérience spatiale"}, {"title": "Art<br/><em>augmenté</em>", "desc": "Des espaces et des œuvres enrichis de couches numériques sans remplacer le lieu réel.", "foot": "Curation immersive"}, {"title": "Patrimoine historique<br/><em>et légendaire</em>", "desc": "Un format mystérieux et haut de gamme pour de futurs lieux patrimoniaux.", "foot": "Catalogue vivant"}]}, "labels": {"es": ["Descubre", "Anterior", "Siguiente"], "en": ["Discover", "Previous", "Next"], "de": ["Entdecken", "Zurück", "Weiter"], "fr": ["Découvrir", "Précédent", "Suivant"]}, "notes": {"es": "<strong>Próximamente anunciaremos los espacios reales</strong> donde NGT desplegará sus experiencias. Mientras tanto, este catálogo funciona como una antesala visual: lateral, inmersiva y con protagonismo absoluto para cada experiencia.", "en": "<strong>We will soon announce the real venues</strong> where NGT will deploy its experiences. Until then, explore the upcoming categories.", "de": "<strong>Bald stellen wir die realen Orte vor</strong>, an denen NGT seine Erlebnisse anbieten wird. Entdecke bis dahin die kommenden Kategorien.", "fr": "<strong>Nous annoncerons bientôt les lieux réels</strong> où NGT présentera ses expériences. En attendant, découvrez les prochaines catégories."}, "badge": {"es": "Próximamente", "en": "Coming soon", "de": "Demnächst", "fr": "Bientôt"}};
-function localizeNGTCatalogue(l){
- var conf=ngtCatalogueData.cards[l];if(!conf)return;
- document.querySelectorAll('#xp-carousel-track .xp-slide').forEach(function(s,i){
-  var card=conf[Number(s.dataset.index)];if(!card)return;
-  s.querySelector('.xp-slide-title').innerHTML=card.title;
-  s.querySelector('.xp-slide-desc').textContent=card.desc;
-  s.querySelector('.xp-slide-footnote').textContent=card.foot;
-  s.querySelector('.xp-slide-discover span').textContent=ngtCatalogueData.labels[l][0];
-  s.querySelector('.xp-slide-badge').textContent=ngtCatalogueData.badge[l];
- });
- var n=document.querySelector('.xp-coming-copy');if(n)n.innerHTML=ngtCatalogueData.notes[l];
+ var root=document.querySelector('.ngt-catalog');if(!root||root.dataset.ready)return;root.dataset.ready='1';
+ var v=root.querySelector('.ngt-catalog-scroll'),cards=Array.from(root.querySelectorAll('.ngt-catalog-card')),dots=Array.from(root.querySelectorAll('.ngt-catalog-dot')),prev=root.querySelector('.ngt-catalog-prev'),next=root.querySelector('.ngt-catalog-next');
+ var active=0,target=null,raf=0,settle=0,drag=null;
+ function nearest(){var center=v.getBoundingClientRect().left+v.clientWidth/2,best=0,dist=Infinity;cards.forEach(function(card,i){var r=card.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-center);if(d<dist){dist=d;best=i;}});return best;}
+ function paint(){raf=0;active=nearest();cards.forEach(function(c,i){c.classList.toggle('is-current',i===active);});dots.forEach(function(d,i){d.setAttribute('aria-current',String(i===active));});prev.disabled=(target===null?active:target)===0;next.disabled=(target===null?active:target)===cards.length-1;}
+ function schedule(){if(!raf)raf=requestAnimationFrame(paint);clearTimeout(settle);settle=setTimeout(function(){target=null;paint();},140);}
+ function go(i){i=Math.max(0,Math.min(cards.length-1,i));target=i;var r=cards[i].getBoundingClientRect(),vr=v.getBoundingClientRect(),x=v.scrollLeft+r.left+r.width/2-vr.left-v.clientWidth/2;v.scrollTo({left:x,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});schedule();}
+ function step(d){go((target===null?nearest():target)+d);}
+ prev.addEventListener('click',function(){step(-1);});next.addEventListener('click',function(){step(1);});dots.forEach(function(d,i){d.addEventListener('click',function(){go(i);});});
+ v.addEventListener('scroll',schedule,{passive:true});
+ v.addEventListener('touchstart',function(){target=null;},{passive:true});
+ v.addEventListener('wheel',function(e){target=null;if(e.shiftKey&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();v.scrollLeft+=e.deltaY;}},{passive:false});
+ v.addEventListener('keydown',function(e){if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowRight'?1:-1);}else if(e.key==='Home'||e.key==='End'){e.preventDefault();go(e.key==='Home'?0:cards.length-1);}});
+ v.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse'||e.button!==0)return;target=null;v.scrollTo({left:v.scrollLeft,behavior:'instant'});drag={id:e.pointerId,x:e.clientX,base:v.scrollLeft,lastX:e.clientX,lastTime:performance.now(),velocity:0,moved:false};});
+ v.addEventListener('pointermove',function(e){if(!drag||drag.id!==e.pointerId)return;var dx=e.clientX-drag.x;if(!drag.moved&&Math.abs(dx)<5)return;if(!drag.moved){drag.moved=true;v.classList.add('dragging');try{v.setPointerCapture(e.pointerId);}catch(err){}}var now=performance.now(),dt=Math.max(1,now-drag.lastTime);drag.velocity=.65*drag.velocity+.35*(e.clientX-drag.lastX)/dt;drag.lastX=e.clientX;drag.lastTime=now;v.scrollLeft=drag.base-dx;e.preventDefault();});
+ function finish(e){if(!drag||e.pointerId!==drag.id)return;var d=drag;drag=null;if(!d.moved)return;var speed=performance.now()-d.lastTime<90?d.velocity:0;var projected=v.scrollLeft-Math.max(-420,Math.min(420,speed*180));var center=v.getBoundingClientRect().left+v.clientWidth/2,best=nearest(),dist=Infinity;cards.forEach(function(c,i){var r=c.getBoundingClientRect(),x=v.scrollLeft+r.left+r.width/2-center,delta=Math.abs(x-projected);if(delta<dist){dist=delta;best=i;}});v.classList.remove('dragging');go(best);}
+ v.addEventListener('pointerup',finish);v.addEventListener('pointercancel',finish);v.addEventListener('lostpointercapture',finish);v.addEventListener('pointerleave',function(e){if(drag&&!drag.moved)drag=null;});v.addEventListener('dragstart',function(e){e.preventDefault();});window.addEventListener('resize',schedule);paint();
 }
 
 function initCatalogCards(){
