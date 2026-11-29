@@ -764,6 +764,70 @@ footer{padding:28px 56px;display:flex;justify-content:space-between;align-items:
 @media(max-width:480px){#experiences .xp-slide-media{max-height:143px;margin-bottom:12px}#experiences .xp-slide-title{font-size:clamp(23px,6vw,29px)!important}#experiences .xp-slide-badge{font-size:8px;letter-spacing:1px;padding:6px 7px}#experiences .xp-slide-id{letter-spacing:2px}}
 @media(prefers-reduced-motion:reduce){#experiences .xp-slide{transition:none!important}}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400&amp;display=swap" rel="stylesheet"/>
+<style id="ngt-catalog-brand-20261129">
+/* NGT catalogue — signature colours and editorial typography */
+#experiences .xp-slide{
+ border:1px solid transparent!important;
+ background:linear-gradient(155deg,#19171c 0%,#100e13 52%,#0b0a0e 100%) padding-box,
+ linear-gradient(135deg,rgba(169,82,170,.68),rgba(137,34,110,.35) 31%,rgba(28,180,239,.62) 72%,rgba(147,221,237,.7)) border-box!important;
+ box-shadow:0 16px 40px rgba(0,0,0,.36)!important;
+}
+#experiences .xp-slide::after{border:1px solid rgba(147,221,237,.07)!important}
+#experiences .xp-slide.is-active{
+ border-color:transparent!important;
+ background:linear-gradient(155deg,#1b1820 0%,#121017 52%,#0b0a0e 100%) padding-box,
+ linear-gradient(135deg,#A952AA 0%,#89226E 26%,#1CB4EF 69%,#93DDED 100%) border-box!important;
+ box-shadow:0 25px 60px rgba(0,0,0,.45),0 0 22px rgba(28,180,239,.11),0 0 18px rgba(169,82,170,.12)!important;
+}
+#experiences .xp-slide.is-prev,#experiences .xp-slide.is-next{opacity:.78!important}
+#experiences .xp-slide-top{justify-content:center!important;margin:0 0 13px!important}
+#experiences .xp-slide-id{color:rgba(147,221,237,.76)!important;letter-spacing:3px!important}
+#experiences .xp-slide-media{margin-bottom:12px!important;border:1px solid rgba(147,221,237,.18)!important}
+#experiences .xp-slide-copy{
+ display:flex;flex:1 1 auto;min-height:0;flex-direction:column;
+ justify-content:center;align-items:center;gap:17px;text-align:center;
+ padding:6px 2px 10px;
+}
+#experiences .xp-slide-title{
+ font-family:'Bodoni Moda','Cormorant Garamond',Georgia,serif!important;
+ font-size:clamp(25px,2.1vw,31px)!important;font-weight:400!important;
+ letter-spacing:-.5px!important;line-height:1.12!important;
+ color:#f1edf5!important;text-align:center!important;
+ margin:0!important;max-width:100%!important;overflow-wrap:break-word;
+}
+#experiences .xp-slide-desc{
+ flex:none!important;min-height:0!important;max-width:94%!important;
+ margin:0!important;text-align:center!important;font-family:'Jost',sans-serif!important;
+ font-size:13.5px!important;line-height:1.65!important;font-weight:300!important;
+ color:rgba(236,233,242,.84)!important;
+}
+#experiences .xp-slide-footer{
+ justify-content:center!important;gap:16px!important;margin:0!important;
+ padding-top:12px!important;border-top:1px solid rgba(147,221,237,.14)!important;
+}
+#experiences .xp-slide-footnote{color:rgba(147,221,237,.72)!important;letter-spacing:1.2px!important;text-align:center}
+#experiences .xp-slide-orbit{
+ color:#93DDED!important;letter-spacing:1px!important;text-align:center;
+ border:1px solid rgba(28,180,239,.3);border-radius:999px;padding:5px 8px;
+}
+#experiences .xp-dot{background:rgba(147,221,237,.22)!important}
+#experiences .xp-dot.is-active{background:linear-gradient(90deg,#A952AA,#1CB4EF,#93DDED)!important}
+#experiences .xp-nav{color:#93DDED!important;border-color:rgba(147,221,237,.3)!important;background:rgba(13,12,18,.8)!important}
+#experiences .xp-nav:hover{border-color:#1CB4EF!important;box-shadow:0 0 16px rgba(28,180,239,.16)}
+#experiences .xp-nav:focus-visible,#experiences .xp-dot:focus-visible{outline:2px solid #93DDED;outline-offset:4px}
+@media(max-width:900px){
+ #experiences .xp-slide-title{font-size:clamp(25px,5.6vw,29px)!important}
+ #experiences .xp-slide-copy{gap:16px;padding:4px 0 8px}
+ #experiences .xp-slide-desc{font-size:13px!important;max-width:96%!important}
+}
+@media(max-width:480px){
+ #experiences .xp-slide-title{font-size:clamp(22px,5.9vw,27px)!important}
+ #experiences .xp-slide-copy{gap:14px}
+ #experiences .xp-slide-desc{font-size:12px!important;line-height:1.65!important}
+ #experiences .xp-slide-footer{gap:10px!important}
+}
+</style>
 </head>
 <body>
 <nav>
@@ -890,7 +954,7 @@ footer{padding:28px 56px;display:flex;justify-content:space-between;align-items:
 <section class="experiences" id="experiences">
 <div class="xp-header">
 <div class="xp-header-left">
-<div class="xp-eyebrow" data-i18n="xp_nota">NGT · Curation XR · Bientôt</div>
+<div class="xp-eyebrow" data-i18n="xp_nota">NGT · Curation XR</div>
 <h2 data-i18n="xp_titulo">Catalogue d'expériences exclusives</h2>
 </div>
 <div class="xp-note">3D · Immersif · NGT</div>
@@ -899,16 +963,16 @@ footer{padding:28px 56px;display:flex;justify-content:space-between;align-items:
  <div class="xp-carousel-shell">
  <button class="xp-nav xp-nav--prev" type="button" aria-label="Précédent">‹</button>
  <div class="xp-carousel-viewport" id="xp-carousel-viewport" tabindex="0" role="region" aria-label="Catalogue d’expériences. Faites défiler horizontalement ou utilisez les flèches."><div class="xp-carousel-track" id="xp-carousel-track">
- <article class="xp-slide is-active" data-index="0"><div class="xp-slide-top"><span class="xp-slide-id">NGT · 01</span><span class="xp-slide-badge">Bientôt</span></div><div class="xp-slide-media"><img src="/assets/catalogo/batalla-campal.webp" alt="Bataille épique" width="960" height="540" decoding="async" draggable="false"></div><h3 class="xp-slide-title">Bataille épique</h3><p class="xp-slide-desc">Participez à des combats historiques, actionnez des canons et revivez des batailles navales dans votre environnement réel.</p><div class="xp-slide-footer"><span class="xp-slide-footnote">Réalité mixte</span><span class="xp-slide-orbit">3–6 min</span></div></article>
-<article class="xp-slide" data-index="1"><div class="xp-slide-top"><span class="xp-slide-id">NGT · 02</span><span class="xp-slide-badge">Bientôt</span></div><div class="xp-slide-media"><img src="/assets/catalogo/experiencia-magica.webp" alt="Expérience magique" width="960" height="540" decoding="async" draggable="false"></div><h3 class="xp-slide-title">Expérience magique</h3><p class="xp-slide-desc">Maîtrisez des sorts, résolvez des énigmes ancestrales et affrontez des créatures surnaturelles.</p><div class="xp-slide-footer"><span class="xp-slide-footnote">Réalité mixte</span><span class="xp-slide-orbit">10–15 min</span></div></article>
-<article class="xp-slide" data-index="2"><div class="xp-slide-top"><span class="xp-slide-id">NGT · 03</span><span class="xp-slide-badge">Bientôt</span></div><div class="xp-slide-media"><img src="/assets/catalogo/experiencia-infantil.webp" alt="Expérience pour enfants" width="960" height="540" decoding="async" draggable="false"></div><h3 class="xp-slide-title">Expérience pour enfants</h3><p class="xp-slide-desc">Découvrez un monde de magie, de créativité et d’apprentissage grâce à des défis interactifs.</p><div class="xp-slide-footer"><span class="xp-slide-footnote">Réalité mixte</span><span class="xp-slide-orbit">3–6 min</span></div></article>
-<article class="xp-slide" data-index="3"><div class="xp-slide-top"><span class="xp-slide-id">NGT · 04</span><span class="xp-slide-badge">Bientôt</span></div><div class="xp-slide-media"><img src="/assets/catalogo/experiencia-museistica.webp" alt="Expérience muséale" width="960" height="540" decoding="async" draggable="false"></div><h3 class="xp-slide-title">Expérience muséale</h3><p class="xp-slide-desc">Transformez le musée en une scène vivante où l’histoire dépasse ses murs.</p><div class="xp-slide-footer"><span class="xp-slide-footnote">Réalité mixte</span><span class="xp-slide-orbit">3–6 min</span></div></article>
-<article class="xp-slide" data-index="4"><div class="xp-slide-top"><span class="xp-slide-id">NGT · 05</span><span class="xp-slide-badge">Bientôt</span></div><div class="xp-slide-media"><img src="/assets/catalogo/experiencia-taina.webp" alt="Expérience taïno" width="960" height="540" decoding="async" draggable="false"></div><h3 class="xp-slide-title">Expérience taïno</h3><p class="xp-slide-desc">Explorez les symboles, les croyances et les traditions d’une culture ancestrale.</p><div class="xp-slide-footer"><span class="xp-slide-footnote">Réalité mixte</span><span class="xp-slide-orbit">3–6 min</span></div></article>
-<article class="xp-slide" data-index="5"><div class="xp-slide-top"><span class="xp-slide-id">NGT · 06</span><span class="xp-slide-badge">Bientôt</span></div><div class="xp-slide-media"><img src="/assets/catalogo/experiencia-accion.webp" alt="Expérience d’action" width="960" height="540" decoding="async" draggable="false"></div><h3 class="xp-slide-title">Expérience d’action</h3><p class="xp-slide-desc">Mettez vos réflexes et vos compétences à l’épreuve face à des menaces virtuelles et des défis extraordinaires.</p><div class="xp-slide-footer"><span class="xp-slide-footnote">Réalité mixte</span><span class="xp-slide-orbit">3–6 min</span></div></article>
-<article class="xp-slide" data-index="6"><div class="xp-slide-top"><span class="xp-slide-id">NGT · 07</span><span class="xp-slide-badge">Bientôt</span></div><div class="xp-slide-media"><img src="/assets/catalogo/experiencia-arqueologica.webp" alt="Expérience archéologique" width="960" height="540" decoding="async" draggable="false"></div><h3 class="xp-slide-title">Expérience archéologique</h3><p class="xp-slide-desc">Découvrez les vestiges du passé, reconstituez des objets historiques et dévoilez leurs secrets.</p><div class="xp-slide-footer"><span class="xp-slide-footnote">Réalité mixte</span><span class="xp-slide-orbit">3–6 min</span></div></article>
+ <article class="xp-slide is-active" data-index="0"><div class="xp-slide-top"><span class="xp-slide-id">NGT · 01</span></div><div class="xp-slide-media"><img src="/assets/catalogo/batalla-campal.webp" alt="Bataille épique" width="960" height="540" decoding="async" draggable="false"></div><div class="xp-slide-copy"><h3 class="xp-slide-title">Bataille épique</h3><p class="xp-slide-desc">Participez à des combats historiques, actionnez des canons et revivez des batailles navales dans votre environnement réel.</p></div><div class="xp-slide-footer"><span class="xp-slide-footnote">Réalité mixte</span><span class="xp-slide-orbit">3–6 min</span></div></article>
+<article class="xp-slide" data-index="1"><div class="xp-slide-top"><span class="xp-slide-id">NGT · 02</span></div><div class="xp-slide-media"><img src="/assets/catalogo/experiencia-magica.webp" alt="Expérience magique" width="960" height="540" decoding="async" draggable="false"></div><div class="xp-slide-copy"><h3 class="xp-slide-title">Expérience magique</h3><p class="xp-slide-desc">Maîtrisez des sorts, résolvez des énigmes ancestrales et affrontez des créatures surnaturelles.</p></div><div class="xp-slide-footer"><span class="xp-slide-footnote">Réalité mixte</span><span class="xp-slide-orbit">10–15 min</span></div></article>
+<article class="xp-slide" data-index="2"><div class="xp-slide-top"><span class="xp-slide-id">NGT · 03</span></div><div class="xp-slide-media"><img src="/assets/catalogo/experiencia-infantil.webp" alt="Expérience pour enfants" width="960" height="540" decoding="async" draggable="false"></div><div class="xp-slide-copy"><h3 class="xp-slide-title">Expérience pour enfants</h3><p class="xp-slide-desc">Découvrez un monde de magie, de créativité et d’apprentissage grâce à des défis interactifs.</p></div><div class="xp-slide-footer"><span class="xp-slide-footnote">Réalité mixte</span><span class="xp-slide-orbit">3–6 min</span></div></article>
+<article class="xp-slide" data-index="3"><div class="xp-slide-top"><span class="xp-slide-id">NGT · 04</span></div><div class="xp-slide-media"><img src="/assets/catalogo/experiencia-museistica.webp" alt="Expérience muséale" width="960" height="540" decoding="async" draggable="false"></div><div class="xp-slide-copy"><h3 class="xp-slide-title">Expérience muséale</h3><p class="xp-slide-desc">Transformez le musée en une scène vivante où l’histoire dépasse ses murs.</p></div><div class="xp-slide-footer"><span class="xp-slide-footnote">Réalité mixte</span><span class="xp-slide-orbit">3–6 min</span></div></article>
+<article class="xp-slide" data-index="4"><div class="xp-slide-top"><span class="xp-slide-id">NGT · 05</span></div><div class="xp-slide-media"><img src="/assets/catalogo/experiencia-taina.webp" alt="Expérience taïno" width="960" height="540" decoding="async" draggable="false"></div><div class="xp-slide-copy"><h3 class="xp-slide-title">Expérience taïno</h3><p class="xp-slide-desc">Explorez les symboles, les croyances et les traditions d’une culture ancestrale.</p></div><div class="xp-slide-footer"><span class="xp-slide-footnote">Réalité mixte</span><span class="xp-slide-orbit">3–6 min</span></div></article>
+<article class="xp-slide" data-index="5"><div class="xp-slide-top"><span class="xp-slide-id">NGT · 06</span></div><div class="xp-slide-media"><img src="/assets/catalogo/experiencia-accion.webp" alt="Expérience d’action" width="960" height="540" decoding="async" draggable="false"></div><div class="xp-slide-copy"><h3 class="xp-slide-title">Expérience d’action</h3><p class="xp-slide-desc">Mettez vos réflexes et vos compétences à l’épreuve face à des menaces virtuelles et des défis extraordinaires.</p></div><div class="xp-slide-footer"><span class="xp-slide-footnote">Réalité mixte</span><span class="xp-slide-orbit">3–6 min</span></div></article>
+<article class="xp-slide" data-index="6"><div class="xp-slide-top"><span class="xp-slide-id">NGT · 07</span></div><div class="xp-slide-media"><img src="/assets/catalogo/experiencia-arqueologica.webp" alt="Expérience archéologique" width="960" height="540" decoding="async" draggable="false"></div><div class="xp-slide-copy"><h3 class="xp-slide-title">Expérience archéologique</h3><p class="xp-slide-desc">Découvrez les vestiges du passé, reconstituez des objets historiques et dévoilez leurs secrets.</p></div><div class="xp-slide-footer"><span class="xp-slide-footnote">Réalité mixte</span><span class="xp-slide-orbit">3–6 min</span></div></article>
  </div></div><button class="xp-nav xp-nav--next" type="button" aria-label="Suivant">›</button>
  </div><div class="xp-carousel-dots" id="xp-carousel-dots"><button type="button" class="xp-dot is-active" aria-label="Bataille épique" aria-current="true"></button><button type="button" class="xp-dot" aria-label="Expérience magique" aria-current="false"></button><button type="button" class="xp-dot" aria-label="Expérience pour enfants" aria-current="false"></button><button type="button" class="xp-dot" aria-label="Expérience muséale" aria-current="false"></button><button type="button" class="xp-dot" aria-label="Expérience taïno" aria-current="false"></button><button type="button" class="xp-dot" aria-label="Expérience d’action" aria-current="false"></button><button type="button" class="xp-dot" aria-label="Expérience archéologique" aria-current="false"></button></div>
- <p class="xp-coming-copy">Nous annoncerons bientôt les lieux où vous pourrez vivre nos expériences. Visuels conceptuels.</p>
+ <p class="xp-coming-copy">Visuels conceptuels des expériences NGT. Les lieux seront annoncés une fois confirmés.</p>
  </div>
 </section>
 <!-- ══ CONTACT ══ -->
@@ -986,7 +1050,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&menuOpen)cl
 
 /* NGT V7 — pista real, desplazamiento visible y circular con copias contiguas */
 
-var ngtCatalogueData={"es":{"prev":"Anterior","next":"Siguiente","label":"Catálogo de experiencias. Desliza horizontalmente o usa las flechas.","duration":"min","badge":"Próximamente","note":"Próximamente anunciaremos los espacios donde podrás vivir nuestras experiencias. Imágenes conceptuales.","cards":[["Batalla campal","Participa en épicos combates históricos, activa cañones y revive batallas navales en el entorno real."],["Experiencia mágica","Domina hechizos, resuelve enigmas ancestrales y enfréntate a criaturas sobrenaturales."],["Experiencia infantil","Descubre un mundo de magia, creatividad y aprendizaje mediante desafíos interactivos."],["Experiencia museística","Transforma el museo en un escenario vivo donde la historia trasciende sus paredes."],["Experiencia taína","Explora los símbolos, creencias y tradiciones de una cultura ancestral."],["Experiencia de acción","Pon a prueba tus reflejos y habilidades frente a amenazas virtuales y desafíos extraordinarios."],["Experiencia arqueológica","Descubre vestigios del pasado, reconstruye piezas históricas y desvela sus secretos."]]},"en":{"prev":"Previous","next":"Next","label":"Experience catalogue. Swipe horizontally or use the arrows.","duration":"min","badge":"Coming soon","note":"We will soon announce the venues where you can enjoy our experiences. Concept imagery.","cards":[["Epic Battle","Take part in epic historical battles, fire cannons and relive naval encounters in your real surroundings."],["Magic Experience","Master spells, solve ancient riddles and face supernatural creatures."],["Kids Experience","Discover a world of magic, creativity and learning through interactive challenges."],["Museum Experience","Transform the museum into a living stage where history goes beyond its walls."],["Taíno Experience","Explore the symbols, beliefs and traditions of an ancestral culture."],["Action Experience","Put your reflexes and skills to the test against virtual threats and extraordinary challenges."],["Archaeology Experience","Discover traces of the past, reconstruct historical artefacts and uncover their secrets."]]},"fr":{"prev":"Précédent","next":"Suivant","label":"Catalogue d’expériences. Faites défiler horizontalement ou utilisez les flèches.","duration":"min","badge":"Bientôt","note":"Nous annoncerons bientôt les lieux où vous pourrez vivre nos expériences. Visuels conceptuels.","cards":[["Bataille épique","Participez à des combats historiques, actionnez des canons et revivez des batailles navales dans votre environnement réel."],["Expérience magique","Maîtrisez des sorts, résolvez des énigmes ancestrales et affrontez des créatures surnaturelles."],["Expérience pour enfants","Découvrez un monde de magie, de créativité et d’apprentissage grâce à des défis interactifs."],["Expérience muséale","Transformez le musée en une scène vivante où l’histoire dépasse ses murs."],["Expérience taïno","Explorez les symboles, les croyances et les traditions d’une culture ancestrale."],["Expérience d’action","Mettez vos réflexes et vos compétences à l’épreuve face à des menaces virtuelles et des défis extraordinaires."],["Expérience archéologique","Découvrez les vestiges du passé, reconstituez des objets historiques et dévoilez leurs secrets."]]},"de":{"prev":"Zurück","next":"Weiter","label":"Erlebniskatalog. Horizontal wischen oder die Pfeiltasten verwenden.","duration":"Min.","badge":"Demnächst","note":"Bald geben wir die Orte bekannt, an denen du unsere Erlebnisse entdecken kannst. Konzeptbilder.","cards":[["Epische Schlacht","Erlebe historische Schlachten, feuere Kanonen ab und tauche in Seeschlachten in deiner realen Umgebung ein."],["Magisches Erlebnis","Meistere Zaubersprüche, löse uralte Rätsel und stelle dich übernatürlichen Wesen."],["Kindererlebnis","Entdecke eine Welt voller Magie, Kreativität und Lernen durch interaktive Herausforderungen."],["Museumserlebnis","Verwandle das Museum in eine lebendige Bühne, auf der Geschichte über seine Mauern hinausreicht."],["Taíno-Erlebnis","Entdecke Symbole, Glaubensvorstellungen und Traditionen einer alten Kultur."],["Action-Erlebnis","Stelle deine Reflexe und Fähigkeiten gegen virtuelle Bedrohungen und außergewöhnliche Herausforderungen unter Beweis."],["Archäologisches Erlebnis","Entdecke Spuren der Vergangenheit, rekonstruiere historische Fundstücke und enthülle ihre Geheimnisse."]]}};
+var ngtCatalogueData={"es":{"prev":"Anterior","next":"Siguiente","label":"Catálogo de experiencias. Desliza horizontalmente o usa las flechas.","duration":"min","note":"Imágenes conceptuales de las experiencias NGT. Los espacios se anunciarán cuando estén confirmados.","cards":[["Batalla campal","Participa en épicos combates históricos, activa cañones y revive batallas navales en el entorno real."],["Experiencia mágica","Domina hechizos, resuelve enigmas ancestrales y enfréntate a criaturas sobrenaturales."],["Experiencia infantil","Descubre un mundo de magia, creatividad y aprendizaje mediante desafíos interactivos."],["Experiencia museística","Transforma el museo en un escenario vivo donde la historia trasciende sus paredes."],["Experiencia taína","Explora los símbolos, creencias y tradiciones de una cultura ancestral."],["Experiencia de acción","Pon a prueba tus reflejos y habilidades frente a amenazas virtuales y desafíos extraordinarios."],["Experiencia arqueológica","Descubre vestigios del pasado, reconstruye piezas históricas y desvela sus secretos."]]},"en":{"prev":"Previous","next":"Next","label":"Experience catalogue. Swipe horizontally or use the arrows.","duration":"min","note":"Concept imagery of NGT experiences. Venues will be announced once confirmed.","cards":[["Epic Battle","Take part in epic historical battles, fire cannons and relive naval encounters in your real surroundings."],["Magic Experience","Master spells, solve ancient riddles and face supernatural creatures."],["Kids Experience","Discover a world of magic, creativity and learning through interactive challenges."],["Museum Experience","Transform the museum into a living stage where history goes beyond its walls."],["Taíno Experience","Explore the symbols, beliefs and traditions of an ancestral culture."],["Action Experience","Put your reflexes and skills to the test against virtual threats and extraordinary challenges."],["Archaeology Experience","Discover traces of the past, reconstruct historical artefacts and uncover their secrets."]]},"fr":{"prev":"Précédent","next":"Suivant","label":"Catalogue d’expériences. Faites défiler horizontalement ou utilisez les flèches.","duration":"min","note":"Visuels conceptuels des expériences NGT. Les lieux seront annoncés une fois confirmés.","cards":[["Bataille épique","Participez à des combats historiques, actionnez des canons et revivez des batailles navales dans votre environnement réel."],["Expérience magique","Maîtrisez des sorts, résolvez des énigmes ancestrales et affrontez des créatures surnaturelles."],["Expérience pour enfants","Découvrez un monde de magie, de créativité et d’apprentissage grâce à des défis interactifs."],["Expérience muséale","Transformez le musée en une scène vivante où l’histoire dépasse ses murs."],["Expérience taïno","Explorez les symboles, les croyances et les traditions d’une culture ancestrale."],["Expérience d’action","Mettez vos réflexes et vos compétences à l’épreuve face à des menaces virtuelles et des défis extraordinaires."],["Expérience archéologique","Découvrez les vestiges du passé, reconstituez des objets historiques et dévoilez leurs secrets."]]},"de":{"prev":"Zurück","next":"Weiter","label":"Erlebniskatalog. Horizontal wischen oder die Pfeiltasten verwenden.","duration":"Min.","note":"Konzeptbilder der NGT-Erlebnisse. Die Veranstaltungsorte werden nach Bestätigung bekannt gegeben.","cards":[["Epische Schlacht","Erlebe historische Schlachten, feuere Kanonen ab und tauche in Seeschlachten in deiner realen Umgebung ein."],["Magisches Erlebnis","Meistere Zaubersprüche, löse uralte Rätsel und stelle dich übernatürlichen Wesen."],["Kindererlebnis","Entdecke eine Welt voller Magie, Kreativität und Lernen durch interaktive Herausforderungen."],["Museumserlebnis","Verwandle das Museum in eine lebendige Bühne, auf der Geschichte über seine Mauern hinausreicht."],["Taíno-Erlebnis","Entdecke Symbole, Glaubensvorstellungen und Traditionen einer alten Kultur."],["Action-Erlebnis","Stelle deine Reflexe und Fähigkeiten gegen virtuelle Bedrohungen und außergewöhnliche Herausforderungen unter Beweis."],["Archäologisches Erlebnis","Entdecke Spuren der Vergangenheit, rekonstruiere historische Fundstücke und enthülle ihre Geheimnisse."]]}};
 
 function localizeNGTCatalogue(l){
  var d=ngtCatalogueData[l];if(!d)return;
@@ -996,7 +1060,6 @@ function localizeNGTCatalogue(l){
   card.querySelector('.xp-slide-title').textContent=a[0];
   card.querySelector('.xp-slide-desc').textContent=a[1];
   card.querySelector('img').alt=a[0];
-  card.querySelector('.xp-slide-badge').textContent=d.badge;
   card.querySelector('.xp-slide-orbit').textContent=(i===1?'10–15':'3–6')+' '+d.duration;
   card.querySelector('.xp-slide-footnote').textContent=({es:'Realidad mixta',en:'Mixed reality',de:'Mixed Reality',fr:'Réalité mixte'})[l];
  });
@@ -1120,7 +1183,7 @@ es:{
   paso2_titulo:'Ponte las gafas',paso2_desc:'El momento en que se colocan, el mundo se expande y la experiencia deja de ser pasiva y monótona. <strong>Solo quien lo experimenta lo entiende.</strong>',
   paso3_titulo:'Inicia la experiencia',paso3_desc:'No te separamos del mundo físico. Ampliamos la realidad con elementos virtuales que se superponen con el mundo real, <strong>permitiéndote interactuar con la historia.</strong>',
   filosofia_quote:'Una experiencia <em>exclusiva, única y personalizada.</em>',
-  xp_titulo:'Catálogo de experiencias exclusivas',xp_nota:'NGT · Curaduría XR · Próximamente',xp_desc_general:'<strong>Próximamente anunciaremos los espacios reales</strong> donde NGT desplegará sus experiencias. Mientras tanto, este catálogo funciona como una antesala visual: lateral, inmersiva y con protagonismo absoluto para cada experiencia.',
+  xp_titulo:'Catálogo de experiencias exclusivas',xp_nota:'NGT · Curaduría XR',xp_desc_general:'<strong>Próximamente anunciaremos los espacios reales</strong> donde NGT desplegará sus experiencias. Mientras tanto, este catálogo funciona como una antesala visual: lateral, inmersiva y con protagonismo absoluto para cada experiencia.',
   xp1_tag:'Historia · XR · Interactiva',xp1_nombre:'Cultural',
   xp1_desc:'Descubre la <strong>historia oculta del destino</strong> como nunca antes la habías vivido. Presencia sus orígenes, <strong>defiende el territorio ante amenazas del pasado</strong> y descifra los enigmáticos <strong>símbolos de sus culturas ancestrales</strong>.<br/><br/>Intensidad real. Sin desconectarte del entorno.',
   xp2_tag:'Caos · Desafíos · Compartible',
@@ -1150,7 +1213,7 @@ en:{
   paso2_titulo:'Put on the headset',paso2_desc:'The moment you put them on, the world expands. <strong>Only those who experience it truly understand it.</strong>',
   paso3_titulo:'Start the experience',paso3_desc:'We do not separate you from the physical world. We expand reality with virtual elements, <strong>allowing you to interact with history.</strong>',
   filosofia_quote:'An <em>exclusive, unique and personalized</em> experience.',
-  xp_titulo:'Catalogue of exclusive experiences',xp_nota:'NGT · XR curation · Coming soon',xp_desc_general:'<strong>We will soon announce the real venues</strong> where NGT will deploy its experiences. In the meantime, this catalogue works as a visual antechamber: lateral, immersive and focused on one experience at a time.',
+  xp_titulo:'Catalogue of exclusive experiences',xp_nota:'NGT · XR curation',xp_desc_general:'<strong>We will soon announce the real venues</strong> where NGT will deploy its experiences. In the meantime, this catalogue works as a visual antechamber: lateral, immersive and focused on one experience at a time.',
   xp1_tag:'History · XR · Interactive',xp1_nombre:'Cultural',
   xp1_desc:'Discover the <strong>hidden history of the destination</strong> as you have never experienced it before. Witness its origins, <strong>defend the territory against threats from the past</strong> and decipher the enigmatic <strong>symbols of its ancestral cultures</strong>.<br/><br/>Real intensity. Without losing the world around you.',
   xp2_tag:'Chaos · Challenges · Shareable',
@@ -1180,7 +1243,7 @@ de:{
   paso2_titulo:'Brille aufsetzen',paso2_desc:'In dem Moment, in dem du sie aufsetzt, erweitert sich die Welt. <strong>Nur wer es erlebt, versteht es wirklich.</strong>',
   paso3_titulo:'Erlebnis starten',paso3_desc:'Wir trennen dich nicht von der physischen Welt. Wir erweitern sie mit virtuellen Elementen, <strong>sodass du mit der Geschichte interagieren kannst.</strong>',
   filosofia_quote:'Ein <em>exklusives, einzigartiges und maßgeschneidertes</em> Erlebnis.',
-  xp_titulo:'Katalog exklusiver Erlebnisse',xp_nota:'NGT · XR-Kuration · Demnächst',xp_desc_general:'<strong>Bald werden wir die realen Orte bekannt geben</strong>, an denen NGT seine Erlebnisse entfaltet. Bis dahin funktioniert dieser Katalog als visuelle Vorschau: lateral, immersiv und mit voller Aufmerksamkeit für jedes Erlebnis.',
+  xp_titulo:'Katalog exklusiver Erlebnisse',xp_nota:'NGT · XR-Kuration',xp_desc_general:'<strong>Bald werden wir die realen Orte bekannt geben</strong>, an denen NGT seine Erlebnisse entfaltet. Bis dahin funktioniert dieser Katalog als visuelle Vorschau: lateral, immersiv und mit voller Aufmerksamkeit für jedes Erlebnis.',
   xp1_tag:'Geschichte · XR · Interaktiv',xp1_nombre:'Kulturell',
   xp1_desc:'Entdecke die <strong>verborgene Geschichte des Reiseziels</strong> wie nie zuvor. Erlebe seine Ursprünge, <strong>verteidige das Territorium gegen Bedrohungen der Vergangenheit</strong> und entziffere die rätselhaften <strong>Symbole seiner alten Kulturen</strong>.<br/><br/>Echte Intensität. Ohne die Realität zu verlassen.',
   xp2_tag:'Chaos · Herausforderungen · Teilbar',
@@ -1210,7 +1273,7 @@ fr:{
   paso2_titulo:'Mettez le casque',paso2_desc:"Au moment où vous le mettez, le monde s'élargit. <strong>Seul celui qui le vit le comprend vraiment.</strong>",
   paso3_titulo:"Lancez l'expérience",paso3_desc:"Nous ne vous séparons pas du monde physique. Nous l'élargissons avec des éléments virtuels, <strong>vous permettant d'interagir avec l'histoire.</strong>",
   filosofia_quote:"Une expérience <em>exclusive, unique et personnalisée.</em>",
-  xp_titulo:"Catalogue d'expériences exclusives",xp_nota:'NGT · Curation XR · Bientôt',xp_desc_general:'<strong>Nous annoncerons bientôt les lieux réels</strong> où NGT déploiera ses expériences. En attendant, ce catalogue agit comme une antichambre visuelle : latérale, immersive et centrée sur chaque expérience.',
+  xp_titulo:"Catalogue d'expériences exclusives",xp_nota:'NGT · Curation XR',xp_desc_general:'<strong>Nous annoncerons bientôt les lieux réels</strong> où NGT déploiera ses expériences. En attendant, ce catalogue agit comme une antichambre visuelle : latérale, immersive et centrée sur chaque expérience.',
   xp1_tag:'Histoire · XR · Interactive',xp1_nombre:'Culturelle',
   xp1_desc:"Découvrez l'<strong>histoire cachée de la destination</strong> comme vous ne l'avez jamais vécue. Assistez à ses origines, <strong>défendez le territoire contre les menaces du passé</strong> et déchiffrez les énigmatiques <strong>symboles de ses cultures ancestrales</strong>.<br/><br/>Intensité réelle. Sans perdre le monde autour de vous.",
   xp2_tag:'Chaos · Défis · Partage',
