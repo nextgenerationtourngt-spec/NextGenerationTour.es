@@ -1,0 +1,75 @@
+/* Cinematic journey — semantic HTML over an actual WebGL scene. */
+.story-wear,.story-gallery,.story-demo,.story-mission-quote,.story-fixed-hud,.story-warp{display:none}
+html.xr-story body{background:#10111b}
+html.xr-story .xr-world{background:#10111b}
+html.xr-story .xr-world::after{background:radial-gradient(ellipse at 50% 44%,transparent 48%,#080a1450 80%,#080a1488);box-shadow:none}
+html.xr-story body>section,html.xr-story #filosofia,html.xr-story #experiences,html.xr-story #empresas,html.xr-story #contact,html.xr-story .ngt-explora{position:relative;background:transparent!important;border-color:transparent!important}
+html.xr-story body>.h-rule,html.xr-story #filosofia>.h-rule{display:none}
+html.xr-story #filosofia{overflow:visible!important}
+html.xr-story .hero{min-height:calc(100svh - 72px)}
+html.xr-story .hero>.hero-vignette{background:linear-gradient(90deg,#080a10d9 0%,#080a10a0 25%,#080a1030 47%,transparent 70%)}
+html.xr-story .hero .hero-content{max-width:min(48vw,690px);align-items:flex-start;text-align:left}
+html.xr-story .hero h1{font-size:clamp(45px,4.2vw,76px);max-width:17ch;text-shadow:0 2px 20px #000}
+html.xr-story .hero .hero-actions{align-items:flex-start}
+html.xr-story .hero .btn-main{margin:0}
+html.xr-story .xr-hud{display:none}
+html.xr-story .mision{position:relative;display:flex!important;flex-direction:column;justify-content:center;align-items:center;gap:20px;min-height:100svh;max-width:none!important;margin:0!important;padding:clamp(32px,6vw,100px);text-align:center;background:radial-gradient(ellipse at center,#080b15dc 0%,#080b158c 37%,transparent 75%)!important}
+html.xr-story .mision-left,html.xr-story .mision-right{width:min(100%,740px)!important;max-width:740px!important;margin:0 auto!important;padding:0!important;text-align:center!important;display:flex;flex-direction:column;align-items:center}
+html.xr-story .mision-eyebrow{color:#93dded;opacity:1;font-size:13px;letter-spacing:.22em}
+html.xr-story .mision-title{font-size:clamp(39px,4.2vw,72px)!important;max-width:17ch!important;margin:0 auto!important;text-align:center!important;line-height:1.04;text-shadow:0 2px 30px #000}
+html.xr-story .mision-text{font:400 clamp(16px,1.22vw,20px)/1.8 Jost,sans-serif!important;max-width:670px!important;width:100%!important;text-align:center!important;margin:0 auto!important;color:#f2f3f8!important;text-shadow:0 2px 18px #000}
+html.xr-story .story-mission-quote{display:block;max-width:720px;margin:18px auto 0;font:400 clamp(15px,1.25vw,19px)/1.55 Jost,sans-serif;color:#d2d5df;text-shadow:0 2px 12px #000}
+html.xr-story .proceso-header,html.xr-story .steps,html.xr-story .proceso-quote{display:none!important}
+html.xr-story .story-wear{display:block;position:relative;min-height:146svh;scroll-margin-top:72px;text-align:center}
+html.xr-story .story-wear-copy{position:sticky;top:calc(72px + 7svh);margin:0 auto;padding:14px 20px;width:max-content;max-width:95%;color:#f1f3f8;text-shadow:0 2px 24px #000}
+html.xr-story .story-wear-copy h2,html.xr-story .story-gallery-heading h2,html.xr-story .story-demo-copy h2{font:400 clamp(38px,4.35vw,76px)/1.08 'Cormorant Garamond',Georgia,serif;letter-spacing:-.03em;margin:12px 0;color:#f1f1f7}
+html.xr-story .story-wear-copy p,html.xr-story .story-gallery-heading p{color:#dae1e9;font:400 15px/1.6 Jost,sans-serif;letter-spacing:.035em;text-shadow:0 2px 14px #000}
+html.xr-story .story-kicker{font:500 11px/1.3 Jost,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#93dded}
+html.xr-story #experiences{min-height:112svh;padding:0!important;overflow:visible!important;scroll-margin-top:72px}
+html.xr-story #experiences>.xp-header,html.xr-story #experiences>.xp-showcase{display:none!important}
+html.xr-story .story-gallery{display:none;position:fixed;inset:72px 0 0;z-index:2;pointer-events:none}
+html.xr-story .story-gallery-live{display:block}
+html.xr-story .story-gallery-heading{position:absolute;left:50%;top:3.5svh;transform:translateX(-50%);width:min(90vw,760px);text-align:center;text-shadow:0 2px 25px #000;background:radial-gradient(ellipse,#10131edb,transparent 75%);padding:8px 16px 20px}
+html.xr-story .story-gallery-heading h2{font-size:clamp(32px,3.5vw,56px)}
+html.xr-story .story-exhibit-list{position:fixed;inset:0;pointer-events:none}
+html.xr-story .story-exhibit{position:absolute;left:var(--ex-x,50%);top:var(--ex-y,65%);transform:translate(-50%,12px);display:flex;flex-direction:column;align-items:center;gap:4px;padding:11px 9px;width:clamp(104px,11.4vw,176px);min-height:78px;pointer-events:auto;cursor:pointer;background:#101724e8;color:#eef2f8;border:1px solid #93dded62;border-radius:7px;box-shadow:0 6px 24px #0508106b;backdrop-filter:blur(10px);text-align:center;transition:background .2s,border-color .2s,box-shadow .2s}
+html.xr-story .story-exhibit:hover,html.xr-story .story-exhibit:focus-visible{background:#203246;border-color:#93dded;box-shadow:0 0 22px #1cb4ef46}
+html.xr-story .story-exhibit-number,html.xr-story .story-exhibit-duration{font:500 10px/1.2 Jost,sans-serif;letter-spacing:.1em;color:#93dded}
+html.xr-story .story-exhibit strong{font:500 clamp(12px,1.05vw,16px)/1.25 Jost,sans-serif}
+html.xr-story .story-exhibit[aria-pressed=true]{border-color:#1cb4ef}
+html.xr-story .story-demo{display:flex;align-items:flex-end;min-height:100svh;scroll-margin-top:72px;position:relative;padding:clamp(30px,6vw,100px);background:linear-gradient(0deg,#090d17ee,transparent 70%)!important}
+html.xr-story .story-demo-copy{max-width:660px;text-shadow:0 2px 16px #000}
+html.xr-story .story-demo-copy p{max-width:570px;color:#e4e8ee;font:400 clamp(16px,1.25vw,20px)/1.75 Jost,sans-serif}
+html.xr-story .story-demo-nav{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+html.xr-story .story-action{cursor:pointer;padding:12px 18px;border-radius:7px;border:1px solid #93dded62;background:#121b29d9;color:#eef2f9;font:500 12px Jost,sans-serif;letter-spacing:.08em}
+html.xr-story .story-action:hover{border-color:#93dded;background:#20334b}
+html.xr-story #empresas{min-height:100svh;display:flex;align-items:center;padding:clamp(30px,6vw,100px);background:linear-gradient(90deg,#080b15ef 0%,#080b15af 38%,transparent 80%)!important}
+html.xr-story #empresas .ngt-bespoke-inner{margin:0;max-width:620px;text-align:left}
+html.xr-story #contact{min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,100px);align-items:center;padding:clamp(30px,6vw,90px);background:linear-gradient(90deg,#080b14b0,#080b1460 50%,#080b14a0)!important}
+html.xr-story .contact-right{background:#0d1522e6;border:1px solid #93dded38;backdrop-filter:blur(14px);padding:clamp(18px,3vw,44px);border-radius:10px}
+html.xr-story .ngt-explora{min-height:90svh;display:flex;align-items:flex-end;justify-content:center;padding:clamp(25px,5vw,70px);background:linear-gradient(0deg,#080b14ec,transparent 90%)!important}
+html.xr-story .ngt-explora-wrap{background:#0b121ed6;backdrop-filter:blur(10px);padding:26px;border:1px solid #93dded30;border-radius:10px}
+html.xr-story .story-fixed-hud{position:fixed;bottom:25px;right:28px;z-index:6;display:flex;align-items:flex-end;flex-direction:column;gap:8px;pointer-events:none;color:#e7eaf2;text-shadow:0 2px 9px #000;font:500 10px Jost,sans-serif;letter-spacing:.18em;text-transform:uppercase}
+html.xr-story .story-fixed-hud i{display:block;max-width:115px;height:2px;background:linear-gradient(90deg,#89226e,#1cb4ef)}
+html.xr-story .story-warp{position:fixed;inset:0;z-index:80;display:block;opacity:0;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at center,#0b1022 0%,#170c29 15%,#153147 40%,#060910 74%)}
+html.xr-story .story-warp::before{content:'';position:absolute;inset:-45%;background:repeating-conic-gradient(from var(--warp-angle,0deg),transparent 0deg 3deg,#93dded34 4deg 4.3deg,transparent 5deg 10deg,#89226e42 11deg 11.5deg,transparent 12deg 17deg);mask-image:radial-gradient(ellipse,transparent 0%,#000 18%,#000 55%,transparent 79%);filter:blur(1px)}
+html.xr-story .story-warp::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,#f0faff 0%,#93ddedbb 1%,#1cb4ef55 3%,transparent 11%),radial-gradient(ellipse at center,transparent 18%,#89226e3c 24%,transparent 32%,#1cb4ef30 42%,transparent 53%);box-shadow:inset 0 0 170px 20px #070a13}
+html.xr-story[data-story-stage="2"] .story-wear-copy{opacity:1}
+@media(max-width:900px){
+ html.xr-story .hero>.hero-vignette{background:linear-gradient(0deg,#080a10f5 0%,#080a10c0 30%,#080a1020 65%,transparent 88%)}
+ html.xr-story .hero .hero-content{max-width:100%;width:100%}html.xr-story .hero h1{font-size:clamp(38px,8vw,57px)}
+ html.xr-story .mision{padding:36px 24px;gap:15px}html.xr-story .mision-title{font-size:clamp(36px,7vw,56px)!important}
+ html.xr-story .story-wear-copy{top:calc(64px + 7svh)}
+ html.xr-story .story-gallery{inset:64px 0 0}
+ html.xr-story .story-gallery-heading{top:2svh;padding:6px 12px}
+ html.xr-story .story-gallery-heading h2{font-size:clamp(29px,6vw,43px);margin:6px 0}
+ html.xr-story .story-gallery-heading p{font-size:12px}
+ html.xr-story .story-exhibit-list{position:absolute;inset:auto 12px 8svh;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ html.xr-story .story-exhibit{position:static;transform:none;width:100%;min-height:0;padding:8px;gap:2px}
+ html.xr-story .story-exhibit strong{font-size:12px}html.xr-story .story-exhibit-number{display:none}
+ html.xr-story .story-demo{padding:32px 24px 72px}
+ html.xr-story #empresas{padding:36px 24px;align-items:flex-end;background:linear-gradient(0deg,#080b15ed,transparent 85%)!important}
+ html.xr-story #contact{display:flex;flex-direction:column;align-items:stretch;padding:60px 24px 40px;min-height:100svh}
+ html.xr-story .story-fixed-hud{right:14px;bottom:12px;font-size:8px}
+ html.xr-story .ngt-explora{padding:30px 16px;min-height:90svh}
+}
