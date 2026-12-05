@@ -87,7 +87,7 @@ public sealed class SpatialJourney : MonoBehaviour
         float pulse=1+.035f*Mathf.Sin(Time.unscaledTime*1.2f);
         if(fragments!=null)foreach(var f in fragments)if(f!=null&&f.pivot)
         { f.pivot.localPosition=f.origin+f.expansion*fracture; f.pivot.localRotation=f.originalRotation*Quaternion.Euler(f.rotation*fracture); }
-        if(core)core.localRotation=Quaternion.Euler(0,Time.unscaledTime*8,0);
+        if(core){core.localRotation=Quaternion.Euler(0,Time.unscaledTime*8,0);core.localScale=Vector3.one*Mathf.Lerp(1,.04f,fracture);}
         Color emission=Color.Lerp(Violet,Blue,energy)*(1.2f+energy*2.2f)*pulse;
         if(energySurfaces!=null)foreach(var r in energySurfaces)if(r){r.GetPropertyBlock(properties);properties.SetColor(EmissionColor,emission);r.SetPropertyBlock(properties);}
         if(violetLight)violetLight.intensity=Mathf.Lerp(2.0f,.3f,energy);
