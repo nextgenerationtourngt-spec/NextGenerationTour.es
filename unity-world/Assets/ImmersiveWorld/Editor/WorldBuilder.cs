@@ -75,9 +75,9 @@ public sealed class WorldBuilder : EditorWindow
         for(int s=0;s<2;s++)for(int j=0;j<angular;j++)for(int k=0;k<radial;k++)
         {int a=s*sideCount+j*W+k;Quad(a,a+1,a+W+1,a+W,s==0);}
         for(int j=0;j<angular;j++)
-        {int a=j*W;Quad(a,a+W,a+W+sideCount,a+sideCount,false);int b=a+radial;Quad(b,b+sideCount,b+W+sideCount,b+W,false);}
+        {int a=j*W;Quad(a,a+W,a+W+sideCount,a+sideCount,true);int b=a+radial;Quad(b,b+sideCount,b+W+sideCount,b+W,true);}
         for(int k=0;k<radial;k++)
-        {int a=k;Quad(a,a+sideCount,a+1+sideCount,a+1,false);int b=angular*W+k;Quad(b,b+1,b+1+sideCount,b+sideCount,false);}
+        {int a=k;Quad(a,a+sideCount,a+1+sideCount,a+1,true);int b=angular*W+k;Quad(b,b+1,b+1+sideCount,b+sideCount,true);}
         var m=new Mesh{name="Mineral sector "+index};m.SetVertices(verts);m.SetUVs(0,uvs);m.SetTriangles(tris,0);m.RecalculateNormals();m.RecalculateTangents();m.RecalculateBounds();return m;
     }
     void Generate()
@@ -136,10 +136,35 @@ public sealed class WorldBuilder : EditorWindow
             var mat=new Material(shader);mat.mainTexture=exhibitImages[i];
             AssetDatabase.CreateAsset(mat,AssetDatabase.GenerateUniqueAssetPath("Assets/ImmersiveWorld/Generated/Exhibit_"+i+".mat"));panel.GetComponent<Renderer>().sharedMaterial=mat;
         }
+        // Deliberately distinct spatial compositions, not a reused backdrop.
+        void StoneGate(string name,float z,float width,float height)
+        {
+            var gate=Point(name,world,new Vector3(0,0,z));
+            for(int i=0;i<5;i++){
+                float a=Mathf.PI*i/4;
+                Model(scannedRock,gate,"Structural stone "+i,new Vector3(Mathf.Cos(a)*width,.9f+Mathf.Sin(a)*height,0),new Vector3(1.65f,2.2f,1.35f),Quaternion.Euler(0,20*i,90-i*45));
+            }
+        }
+        StoneGate("Passage - expanding reality",10,3.6f,4.0f);
+        var interaction=Point("Interaction - three chambers",world,new Vector3(0,0,20));
+        for(int i=0;i<3;i++)
+        {
+            float x=(i-1)*3.4f;
+            Model(scannedRock,interaction,"Interaction pedestal "+i,new Vector3(x,.42f,0),new Vector3(1.7f,1.1f,1.7f),Quaternion.Euler(0,i*55,0));
+        }
+        StoneGate("Gallery entrance",32,4.3f,4.7f);
+        var creation=Point("Creation - customizable space",world,new Vector3(0,0,58));
+        for(int i=0;i<6;i++)
+        {
+            float a=i*Mathf.PI*2/6;
+            Model(scannedRock,creation,"Creation column "+i,new Vector3(Mathf.Cos(a)*4,1.8f,Mathf.Sin(a)*3.2f),new Vector3(1.2f,4.2f,1.25f),Quaternion.Euler(0,30*i,0));
+        }
+        StoneGate("Connection chamber",68,3.5f,4.0f);
+        StoneGate("Discovery - horizon",81,5.4f,5.6f);
         var points=Point("Camera rail",world,Vector3.zero);
         string[] names={"Origin","Mission","Interaction","Threshold","Gallery","Creation","Contact","Discovery"};
-        Vector3[] poses={new Vector3(-2.3f,2.8f,-9),new Vector3(-1.6f,2.6f,-5.3f),new Vector3(0,2.7f,-2.8f),new Vector3(0,2.7f,5),new Vector3(0,2.1f,32),new Vector3(-1.8f,2.6f,55),new Vector3(0,2.0f,63),new Vector3(0,3.0f,70)};
-        Vector3[] focuses={new Vector3(-2.0f,2.6f,0),new Vector3(-.8f,2.6f,1),new Vector3(0,2.7f,4),new Vector3(0,2.4f,15),new Vector3(.6f,2.0f,42),new Vector3(1.0f,2.4f,61),new Vector3(0,2.2f,72),new Vector3(0,2.6f,85)};
+        Vector3[] poses={new Vector3(-2.3f,2.8f,-9),new Vector3(-1.6f,2.6f,-5.3f),new Vector3(0,2.7f,15),new Vector3(0,2.7f,26),new Vector3(0,2.1f,32),new Vector3(-1.8f,2.6f,55),new Vector3(0,2.0f,63),new Vector3(0,3.0f,70)};
+        Vector3[] focuses={new Vector3(-2.0f,2.6f,0),new Vector3(-.8f,2.6f,1),new Vector3(0,2.7f,20),new Vector3(0,2.4f,32),new Vector3(.6f,2.0f,42),new Vector3(1.0f,2.4f,61),new Vector3(0,2.2f,72),new Vector3(0,2.6f,85)};
         float[] energies={.06f,.36f,.72f,1,.8f,.45f,.22f,.95f};
         float[] fractures={0,.42f,1,1,.65f,.24f,0,0};
         journey.chapters=new SpatialJourney.Chapter[8];
