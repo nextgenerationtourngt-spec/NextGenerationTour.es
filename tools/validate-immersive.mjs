@@ -22,8 +22,8 @@ try{
    assert.equal(await page.locator('.xr-world').getAttribute('data-xr-assets'),'photogrammetry-pbr');
    const startZ=Number(await page.locator('.xr-world').getAttribute('data-xr-camera-z'));
    const before=Number(await page.locator('.xr-world').getAttribute('data-xr-progress'));
-   await page.locator('.proceso-quote').scrollIntoViewIfNeeded();
-   await page.waitForTimeout(2200);
+   await page.evaluate(()=>window.scrollTo({top:document.querySelector('.proceso-quote').getBoundingClientRect().top+scrollY,behavior:'instant'}));
+   await page.waitForFunction(v=>Number(document.querySelector('.xr-world').dataset.xrProgress)>v+1,before,{timeout:45000});
    const after=Number(await page.locator('.xr-world').getAttribute('data-xr-progress'));
    assert.ok(after>before+1,'Scroll must advance 3D timeline');
    const afterZ=Number(await page.locator('.xr-world').getAttribute('data-xr-camera-z'));
@@ -32,8 +32,8 @@ try{
    await page.locator('#experiences').scrollIntoViewIfNeeded();
    await page.waitForTimeout(850);
    await page.screenshot({path:'preview-artifacts/'+label+'-catalog.png'});
-   for (const [name,selector] of [['mission','.mision'],['creation','#empresas'],['connection','#contact'],['horizon','.ngt-explora']]){await page.locator(selector).scrollIntoViewIfNeeded();await page.waitForTimeout(1200);await page.screenshot({path:'preview-artifacts/'+label+'-'+name+'.png'});}
-   await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await page.waitForTimeout(2000);
+   for (const [name,selector] of [['mission','.mision'],['creation','#empresas'],['connection','#contact'],['horizon','.ngt-explora']]){await page.locator(selector).scrollIntoViewIfNeeded();await page.waitForTimeout(1000);await page.screenshot({path:'preview-artifacts/'+label+'-'+name+'.png'});}
+   await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await page.waitForFunction(()=>Number(document.querySelector('.xr-world').dataset.xrCameraZ)>0,{},{timeout:45000});
    assert.ok(Number(await page.locator('.xr-world').getAttribute('data-xr-camera-z'))>0,'Camera must return to origin');
    assert.equal(errors.length,0,errors.join('\n'));
    checks.push(label+': WebGL, scroll progression, catalogue and form present');
