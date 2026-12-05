@@ -84,7 +84,7 @@ async function start(){
  for(let i=0;i<8;i++){const a=(i+.5)*Math.PI/4,mesh=new T.Mesh(sector(i,8),carved);mesh.castShadow=true;mesh.receiveShadow=true;artifact.add(mesh);shards.push({mesh,a,phase:rand()*6.28})}
  const core=new T.Mesh(sector(0,1,true),carved);core.castShadow=true;core.receiveShadow=true;artifact.add(core);
  // Geometry from actual CC0 rock scans; normalize and instance with photographic PBR.
- function extract(g){g.scene.updateMatrixWorld(true);let best=null;g.scene.traverse(o=>{if(o.isMesh&&(!best||o.geometry.attributes.position.count>best.geometry.attributes.position.count))best=o});if(!best)throw Error('Rock scan has no mesh');let geo=best.geometry.clone();geo.applyMatrix4(best.matrixWorld);geo.computeBoundingBox();let b=geo.boundingBox,size=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3());geo.translate(-c.x,-b.min.y,-c.z);geo.scale(1/size.y,1/size.y,1/size.y);geo.computeBoundingBox();return geo}
+ function extract(g){g.scene.updateMatrixWorld(true);let best=null;g.scene.traverse(o=>{if(o.isMesh&&(!best||o.geometry.attributes.position.count>best.geometry.attributes.position.count))best=o});if(!best)throw Error('Rock scan has no mesh');let geo=best.geometry.clone();for(const name of ['position','normal','uv']){const attr=geo.getAttribute(name);if(!attr)continue;const values=new Float32Array(attr.count*attr.itemSize);for(let i=0;i<attr.count;i++){values[i*attr.itemSize]=attr.getX(i);values[i*attr.itemSize+1]=attr.getY(i);if(attr.itemSize>2)values[i*attr.itemSize+2]=attr.getZ(i)}geo.setAttribute(name,new T.BufferAttribute(values,attr.itemSize))}geo.applyMatrix4(best.matrixWorld);geo.computeBoundingBox();let b=geo.boundingBox,size=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3());geo.translate(-c.x,-b.min.y,-c.z);geo.scale(1/size.y,1/size.y,1/size.y);geo.computeBoundingBox();return geo}
  const scans=[extract(scanA),extract(scanB)],dummy=new T.Object3D(),placements=[[],[]];
  function rock(x,z,h,rot=0,sx=1,sz=1,kind=0,y=0){placements[kind%2].push({x,y,z,h,rot,sx,sz})}
  // A natural corridor runs from the opening all the way to the last horizon.
@@ -131,10 +131,10 @@ async function start(){
   [[0,3.0,-80],[0,3.2,-98],45,1,.45]
  ];
  const vec=a=>new T.Vector3(...a),rail=new T.CatmullRomCurve3(shots.map(s=>vec(s[0])),false,'catmullrom',.30),lookRail=new T.CatmullRomCurve3(shots.map(s=>vec(s[1])),false,'catmullrom',.30);
- let elapsed=0,last=0,progress=getProgress(),raf=0,active=true,rendered=false;
+ let elapsed=0,last=0,progress=0,raf=0,active=true,rendered=false;
  measure();progress=getProgress();
  doc.classList.add('xr-spatial');measure();progress=getProgress();
- addEventListener('scroll',()=>{}, {passive:true});addEventListener('pointermove',e=>pointer.set(clamp(e.clientX/innerWidth)*2-1,clamp(e.clientY/innerHeight)*2-1),{passive:true});
+ addEventListener('pointermove',e=>pointer.set(clamp(e.clientX/innerWidth)*2-1,clamp(e.clientY/innerHeight)*2-1),{passive:true});
  function size(){renderer.setPixelRatio(Math.min(devicePixelRatio,mobile()?1.15:1.6));renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();measure()}
  addEventListener('resize',size,{passive:true});addEventListener('load',measure,{once:true});if('ResizeObserver'in window)new ResizeObserver(measure).observe(document.body);
  function draw(now){
@@ -156,11 +156,11 @@ async function start(){
   for(let k=0;k<dustCount;k++){let [x,y,z,a]=dustBase[k];dustPos[3*k]=x+.28*Math.sin(elapsed*.32+a);dustPos[3*k+1]=y+.13*Math.cos(elapsed*.27+a);dustPos[3*k+2]=8-((z+elapsed*.12)%100)}dustGeo.attributes.position.needsUpdate=true;
   for(const {sp,x,phase} of clouds)sp.position.x=x+Math.sin(elapsed*.1+phase)*1.2;
   updateHud(progress);host.dataset.xrCameraZ=p.z.toFixed(2);renderer.render(scene,camera);
-  if(!rendered){rendered=true;doc.classList.add('xr-ready');host.dataset.xrState='ready';console.info('Materia Primordial / WebGL ready, local scanned assets loaded');measure()}
+  if(!rendered){rendered=true;doc.classList.add('xr-ready','xr-spatial');host.dataset.xrState='ready';console.info('Materia Primordial / WebGL ready, local scanned assets loaded');measure()}
   raf=requestAnimationFrame(draw)
  }
  function stop(){active=false;cancelAnimationFrame(raf)}function resume(){if(active||!allow())return;active=true;last=0;raf=requestAnimationFrame(draw)}
- document.addEventListener('visibilitychange',()=>document.hidden?stop():resume());reduced.addEventListener('change',()=>{if(allow())resume();else{stop();doc.classList.remove('xr-ready','xr-spatial');host.dataset.xrState='reduced-motion';status(copy[10]);optin()}});
+ document.addEventListener('visibilitychange',()=>document.hidden?stop():resume());reduced.addEventListener('change',()=>{if(allow()){doc.classList.add('xr-ready','xr-spatial');host.dataset.xrState='ready';document.querySelector('.xr-enable')?.remove();measure();resume()}else{stop();doc.classList.remove('xr-ready','xr-spatial');host.dataset.xrState='reduced-motion';status(copy[10]);optin()}});
  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();stop();doc.classList.remove('xr-ready','xr-spatial');host.dataset.xrState='error';status(copy[10]);optin()});
  renderer.domElement.addEventListener('webglcontextrestored',()=>{doc.classList.add('xr-spatial','xr-ready');host.dataset.xrState='ready';measure();resume()});
  raf=requestAnimationFrame(draw);
