@@ -1,0 +1,17 @@
+/* Enabled only after the Unity player and spatial director are ready. */
+html.unity-world-active body>section:not(.hero){background:transparent!important;border-color:transparent;isolation:isolate}
+html.unity-world-active #filosofia,html.unity-world-active #experiences,html.unity-world-active #empresas,html.unity-world-active #contact,html.unity-world-active .ngt-explora{background:transparent!important}
+html.unity-world-active body>.h-rule{opacity:.1}
+html.unity-world-active .mision,html.unity-world-active .proceso-header,html.unity-world-active .proceso-quote,html.unity-world-active #empresas,html.unity-world-active #contact,html.unity-world-active .ngt-explora{min-height:90svh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(30px,6vw,100px);background:linear-gradient(90deg,#080a10ec,#080a1070 44%,transparent 85%)!important}
+html.unity-world-active .mision-left,html.unity-world-active .mision-right,html.unity-world-active .proceso-left,html.unity-world-active .proceso-right{max-width:600px;width:100%;text-align:left}
+html.unity-world-active .mision-title,html.unity-world-active .proceso-titulo{max-width:18ch;text-align:left}
+html.unity-world-active .proceso-quote{align-items:center;background:radial-gradient(ellipse,#080a1066,transparent 70%)!important}
+html.unity-world-active .steps{background:linear-gradient(0deg,#080a10c0,transparent)!important}
+html.unity-world-active .steps>.step{background:#0a111a99;backdrop-filter:blur(8px);border:1px solid #93dded3d}
+html.unity-world-active #experiences{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:60px}
+html.unity-world-active #experiences .xp-slide{background:linear-gradient(180deg,#111d2ba8,#080a10ed);backdrop-filter:blur(8px)}
+html.unity-world-active #contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(28px,5vw,100px)}
+html.unity-world-active #empresas .ngt-bespoke-inner{margin:0}
+html.unity-world-active .ngt-explora-wrap{background:#080a1070;border-radius:12px;padding:24px}
+html.unity-world-active .contact-right{background:#0b1420b8}
+@media(max-width:900px){html.unity-world-active .mision,html.unity-world-active .proceso-header,html.unity-world-active .proceso-quote,html.unity-world-active #empresas,html.unity-world-active #contact,html.unity-world-active .ngt-explora{min-height:90svh;padding:40px 24px;background:linear-gradient(0deg,#080a10e8,#080a1040 70%,transparent)!important}html.unity-world-active #contact{display:flex}html.unity-world-active #experiences{min-height:95svh}}
