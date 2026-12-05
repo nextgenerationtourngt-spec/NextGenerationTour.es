@@ -906,8 +906,10 @@ footer{padding:28px 56px;display:flex;justify-content:space-between;align-items:
  .hero .btn-main{top:5px}
 }
 </style>
+<link rel="stylesheet" href="/assets/immersive/experience.css"/>
 </head>
 <body>
+<div class="xr-world" aria-hidden="true"></div>
 <nav>
 <div class="nav-logo">
 <img alt="Next Generation Tour" src="../assets/LogoWeb.png"/>
@@ -955,6 +957,8 @@ footer{padding:28px 56px;display:flex;justify-content:space-between;align-items:
 </div>
 <!-- ══ HERO ══ -->
 <section class="hero">
+<div class="xr-hud" aria-hidden="true"><span class="xr-chapter">01 / Ursprung</span><span class="xr-meter"><i></i></span><span>NGT · XR / 001</span></div>
+<a class="xr-scroll" href="#filosofia">Weiter entdecken</a>
 <div class="hero-bg"></div>
 <div class="hero-vignette"></div>
 <div class="hero-content">
@@ -1388,5 +1392,6 @@ function setLang(l){
 setLang('de');
 initNGTCarousel();
 </script>
+<script type="module" src="/assets/immersive/experience.js"></script>
 </body>
 </html>
