@@ -1,0 +1,21 @@
+name: Cinematic preview package
+on:
+  push:
+    branches: [immersive-experience]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node --input-type=module --check < assets/immersive/cinematic-worlds.js
+          node --input-type=module --check < assets/immersive/cinematic-journey.js
+          git archive --format=zip --prefix=NGT-Cinematic/ HEAD > NGT-Cinematic-Source.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cinematic-source
+          path: NGT-Cinematic-Source.zip
+          retention-days: 3
