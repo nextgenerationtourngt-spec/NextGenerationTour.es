@@ -1,0 +1,44 @@
+import {chromium} from 'playwright';
+import {mkdir} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+const base=process.env.BASE_URL||'http://127.0.0.1:8000';
+await mkdir('preview-artifacts',{recursive:true});
+const browser=await chromium.launch({headless:true,args:['--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const checks=[];
+try{
+ for(const [label,viewport] of [['desktop',{width:1440,height:900}],['mobile',{width:390,height:844}]]){
+  const page=await browser.newPage({viewport,deviceScaleFactor:1,isMobile:label==='mobile',hasTouch:label==='mobile'});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  try{
+   await page.goto(base+'/',{waitUntil:'domcontentloaded'});
+   await page.waitForFunction(()=>document.documentElement.classList.contains('xr-ready'),{},{timeout:45000});
+   await page.waitForTimeout(900);
+   assert.equal(await page.locator('.xr-world canvas').count(),1);
+   assert.equal(await page.locator('.xp-slide').count(),7);
+   assert.equal(await page.locator('#ngt-form').count(),1);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3),'Unexpected horizontal overflow');
+   await page.screenshot({path:'preview-artifacts/'+label+'-hero.png'});
+   const before=Number(await page.locator('.xr-world').getAttribute('data-xr-progress'));
+   await page.locator('.proceso-quote').scrollIntoViewIfNeeded();
+   await page.waitForTimeout(1800);
+   const after=Number(await page.locator('.xr-world').getAttribute('data-xr-progress'));
+   assert.ok(after>before+1,'Scroll must advance 3D timeline');
+   await page.screenshot({path:'preview-artifacts/'+label+'-threshold.png'});
+   await page.locator('#experiences').scrollIntoViewIfNeeded();
+   await page.waitForTimeout(850);
+   await page.screenshot({path:'preview-artifacts/'+label+'-catalog.png'});
+   assert.equal(errors.length,0,errors.join('\n'));
+   checks.push(label+': WebGL, scroll progression, catalogue and form present');
+  } finally {await page.close()}
+ }
+ for(const lang of ['en','de','fr']){
+  const p=await browser.newPage({reducedMotion:'reduce'});
+  await p.goto(base+'/'+lang+'/',{waitUntil:'domcontentloaded'});
+  assert.equal(await p.locator('html').getAttribute('lang'),lang);
+  assert.equal(await p.locator('.xp-slide').count(),7);
+  assert.equal(await p.locator('.xr-world canvas').count(),0);
+  checks.push(lang+': localized page and reduced-motion fallback');
+  await p.close();
+ }
+ console.log(checks.join('\n'));
+} finally {await browser.close()}
