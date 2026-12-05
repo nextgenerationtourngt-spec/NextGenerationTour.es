@@ -83,3 +83,8 @@ html.xr-ready .hero>.hero-bg{visibility:hidden!important;opacity:0!important}
 html.xr-ready .hero>.hero-vignette{background:linear-gradient(90deg,#080a10df 0%,#080a1090 28%,#080a1010 58%,transparent 100%)}
 @media(min-width:901px){.hero h1{max-width:16ch;font-size:clamp(48px,4.65vw,82px)}.hero .hero-content{max-width:min(52vw,720px)}}
 @media(max-width:900px){html.xr-ready .hero>.hero-vignette{background:linear-gradient(0deg,#080a10f5 0%,#080a10a0 34%,transparent 75%)}}
+
+.xr-enable{position:absolute!important;z-index:5!important;bottom:85px;right:clamp(24px,4vw,64px);border:1px solid var(--xr-cyan);background:#101b2c;padding:12px 18px;border-radius:8px;color:#eff5fb;text-decoration:none;font:500 12px Jost,system-ui,sans-serif;box-shadow:0 0 18px #1cb4ef25}
+.xr-enable:focus-visible,.xr-enable:hover{background:#203b52}
+@media(max-width:900px){.xr-enable{top:105px;bottom:auto;right:22px}}
+@media(prefers-reduced-motion:reduce){html.xr-motion-forced .xr-world{display:block}}
