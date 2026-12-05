@@ -1,33 +1,13 @@
-# NGT — Immersive Experience / laboratorio
-
-Esta rama es una propuesta independiente de la web de producción. No fusionar en main ni cambiar el origen de GitHub Pages sin revisar y aprobar la dirección visual.
-
-## Dirección artística
-- Material principal: basalto oscuro, metal mate e incrustaciones geométricas.
-- Paleta de marca: #89226E (morado oscuro), #A952AA (morado secundario), #1CB4EF (cian), #93DDED (luz fría). No se utiliza rosa neón.
-- Narrativa: Origen → expansión → interacción → umbral → universos → creación → conexión.
-- Un mundo 3D persistente se transforma con el scroll natural, sin bloquear el desplazamiento ni sustituir el contenido HTML. La escena es procedural y no pretende representar un monumento real.
-
-## Código
-- assets/immersive/experience.css — dirección visual, responsive, microinteracciones y accesibilidad.
-- assets/immersive/experience.js — Three.js 0.170.0, materiales PBR procedurales, sombras, iluminación, partículas, shader de portal y cámara con ocho fotogramas clave.
-- index.html y en/, de/, fr/ — portadas originales con la capa adicional. Se conservan formularios, catálogo, imágenes, enlaces, traducciones y metadatos. Las páginas secundarias mantienen su estilo anterior.
-- tools/validate-immersive.mjs — comprobaciones de navegador y capturas.
-- .github/workflows/immersive-preview.yml — pruebas en GitHub Actions; no despliega producción.
-
-## Abrir localmente
-Clonar esta rama, o descargar su ZIP y descomprimir. Desde la raíz del sitio ejecutar:
-```sh
-python -m http.server 8000
-```
-Abrir http://localhost:8000/ en Chrome/Edge. Three.js se incluye localmente en assets/immersive/vendor; la escena 3D no necesita CDN. Las fuentes web pueden requerir conexión. No abrir con file:// porque los recursos del sitio usan rutas absolutas. No introducir información personal ni enviar consultas durante las pruebas: el formulario conserva el destinatario y servicio reales.
-
-## Validación
-La acción de GitHub genera capturas de portada, umbral y catálogo para escritorio y móvil si consigue inicializar WebGL. También verifica las otras tres portadas con movimiento reducido. Se puede descargar el artefacto desde la ejecución. No sustituye mediciones de FPS en hardware real.
-
-## Antes de publicar
-- Revisar visualmente escritorio y móvil, velocidad, contraste y navegación completa.
-- Sustituir la escultura procedural por un modelo GLB y texturas fotográficas/PBR propias si se requiere fidelidad cinematográfica comparable a Igloo.
-- Three.js ya está empaquetado localmente; verificar fallos de WebGL y rendimiento en dispositivos reales.
-- Revisar consistencia visual de páginas secundarias y probar el formulario con permiso.
-- Fusionar solamente tras aprobación explícita.
+# Materia Primordial — NGT (web experimental)
+Rama independiente: immersive-experience. No Unity, no cambios en producción.
+## Abrir
+Descargar ZIP de esta rama, descomprimir y ejecutar ABRIR-WEB.cmd. Usa Python (py/python) o npx y el puerto 8011, enlazado únicamente a 127.0.0.1. Alternativamente: py -m http.server 8011 --bind 127.0.0.1 y http://127.0.0.1:8011/?motion=1.
+## Arquitectura
+Three.js r170, GLTFLoader y MeshoptDecoder incluidos localmente. WebGL renderiza un único paisaje mineral; la cámara recorre ocho anclajes interpolados desde la portada hasta el horizonte. El visitante puede desplazarse libremente y volver atrás. Las cuatro portadas originales conservan sus textos, SEO, catálogo, enlaces y formulario. Los siete paneles espaciales reutilizan sus imágenes conceptuales; no son demostraciones de clientes reales.
+## Carta Magna
+Materia Primordial 01 inspira un atlas original con simetría bilateral, rombos anidados, ramificaciones curvas y angulares. El relieve está integrado en los fragmentos de la escultura. Púrpura #89226E representa energía latente; #1CB4EF su manifestación. El documento original no se publica.
+## Recursos
+Modelos GLB fotogramétricos optimizados: Namaqualand Boulder 03 y 06. Mapas de roca PBR Dark Rock 02 y Seaside Rock. Archivos locales y procedencia en assets/immersive/media/SOURCES.md.
+## Validación y límites
+El modelo principal está esculpido mediante geometría procedural y mapas PBR; no es un escaneo de un artefacto real. Las rocas del paisaje son modelos escaneados simplificados, no los originales de máxima resolución. Se necesitan calibración visual y pruebas de GPU real antes de publicar. Las pruebas automatizadas verifican carga local, progreso de cámara, catálogo, formulario y movimiento reducido; no envían consultas. Los cuatro idiomas siguen disponibles. El motor depende de WebGL 2; en ausencia de soporte permanece el sitio HTML funcional.
+No fusionar con main ni cambiar GitHub Pages hasta aprobación.
