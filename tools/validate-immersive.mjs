@@ -11,10 +11,11 @@ try{
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   try{
    await page.goto(base+'/',{waitUntil:'domcontentloaded'});
-   await page.waitForFunction(()=>document.documentElement.classList.contains('xr-ready'),{},{timeout:45000});
+   await page.waitForFunction(()=>['ready','error'].includes(document.querySelector('.xr-world').dataset.xrState),{},{timeout:45000});
+   assert.equal(await page.locator('.xr-world').getAttribute('data-xr-state'),'ready',await page.locator('.xr-world').getAttribute('data-xr-error')||'WebGL startup failed');
    await page.waitForTimeout(900);
    assert.equal(await page.locator('.xr-world canvas').count(),1);
-   assert.equal(await page.locator('.xp-slide').count(),7);
+   assert.equal(await page.locator('.xp-slide:not([data-clone])').count(),7);
    assert.equal(await page.locator('#ngt-form').count(),1);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3),'Unexpected horizontal overflow');
    await page.screenshot({path:'preview-artifacts/'+label+'-hero.png'});
@@ -35,7 +36,7 @@ try{
   const p=await browser.newPage({reducedMotion:'reduce'});
   await p.goto(base+'/'+lang+'/',{waitUntil:'domcontentloaded'});
   assert.equal(await p.locator('html').getAttribute('lang'),lang);
-  assert.equal(await p.locator('.xp-slide').count(),7);
+  assert.equal(await p.locator('.xp-slide:not([data-clone])').count(),7);
   assert.equal(await p.locator('.xr-world canvas').count(),0);
   checks.push(lang+': localized page and reduced-motion fallback');
   await p.close();
