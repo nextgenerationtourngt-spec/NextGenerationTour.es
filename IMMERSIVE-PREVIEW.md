@@ -20,7 +20,7 @@ Clonar esta rama, o descargar su ZIP y descomprimir. Desde la raíz del sitio ej
 ```sh
 python -m http.server 8000
 ```
-Abrir http://localhost:8000/ en Chrome/Edge. Se requiere conexión para obtener Three.js y las fuentes web. No abrir con file:// porque los recursos del sitio usan rutas absolutas. No introducir información personal ni enviar consultas durante las pruebas: el formulario conserva el destinatario y servicio reales.
+Abrir http://localhost:8000/ en Chrome/Edge. Three.js se incluye localmente en assets/immersive/vendor; la escena 3D no necesita CDN. Las fuentes web pueden requerir conexión. No abrir con file:// porque los recursos del sitio usan rutas absolutas. No introducir información personal ni enviar consultas durante las pruebas: el formulario conserva el destinatario y servicio reales.
 
 ## Validación
 La acción de GitHub genera capturas de portada, umbral y catálogo para escritorio y móvil si consigue inicializar WebGL. También verifica las otras tres portadas con movimiento reducido. Se puede descargar el artefacto desde la ejecución. No sustituye mediciones de FPS en hardware real.
@@ -28,6 +28,6 @@ La acción de GitHub genera capturas de portada, umbral y catálogo para escrito
 ## Antes de publicar
 - Revisar visualmente escritorio y móvil, velocidad, contraste y navegación completa.
 - Sustituir la escultura procedural por un modelo GLB y texturas fotográficas/PBR propias si se requiere fidelidad cinematográfica comparable a Igloo.
-- Empaquetar Three.js localmente y verificar la política de dependencias; probar fallos de red y WebGL.
+- Three.js ya está empaquetado localmente; verificar fallos de WebGL y rendimiento en dispositivos reales.
 - Revisar consistencia visual de páginas secundarias y probar el formulario con permiso.
 - Fusionar solamente tras aprobación explícita.
