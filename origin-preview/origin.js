@@ -11,7 +11,7 @@ const fb=(x,y,z=0)=>.55*noise(x,y,z)+.28*noise(x*2.12,y*2.12,z*2.12)+.12*noise(x
 function fallback(err){console.error('Origin preview:',err);world.dataset.state='error';world.dataset.error=String(err?.message||err);root.classList.remove('ready');root.classList.add('static');root.style.setProperty('--hero','1');root.style.setProperty('--mission','1');status.textContent='No se pudo iniciar WebGL. Revisa la consola.'}
 async function start(){
  const renderer=new T.WebGLRenderer({antialias:!mobile(),powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,mobile()?1.15:1.55));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;renderer.shadowMap.enabled=!mobile();renderer.shadowMap.type=T.PCFSoftShadowMap;world.append(renderer.domElement);
- const scene=new T.Scene();scene.background=new T.Color(0x101626);scene.fog=new T.FogExp2(0x1d293d,.017);
+ const scene=new T.Scene();scene.background=new T.Color(0x101626);scene.fog=new T.FogExp2(0x151b2b,.013);
  const camera=new T.PerspectiveCamera(43,innerWidth/innerHeight,.07,180);
  const hemi=new T.HemisphereLight(0xbbd4ef,0x3e3045,2.0);scene.add(hemi);const key=new T.DirectionalLight(0xffe2b9,3.7);key.position.set(1,13,2);key.target.position.set(3,1,-4);key.castShadow=!mobile();key.shadow.mapSize.set(1536,1536);Object.assign(key.shadow.camera,{left:-15,right:15,top:15,bottom:-15,near:.1,far:50});key.shadow.normalBias=.04;key.shadow.bias=-.0002;scene.add(key,key.target);
  const rim=new T.DirectionalLight(0x93dded,2.1);rim.position.set(12,5,-10);scene.add(rim);
@@ -43,19 +43,19 @@ async function start(){
  const scans=[extract(scanA),extract(scanB)],dummy=new T.Object3D(),rockData=[[],[]];
  function rock(x,y,z,h,sx=1,sz=1,rot=0,k=0,tilt=0){rockData[k%2].push({x,y,z,h,sx,sz,rot,tilt})}
  // One connected island, stone walkway starting beneath the visitor.
- const X=3.15,Z=-3.5;for(let i=0;i<28;i++){const a=i*2.39996,r=.8+Math.sqrt(i/28)*5.8;rock(X+Math.cos(a)*r,-2.1-rand()*1.1,Z+Math.sin(a)*r*.72,3.0+rand()*2.3,1.0+rand()*.7,.8+rand()*.7,rand()*6.28,i%2,(rand()-.5)*.6)}
+ const X=3.15,Z=-3.5;for(let i=0;i<28;i++){const a=i*2.39996,r=.8+Math.sqrt(i/28)*5.8;rock(X+Math.cos(a)*r,-5.0-rand()*1.0,Z+Math.sin(a)*r*.72,3.0+rand()*1.7,1.0+rand()*.7,.8+rand()*.7,rand()*6.28,i%2,(rand()-.5)*.6)}
  for(let i=0;i<12;i++){let a=i*6.28/12;rock(X+Math.cos(a)*3.9,-6.4-rand()*2,Z+Math.sin(a)*2.8,4+rand()*3.8,.62+rand()*.4,.75,rand()*6.28,i%2,Math.PI+.22*Math.sin(a))}
  // Individual beveled and weathered paving blocks, shared mesh and material.
  function slabGeo(){let s=new T.Shape(),pts=[[-.48,-.41],[-.40,-.49],[.42,-.48],[.50,-.35],[.47,.39],[.35,.50],[-.44,.48],[-.50,.29]];pts.forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));s.closePath();let g=new T.ExtrudeGeometry(s,{depth:.18,bevelEnabled:true,bevelSize:.04,bevelThickness:.035,bevelSegments:2,steps:1});g.rotateX(-Math.PI/2);g.translate(0,-.18,0);return g}
  const slabs=[];function slab(x,y,z,sx,sy,sz,rot=0){slabs.push({x,y,z,sx,sy,sz,rot})}
- for(let j=0;j<19;j++){let z=16-j*1.03,y=-1.38+Math.min(j,15)*.092;for(let k=0;k<5;k++){let x=X+(k-2)*.96+(.12*Math.sin(j*.55));slab(x,y+(rand()-.5)*.025,z,.93+rand()*.05,1.1,.98,(rand()-.5)*.02);if(k===0||k===4)rock(x+(k===0?-.42:.42),y-1.1,z,.8+rand()*.6,1.15,1.0,rand()*6.28,k%2)}}
+ for(let j=0;j<19;j++){let z=16-j*1.03,y=-1.38+Math.min(j,15)*.092;for(let k=0;k<5;k++){let x=X+(k-2)*.96+(.12*Math.sin(j*.55));slab(x,y+(rand()-.5)*.025,z,.93+rand()*.05,1.1,.98,(rand()-.5)*.02);if(k===0||k===4)rock(x+(k===0?-.42:.42),y-1.8,z,.8+rand()*.45,1.15,1.0,rand()*6.28,k%2)}}
  for(let j=0;j<9;j++)for(let k=0;k<13;k++){let x=X+(k-6)*.91,z=-2.4-j*.98;slab(x,.02+(rand()-.5)*.025,z,.91,1.05,.98,(rand()-.5)*.015)}
  // Farther terrace is part of the same real scene and visible through the ring.
  for(let j=0;j<8;j++)for(let k=0;k<7;k++)slab(X+(k-3)*1.08,.02,-11.2-j*1.1,1.06,1.1,1.07);
- for(let i=0;i<18;i++){let a=i*2.4;rock(X+Math.cos(a)*5,-3.1,-14+Math.sin(a)*5,3.6,1.15,1.4,a,i%2)}
+ for(let i=0;i<18;i++){let a=i*2.4;rock(X+Math.cos(a)*5,-4.2,-14+Math.sin(a)*5,3.6,1.15,1.4,a,i%2)}
  const slabMesh=new T.InstancedMesh(slabGeo(),wetStone,slabs.length);slabs.forEach((o,i)=>{dummy.position.set(o.x,o.y,o.z);dummy.rotation.set(0,o.rot,0);dummy.scale.set(o.sx,o.sy,o.sz);dummy.updateMatrix();slabMesh.setMatrixAt(i,dummy.matrix)});slabMesh.castShadow=slabMesh.receiveShadow=true;scene.add(slabMesh);
  // Framing floating islands at multiple actual depths, no background pictures.
- const islands=[];for(const [x,y,z,h] of [[-8,4,-4,3.1],[13,6,-10,4.8],[20,1,-21,5.5],[-14,2,-19,4.4],[10,-4,9,2.7],[-7,-3,5,2.1],[19,9,-34,4.2],[-18,7,-35,3.6],[8,9,-25,2.4]]){let g=new T.Group();g.position.set(x,y,z);scene.add(g);let base=mesh(g,scans[0],stone);base.scale.set(h*1.35,h*.42,h);base.position.y=-h*.4;for(let i=0;i<3;i++){let a=i*2.1;let m=mesh(g,scans[1],stone,Math.cos(a)*h*.34,-h*.8,Math.sin(a)*h*.25);m.rotation.z=Math.PI+.17*Math.sin(a);m.scale.set(h*.55,h*.83,h*.55)}islands.push({g,y,phase:rand()*6.28})}
+ const islands=[];for(const [x,y,z,h] of [[-8,4,-4,3.1],[13,6,-10,4.8],[20,1,-21,5.5],[-14,2,-19,4.4],[10,-4,9,2.7],[-7,-3,5,2.1],[19,9,-34,4.2],[-18,7,-35,3.6],[8,9,-25,2.4]]){let g=new T.Group();g.position.set(x,y,z);scene.add(g);let base=mesh(g,scans[0],stone);base.scale.set(h*1.35,h*.42,h);base.position.y=-h*.30;for(let i=0;i<3;i++){let a=i*2.1;let m=mesh(g,scans[1],stone,Math.cos(a)*h*.34,-h*.8,Math.sin(a)*h*.25);m.rotation.z=Math.PI+.17*Math.sin(a);m.scale.set(h*.55,h*.83,h*.55)}islands.push({g,y,phase:rand()*6.28})}
  for(let k=0;k<2;k++){let arr=rockData[k],m=new T.InstancedMesh(scans[k],k?stone:wetStone,arr.length);arr.forEach((o,i)=>{dummy.position.set(o.x,o.y,o.z);dummy.rotation.set(0,o.rot,o.tilt);dummy.scale.set(o.h*o.sx,o.h,o.h*o.sz);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix)});m.castShadow=m.receiveShadow=true;scene.add(m)}
  function box(p,x,y,z,w,h,d,mat){let o=mesh(p,new T.BoxGeometry(w,h,d),mat,x,y,z);o.castShadow=o.receiveShadow=true;return o}
  function column(x,z,h){const g=new T.Group();g.position.set(x,0,z);scene.add(g);for(let i=0;i<3;i++)box(g,0,.12+i*.16,0,1.15-i*.18,.18,1.15-i*.18,masonry);
@@ -72,12 +72,12 @@ async function start(){
  for(let i=0;i<=N;i++){let t=i/N,c=curve.getPointAt(t),r=mix(r0,r1,Math.pow(t,.8));for(let j=0;j<=R;j++){let a=j/R*Math.PI*2,rr=r*(1+.09*Math.sin(a*5+t*9)+.06*Math.sin(a*9-t*17)),p=c.clone().addScaledVector(frames.normals[i],Math.cos(a)*rr).addScaledVector(frames.binormals[i],Math.sin(a)*rr);verts.push(p.x,p.y,p.z);uv.push(j/R*2,t*curve.getLength()*.47);if(i<N&&j<R){let q=i*(R+1)+j;ids.push(q,q+1,q+R+1,q+1,q+R+2,q+R+1)}}}
  let geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(ids);geo.computeVertexNormals();let m=mesh(scene,geo,bark);m.castShadow=true;m.receiveShadow=true;
  if(foliage)for(let i=0;i<85;i++){let t=.24+rand()*.76,p=curve.getPointAt(t);p.x+=(rand()-.5)*1.7;p.y+=(rand()-.5)*.5;p.z+=(rand()-.5)*1.5;leaves.push({p,s:.09+rand()*.14,rot:rand()*6.28})}return curve}
- branch([[X+1,-1,-10],[X+1,4,-11],[X+2,8,-9],[X+.8,12,-8]],1.6,.73,false);
- branch([[X+2,7,-10],[0,8,-8],[-5,8.8,-4],[-11,8,3],[-13,7,8]],.88,.12);
- branch([[X+2,8,-10],[9,8,-6],[15,8.4,-1],[17,7,7]],.85,.12);
+ branch([[X+1,-1,-10],[X+1.8,3.8,-11],[X+.7,6.5,-10],[X+2.5,9.2,-9],[X+1.4,15.5,-8]],1.12,.38,false);
+ branch([[X+1.8,8.2,-10],[.7,9.0,-8],[-4.8,9.7,-4],[-9.8,8.9,3],[-13,7.5,8]],.66,.035);
+ branch([[X+2,8.7,-10],[8.8,9.6,-6],[14.8,8.9,-1],[17,7.5,7]],.68,.035);
  // Close overhead branch actually passes above the camera, giving strong parallax.
- branch([[-13,6,11],[-7,7.2,10],[-1,7.7,9],[4,7.4,7],[8,8.2,3]],.82,.13);
- branch([[13,7.2,11],[9,7.1,10],[5,8,8],[2,8.5,4]],.66,.085);
+ branch([[-13,7.7,11],[-7,8.4,10],[-1,8.8,9],[4,9.2,7],[8,10.3,3]],.69,.035);
+ branch([[13,8.0,11],[9,8.1,10],[5,9.1,8],[2,10.5,4]],.58,.035);
  branch([[-6,7.5,10],[-8,6.8,7],[-10,6.2,4]],.28,.035);
  branch([[9,7.1,10],[13,6.5,6],[16,6,3]],.26,.04);
  const lm=new T.InstancedMesh(leafGeo,leafMat,leaves.length);leaves.forEach((o,i)=>{dummy.position.copy(o.p);dummy.rotation.set(o.rot,o.rot*.43,o.rot*.7);dummy.scale.set(o.s*1.6,o.s*.27,o.s*.7);dummy.updateMatrix();lm.setMatrixAt(i,dummy.matrix);lm.setColorAt(i,new T.Color().setHSL(.13+rand()*.12,.24+rand()*.17,.22+rand()*.18))});scene.add(lm);
@@ -130,7 +130,7 @@ async function start(){
  const logoCanvas=document.createElement('canvas');logoCanvas.width=1024;logoCanvas.height=512;let lc=logoCanvas.getContext('2d');lc.font='500 245px Georgia';lc.textAlign='center';lc.textBaseline='middle';let lg=lc.createLinearGradient(150,0,870,0);lg.addColorStop(0,'#c59adc');lg.addColorStop(.5,'#ece7ff');lg.addColorStop(1,'#93dded');lc.shadowColor='#1cb4ef';lc.shadowBlur=13;lc.fillStyle=lg;lc.fillText('NGT',512,258);let logo=new T.CanvasTexture(logoCanvas);logo.colorSpace=T.SRGBColorSpace;mesh(core,new T.PlaneGeometry(1.66,.83),new T.MeshBasicMaterial({map:logo,transparent:true,depthWrite:false}),0,0,.46);
  const plinthMat=masonry;const pedestal=mesh(scene,new T.CylinderGeometry(2.1,2.42,.21,64),plinthMat,X,.1,Z);pedestal.receiveShadow=true;torus(scene,X,.23,Z,1.78,.016,gold,true);
  const purpleLight=point(0x89226e,32,X-2.8,3.1,Z+2.2),blueLight=point(0x1cb4ef,34,X+2.8,3.0,Z+2.2),warm=point(0xffba78,20,X,1.1,Z-1.8);
- const energy=new T.Group();scene.add(energy);energy.position.copy(artifact.position);const orbit=torus(energy,0,0,0,2.8,.013,cyan);orbit.rotation.set(.4,.45,.1);const orbit2=torus(energy,0,0,0,3.15,.009,purple);orbit2.rotation.set(-.45,.26,.1);
+ const energy=new T.Group();scene.add(energy);energy.position.copy(artifact.position);const orbit=torus(energy,0,0,0,2.8,.008,cyan);orbit.rotation.set(.4,.45,.1);const orbit2=torus(energy,0,0,0,3.15,.006,purple);orbit2.rotation.set(-.45,.26,.1);
  // Soft glow billboards add atmospheric scattering; stone and lighting remain real geometry.
  const c=document.createElement('canvas');c.width=c.height=128;let cx=c.getContext('2d'),grad=cx.createRadialGradient(64,64,0,64,64,64);grad.addColorStop(0,'rgba(255,255,255,.8)');grad.addColorStop(.20,'rgba(255,255,255,.24)');grad.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=grad;cx.fillRect(0,0,128,128);const soft=new T.CanvasTexture(c);
  function glow(color,x,y,z,s,o){let sp=new T.Sprite(new T.SpriteMaterial({map:soft,color,transparent:true,opacity:o,depthWrite:false,blending:T.AdditiveBlending}));sp.position.set(x,y,z);sp.scale.set(s,s,1);scene.add(sp);return sp}
