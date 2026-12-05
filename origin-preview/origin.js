@@ -69,7 +69,7 @@ async function start(){
  const leafMat=new T.MeshStandardMaterial({color:0x697048,roughness:.93,side:T.DoubleSide});
  const leafGeo=new T.SphereGeometry(1,6,4),leaves=[];
  function branch(pts,r0,r1,foliage=true){const curve=new T.CatmullRomCurve3(pts.map(a=>v(...a))),N=44,R=16,frames=curve.computeFrenetFrames(N,false),verts=[],uv=[],ids=[];
- for(let i=0;i<=N;i++){let t=i/N,c=curve.getPointAt(t),r=mix(r0,r1,Math.pow(t,.8));for(let j=0;j<=R;j++){let a=j/R*Math.PI*2,rr=r*(1+.09*Math.sin(a*5+t*9)+.06*Math.sin(a*9-t*17)),p=c.clone().addScaledVector(frames.normals[i],Math.cos(a)*rr).addScaledVector(frames.binormals[i],Math.sin(a)*rr);verts.push(p.x,p.y,p.z);uv.push(j/R*2,t*curve.getLength()*.47);if(i<N&&j<R){let q=i*(R+1)+j;ids.push(q,q+R+1,q+1,q+1,q+R+1,q+R+2)}}}
+ for(let i=0;i<=N;i++){let t=i/N,c=curve.getPointAt(t),r=mix(r0,r1,Math.pow(t,.8));for(let j=0;j<=R;j++){let a=j/R*Math.PI*2,rr=r*(1+.09*Math.sin(a*5+t*9)+.06*Math.sin(a*9-t*17)),p=c.clone().addScaledVector(frames.normals[i],Math.cos(a)*rr).addScaledVector(frames.binormals[i],Math.sin(a)*rr);verts.push(p.x,p.y,p.z);uv.push(j/R*2,t*curve.getLength()*.47);if(i<N&&j<R){let q=i*(R+1)+j;ids.push(q,q+1,q+R+1,q+1,q+R+2,q+R+1)}}}
  let geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(ids);geo.computeVertexNormals();let m=mesh(scene,geo,bark);m.castShadow=true;m.receiveShadow=true;
  if(foliage)for(let i=0;i<85;i++){let t=.24+rand()*.76,p=curve.getPointAt(t);p.x+=(rand()-.5)*1.7;p.y+=(rand()-.5)*.5;p.z+=(rand()-.5)*1.5;leaves.push({p,s:.09+rand()*.14,rot:rand()*6.28})}return curve}
  branch([[X+1,-1,-10],[X+1,4,-11],[X+2,8,-9],[X+.8,12,-8]],1.6,.73,false);
@@ -121,10 +121,10 @@ async function start(){
   for(let s=0;s<2;s++)for(let j=0;j<A;j++)for(let k=0;k<R;k++){let a=s*S+j*W+k;quad(a,a+1,a+W+1,a+W,s===1)}
   for(let j=0;j<A;j++){let a=j*W;quad(a,a+W,a+W+S,a+S);let b=a+R;quad(b,b+S,b+W+S,b+W)}
   if(!core)for(let k=0;k<R;k++){let a=k;quad(a,a+S,a+1+S,a+1);let b=A*W+k;quad(b,b+1,b+1+S,b+S)}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vs,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ids);g.computeVertexNormals();return g;
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vs,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ids);g.computeVertexNormals();const out=g.toNonIndexed(),faceCount=2*A*R*6,pp=out.attributes.position,uu=out.attributes.uv;out.clearGroups();out.addGroup(0,faceCount,0);out.addGroup(faceCount,pp.count-faceCount,1);for(let i=faceCount;i<pp.count;i+=3){let a=v().fromBufferAttribute(pp,i),b=v().fromBufferAttribute(pp,i+1),c=v().fromBufferAttribute(pp,i+2),n=b.sub(a).cross(c.sub(a));for(let j=0;j<3;j++){let k=i+j,x=pp.getX(k),y=pp.getY(k),z=pp.getZ(k);uu.setXY(k,(Math.abs(n.x)>Math.abs(n.y)?y:x)*.55,z*.55)}}g.dispose();return out;
  }
- for(let i=0;i<8;i++){const a=(i+.5)*Math.PI/4,mesh=new T.Mesh(sector(i,8),carved);mesh.castShadow=true;mesh.receiveShadow=true;artifact.add(mesh);shards.push({mesh,a,phase:rand()*6.28})}
- const core=new T.Mesh(sector(0,1,true),carved);core.castShadow=true;core.receiveShadow=true;artifact.add(core);
+ for(let i=0;i<8;i++){const a=(i+.5)*Math.PI/4,mesh=new T.Mesh(sector(i,8),[carved,wetStone]);mesh.castShadow=true;mesh.receiveShadow=true;artifact.add(mesh);shards.push({mesh,a,phase:rand()*6.28})}
+ const core=new T.Mesh(sector(0,1,true),[carved,wetStone]);core.castShadow=true;core.receiveShadow=true;artifact.add(core);
 
  // Embossed typography is its own surface, not a photographic artifact.
  const logoCanvas=document.createElement('canvas');logoCanvas.width=1024;logoCanvas.height=512;let lc=logoCanvas.getContext('2d');lc.font='500 245px Georgia';lc.textAlign='center';lc.textBaseline='middle';let lg=lc.createLinearGradient(150,0,870,0);lg.addColorStop(0,'#c59adc');lg.addColorStop(.5,'#ece7ff');lg.addColorStop(1,'#93dded');lc.shadowColor='#1cb4ef';lc.shadowBlur=13;lc.fillStyle=lg;lc.fillText('NGT',512,258);let logo=new T.CanvasTexture(logoCanvas);logo.colorSpace=T.SRGBColorSpace;mesh(core,new T.PlaneGeometry(1.66,.83),new T.MeshBasicMaterial({map:logo,transparent:true,depthWrite:false}),0,0,.46);
