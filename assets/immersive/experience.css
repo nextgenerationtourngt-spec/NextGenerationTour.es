@@ -76,3 +76,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .xr-ready .xr-world::after{background:radial-gradient(ellipse at 67% 44%,transparent 30%,#080a1033 68%,#080a1070 100%)}
 @media(max-width:900px){.hero .hero-content{justify-content:flex-end}.hero h1{max-width:16ch}.hero .hero-desc span,.hero .hero-desc strong{font-size:clamp(14px,3.8vw,16px)!important}.hero .hero-footer{max-width:100%;gap:16px}.hero .btn-main{font-size:11px;letter-spacing:.07em}.xr-hud .xr-meter{width:85px}.xr-scroll{font-size:9px}.hero .hero-content{padding-bottom:12px}}
 @media(max-height:590px) and (min-width:901px){body>section.hero{min-height:540px}.hero h1{font-size:49px}}
+
+/* The legacy image must never obscure a successfully initialized world. */
+html.xr-ready body>section.hero{background:transparent!important}
+html.xr-ready .hero>.hero-bg{visibility:hidden!important;opacity:0!important}
+html.xr-ready .hero>.hero-vignette{background:linear-gradient(90deg,#080a10df 0%,#080a1090 28%,#080a1010 58%,transparent 100%)}
+@media(min-width:901px){.hero h1{max-width:16ch;font-size:clamp(48px,4.65vw,82px)}.hero .hero-content{max-width:min(52vw,720px)}}
+@media(max-width:900px){html.xr-ready .hero>.hero-vignette{background:linear-gradient(0deg,#080a10f5 0%,#080a10a0 34%,transparent 75%)}}
