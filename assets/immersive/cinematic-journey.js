@@ -34,7 +34,7 @@ async function start(){
  const w=await createWorlds(renderer,cards),{island,wear,museum,business,contact,artifact,shards,core,glasses,pieces,stations,themes,points,objects,themeGroups,themeLight,museumLight,palette}=w;
  host.dataset.xrAssets='photogrammetry-pbr';host.dataset.xrReferences=String(w.referenceCount);
  ui=createUI();root.classList.add('xr-story','xr-ready');measure();progress=target();host.dataset.xrState='ready';host.dataset.xrStory='v5';
- const point=v();let last=0,time=0,warpPulse=0,previous=-1;
+ const point=v();let last=0,time=0,warpPulse=0,previous=-1,failed=false;const ray=new T.Raycaster(),down=new T.Vector2();
  function pose(world,pos,look,fov=43){world.c.position.copy(pos);world.c.lookAt(look);const f=fov+(mobile()?13:0);if(Math.abs(world.c.fov-f)>.01){world.c.fov=f;world.c.updateProjectionMatrix()}world.c.updateMatrixWorld()}
  function transition(p,center,width=.24){return 1-S(Math.abs(p-center)/width)}
  function draw(now){
@@ -60,9 +60,11 @@ async function start(){
   const live=p>=2.97&&p<3.50;ui.gallery.classList.toggle('story-gallery-live',live);ui.buttons.forEach((b,i)=>{b.tabIndex=live?0:-1;if(live&&!mobile()){point.copy(points[i]).project(museum.c);b.style.setProperty('--ex-x',((point.x*.5+.5)*100)+'%');b.style.setProperty('--ex-y',((-.5*point.y+.5)*100)+'%')}});
   host.dataset.xrProgress=p.toFixed(3);host.dataset.xrCameraZ=world.c.position.z.toFixed(2);host.dataset.xrScene=sceneName;root.dataset.storyStage=String(index);renderer.render(world.s,world.c);raf=requestAnimationFrame(draw)
  }
+ function rayPick(e){if(progress<2.97||progress>=3.50)return;const target=e.target;if(target?.closest?.('button,a,input,textarea,select,nav'))return;ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),museum.c);const hits=ray.intersectObjects(objects,true);if(hits.length){let o=hits[0].object;while(o&&!objects.includes(o))o=o.parent;const index=objects.indexOf(o);if(index>=0)choose(index,true)}}
+ addEventListener('pointerdown',e=>down.set(e.clientX,e.clientY),{passive:true});addEventListener('pointerup',e=>{if(down.distanceTo(new T.Vector2(e.clientX,e.clientY))<8)rayPick(e)},{passive:true});
  function resize(){renderer.setPixelRatio(Math.min(devicePixelRatio,mobile()?1.15:1.55));renderer.setSize(innerWidth,innerHeight);for(const w of [island,wear,museum,business,contact]){w.c.aspect=innerWidth/innerHeight;w.c.updateProjectionMatrix()}measure()}
  addEventListener('resize',resize,{passive:true});addEventListener('pointermove',e=>ptr.set(clamp(e.clientX/innerWidth)*2-1,clamp(e.clientY/innerHeight)*2-1),{passive:true});if('ResizeObserver'in window)new ResizeObserver(measure).observe(document.body);
- active=true;raf=requestAnimationFrame(draw);document.addEventListener('visibilitychange',()=>{if(document.hidden){active=false;cancelAnimationFrame(raf)}else if(!active&&allowed()){active=true;last=0;raf=requestAnimationFrame(draw)}});renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback('WebGL context lost')});reduced.addEventListener('change',()=>{if(!allowed()){active=false;cancelAnimationFrame(raf);root.classList.remove('xr-ready','xr-story');host.dataset.xrState='reduced-motion';optin()}else location.reload()});
+ active=true;raf=requestAnimationFrame(draw);document.addEventListener('visibilitychange',()=>{if(document.hidden){active=false;cancelAnimationFrame(raf)}else if(!active&&allowed()&&!failed){active=true;last=0;raf=requestAnimationFrame(draw)}});renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();failed=true;fallback('WebGL context lost')});reduced.addEventListener('change',()=>{if(!allowed()){active=false;cancelAnimationFrame(raf);root.classList.remove('xr-ready','xr-story');host.dataset.xrState='reduced-motion';optin()}else location.reload()});
  console.info('NGT cinematic journey ready; reference assets:',w.referenceCount)
 }
 if(host){if(forced)root.classList.add('xr-motion-forced');host.dataset.xrState='loading';if(!allowed()){host.dataset.xrState='reduced-motion';optin()}else start().catch(fallback)}
