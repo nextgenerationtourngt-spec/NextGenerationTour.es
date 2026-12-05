@@ -1,9 +1,16 @@
 /* A single persistent 3D world. No scroll hijacking; the original HTML remains usable. */
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const forced=new URLSearchParams(location.search).get('motion')==='1';
+const motionAllowed=()=>forced||!reduced.matches;
 const root=document.documentElement;
 const host=document.querySelector('.xr-world');
 const hud=document.querySelector('.xr-hud');
 const lang=root.lang.slice(0,2);
+if(forced)root.classList.add('xr-motion-forced');
+const messages={es:['Activar experiencia 3D','Movimiento reducido','Error gráfico · reintentar','Cargando escena 3D'],en:['Enable 3D experience','Reduced motion','Graphics error · retry','Loading 3D scene'],de:['3D-Erlebnis aktivieren','Reduzierte Bewegung','Grafikfehler · erneut versuchen','3D-Szene wird geladen'],fr:['Activer l’expérience 3D','Mouvements réduits','Erreur graphique · réessayer','Chargement de la scène 3D']}[lang]||['Enable 3D experience','Reduced motion','Graphics error · retry','Loading 3D scene'];
+function enableButton(label){const hero=document.querySelector('.hero');if(!hero||hero.querySelector('.xr-enable'))return;const link=document.createElement('a');link.className='xr-enable';link.textContent=label;const url=new URL(location.href);url.searchParams.set('motion','1');link.href=url.href;hero.append(link)}
+function status(label){if(hud)hud.querySelector('.xr-chapter').textContent=label;}
+console.info('NGT immersive v3 | reduced motion:',reduced.matches,'| forced:',forced);
 const words={
  es:['Origen','La realidad se expande','Interacción','Umbral','Universos','Creación','Conexión','Descubre NGT'],
  en:['Origin','Reality expands','Interaction','Threshold','Universes','Creation','Connection','Discover NGT'],
@@ -19,14 +26,14 @@ function layout(){anchors=sections.map((s,i)=>{const e=document.querySelector(s)
 function readScroll(){scroll=window.scrollY;let i=0;while(i<anchors.length-2&&scroll>=anchors[i+1])i++;chapter=i;let q=clamp((scroll-anchors[i])/Math.max(1,anchors[i+1]-anchors[i]));return {i,t:smooth(q),raw:q}}
 function updateHud(i,q){if(!hud)return;let n=q>.6?Math.min(i+1,words.length-1):i;if(hud.dataset.chapter!==String(n)){hud.dataset.chapter=String(n);hud.querySelector('.xr-chapter').textContent=String(n+1).padStart(2,'0')+' / '+words[n];}hud.style.setProperty('--xr-progress',((i+q)/(words.length-1)*100).toFixed(2)+'%')}
 layout();addEventListener('resize',layout,{passive:true});addEventListener('load',layout,{once:true});if('ResizeObserver'in window)new ResizeObserver(layout).observe(document.body);
-if(!reduced.matches&&'IntersectionObserver'in window){
+if(motionAllowed()&&'IntersectionObserver'in window){
  const targets=document.querySelectorAll('.mision-left,.mision-right,.proceso-left,.proceso-right,.step,.xp-header,.ngt-bespoke-inner,.contact-left,.contact-right,.ngt-explora-wrap');
  const observer=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('xr-visible');observer.unobserve(e.target)}},{threshold:.08});
  targets.forEach(el=>{el.dataset.xrReveal='';observer.observe(el)});root.classList.add('xr-motion');
 }
 if(!touch)addEventListener('pointermove',e=>{mouse.x=clamp(e.clientX/innerWidth)*2-1;mouse.y=clamp(e.clientY/innerHeight)*2-1},{passive:true});
-if(!touch&&!reduced.matches)document.querySelectorAll('.xp-slide').forEach(card=>card.addEventListener('pointermove',e=>{const r=card.getBoundingClientRect();card.style.setProperty('--xr-x',((e.clientX-r.left)/r.width*100).toFixed(1)+'%');card.style.setProperty('--xr-y',((e.clientY-r.top)/r.height*100).toFixed(1)+'%')},{passive:true}));
-if(host){host.dataset.xrState=reduced.matches?'reduced-motion':'loading';if(!reduced.matches)start().catch(e=>{console.error('NGT WebGL initialization failed:',e);host.dataset.xrState='error';host.dataset.xrError=String(e.message||e);host.replaceChildren();root.classList.remove('xr-ready');if(hud)hud.querySelector('.xr-chapter').textContent=({es:'Modo visual estático',en:'Static visual mode',de:'Statischer Modus',fr:'Mode visuel statique'}[lang]||'Static visual mode')})}
+if(!touch&&motionAllowed())document.querySelectorAll('.xp-slide').forEach(card=>card.addEventListener('pointermove',e=>{const r=card.getBoundingClientRect();card.style.setProperty('--xr-x',((e.clientX-r.left)/r.width*100).toFixed(1)+'%');card.style.setProperty('--xr-y',((e.clientY-r.top)/r.height*100).toFixed(1)+'%')},{passive:true}));
+if(host){host.dataset.xrState=motionAllowed()?'loading':'reduced-motion';if(!motionAllowed()){status(messages[1]);enableButton(messages[0]);}else{status(messages[3]);start().catch(e=>{console.error('NGT WebGL initialization failed:',e);host.dataset.xrState='error';host.dataset.xrError=String(e.message||e);host.replaceChildren();root.classList.remove('xr-ready');status(messages[2]);enableButton(messages[2]);})}}
 async function start(){
  const THREE=await import('./vendor/three.module.min.js');
  const renderer=new THREE.WebGLRenderer({antialias:!touch,powerPreference:'high-performance',alpha:false});
@@ -132,11 +139,11 @@ async function start(){
  function resize(){renderer.setPixelRatio(Math.min(devicePixelRatio,touch?1.15:1.65));renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();layout()}
  function stop(){active=false;cancelAnimationFrame(raf)}
  function resume(){if(active)return;active=true;last=0;raf=requestAnimationFrame(render)}
- document.addEventListener('visibilitychange',()=>document.hidden?stop():!reduced.matches&&resume());
- reduced.addEventListener('change',e=>{if(e.matches){stop();root.classList.remove('xr-ready')}else{root.classList.add('xr-ready');resume()}});
+ document.addEventListener('visibilitychange',()=>document.hidden?stop():motionAllowed()&&resume());
+ reduced.addEventListener('change',e=>{if(!motionAllowed()){stop();root.classList.remove('xr-ready');host.dataset.xrState='reduced-motion';status(messages[1]);enableButton(messages[0])}else{root.classList.add('xr-ready');host.dataset.xrState='ready';document.querySelector('.xr-enable')?.remove();resume()}});
  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();stop();root.classList.remove('xr-ready');host.style.visibility='hidden'});
- renderer.domElement.addEventListener('webglcontextrestored',()=>{host.style.visibility='';root.classList.add('xr-ready');if(!reduced.matches)resume()});
+ renderer.domElement.addEventListener('webglcontextrestored',()=>{host.style.visibility='';root.classList.add('xr-ready');if(motionAllowed())resume()});
  addEventListener('resize',resize,{passive:true});
  const initial=shots[0];camera.position.set(Math.sin(initial[0])*initial[1],initial[2],Math.cos(initial[0])*initial[1]);camera.lookAt(initial[7],initial[8],0);
- renderer.render(scene,camera);host.dataset.xrState='ready';root.classList.add('xr-ready');raf=requestAnimationFrame(render);
+ renderer.render(scene,camera);host.dataset.xrState='ready';root.classList.add('xr-ready');console.info('NGT immersive v3 | WebGL ready');raf=requestAnimationFrame(render);
 }
