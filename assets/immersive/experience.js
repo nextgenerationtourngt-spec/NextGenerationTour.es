@@ -68,7 +68,7 @@ async function start(){
  const artifact=new T.Group();artifact.position.set(.9,2.8,0);scene.add(artifact);const shards=[];
  // High-density, chipped, closed mineral fragments with a physical recessed motif.
  function sector(index,total,core=false){
-  const A=core?128:84,R=core?40:32,start=core?0:index*Math.PI*2/total+.025,end=core?Math.PI*2:(index+1)*Math.PI*2/total-.025;
+  const A=core?96:64,R=core?32:24,start=core?0:index*Math.PI*2/total+.025,end=core?Math.PI*2:(index+1)*Math.PI*2/total-.025;
   const vs=[],uv=[],ids=[],W=R+1,S=(A+1)*W;
   for(let side=0;side<2;side++)for(let j=0;j<=A;j++)for(let k=0;k<=R;k++){
    const a=mix(start,end,j/A),u=k/R,inner=core?.001:1.28+.06*Math.sin(9*a+.3)+.05*(fb(Math.cos(a)*6,Math.sin(a)*6,2)-.5),outer=core?.87+.055*Math.sin(a*7):2.34+.12*Math.sin(a*8.3)+.15*(fb(Math.cos(a)*8,Math.sin(a)*8,5)-.5);
@@ -138,8 +138,8 @@ async function start(){
  function size(){renderer.setPixelRatio(Math.min(devicePixelRatio,mobile()?1.15:1.6));renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();measure()}
  addEventListener('resize',size,{passive:true});addEventListener('load',measure,{once:true});if('ResizeObserver'in window)new ResizeObserver(measure).observe(document.body);
  function draw(now){
-  if(!active)return;const dt=Math.min(.05,(now-(last||now))/1000);last=now;elapsed+=dt;
-  progress=mix(progress,getProgress(),1-Math.exp(-Math.max(dt,.001)*5.8));const t=clamp(progress/7),i=Math.min(6,Math.floor(progress)),f=smooth(clamp(progress-i)),a=shots[i],b=shots[i+1],open=mix(a[3],b[3],f),energy=mix(a[4],b[4],f);
+  if(!active)return;const wallDt=Math.min(1,Math.max(.001,(now-(last||now))/1000)),dt=Math.min(.075,wallDt);last=now;elapsed+=dt;
+  progress=mix(progress,getProgress(),1-Math.exp(-wallDt*5.8));const t=clamp(progress/7),i=Math.min(6,Math.floor(progress)),f=smooth(clamp(progress-i)),a=shots[i],b=shots[i+1],open=mix(a[3],b[3],f),energy=mix(a[4],b[4],f);
   pointerSmooth.lerp(pointer,1-Math.exp(-dt*3));let p=rail.getPoint(t),q=lookRail.getPoint(t);
   if(mobile()){q.x=mix(q.x,.9,1-smooth(clamp(progress/1.5)));if(progress<1){p.z+=3*(1-progress);q.y+=.55*(1-progress)}}
   p.x+=pointerSmooth.x*.17;p.y-=pointerSmooth.y*.11;camera.position.copy(p);camera.lookAt(q);
