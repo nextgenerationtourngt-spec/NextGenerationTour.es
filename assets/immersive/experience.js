@@ -26,9 +26,9 @@ if(!reduced.matches&&'IntersectionObserver'in window){
 }
 if(!touch)addEventListener('pointermove',e=>{mouse.x=clamp(e.clientX/innerWidth)*2-1;mouse.y=clamp(e.clientY/innerHeight)*2-1},{passive:true});
 if(!touch&&!reduced.matches)document.querySelectorAll('.xp-slide').forEach(card=>card.addEventListener('pointermove',e=>{const r=card.getBoundingClientRect();card.style.setProperty('--xr-x',((e.clientX-r.left)/r.width*100).toFixed(1)+'%');card.style.setProperty('--xr-y',((e.clientY-r.top)/r.height*100).toFixed(1)+'%')},{passive:true}));
-if(host&&!reduced.matches)start().catch(e=>{console.warn('Immersive layer unavailable; static page remains active.',e);host.replaceChildren();root.classList.remove('xr-ready')});
+if(host){host.dataset.xrState=reduced.matches?'reduced-motion':'loading';if(!reduced.matches)start().catch(e=>{console.error('NGT WebGL initialization failed:',e);host.dataset.xrState='error';host.dataset.xrError=String(e.message||e);host.replaceChildren();root.classList.remove('xr-ready');if(hud)hud.querySelector('.xr-chapter').textContent=({es:'Modo visual estático',en:'Static visual mode',de:'Statischer Modus',fr:'Mode visuel statique'}[lang]||'Static visual mode')})}
 async function start(){
- const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js');
+ const THREE=await import('./vendor/three.module.min.js');
  const renderer=new THREE.WebGLRenderer({antialias:!touch,powerPreference:'high-performance',alpha:false});
  renderer.setPixelRatio(Math.min(devicePixelRatio,touch?1.15:1.65));renderer.setSize(innerWidth,innerHeight);
  renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;
@@ -138,5 +138,5 @@ async function start(){
  renderer.domElement.addEventListener('webglcontextrestored',()=>{host.style.visibility='';root.classList.add('xr-ready');if(!reduced.matches)resume()});
  addEventListener('resize',resize,{passive:true});
  const initial=shots[0];camera.position.set(Math.sin(initial[0])*initial[1],initial[2],Math.cos(initial[0])*initial[1]);camera.lookAt(initial[7],initial[8],0);
- renderer.render(scene,camera);root.classList.add('xr-ready');raf=requestAnimationFrame(render);
+ renderer.render(scene,camera);host.dataset.xrState='ready';root.classList.add('xr-ready');raf=requestAnimationFrame(render);
 }
