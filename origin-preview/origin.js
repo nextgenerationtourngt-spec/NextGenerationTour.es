@@ -1,7 +1,7 @@
 import * as T from '../assets/immersive/vendor/three.module.min.js';
 import {GLTFLoader} from '../assets/immersive/vendor/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from '../assets/immersive/vendor/libs/meshopt_decoder.module.js';
-const root=document.documentElement,world=document.querySelector('#world'),status=document.querySelector('#status'),chapter=document.querySelector('#chapter'),meter=document.querySelector('#meter');
+const root=document.documentElement,world=document.querySelector('#world'),status=document.querySelector('#status');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)'),force=new URLSearchParams(location.search).get('motion')==='1',mobile=()=>innerWidth<851;
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,smooth=x=>{x=clamp(x);return x*x*(3-2*x)},v=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 let seed=93218;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -158,7 +158,7 @@ async function start(){
  for(let i=0;i<count;i++){let o=data[i],a=o.a+time*.12*o.s+open*.8,rr=o.r*(.55+open*.85);pos[i*3]=X+Math.cos(a)*rr;pos[i*3+1]=3+Math.sin(a)*rr*.68+o.y*.24;pos[i*3+2]=Z+o.y-open*o.s*2}pg.attributes.position.needsUpdate=true;dust.material.opacity=.30+open*.52;
  for(const o of islands)o.g.position.y=o.y+Math.sin(time*.23+o.phase)*.16;for(const o of clouds)o.s.position.x=o.x+Math.sin(time*.13+o.phase)*1.2;
  waterMat.uniforms.time.value=time;sky.position.copy(camera.position);skyMat.uniforms.time.value=time;
- root.style.setProperty('--hero',String(1-smooth(p/.15)));root.style.setProperty('--mission',String(smooth((p-.83)/.15)));root.style.setProperty('--shade',String(1-smooth(p/.38)*.78));chapter.textContent=p<.18?'01 / Origen':p<.80?'02 / Expansión':'03 / Nuestra misión';meter.style.width=(p*100)+'%';world.dataset.progress=p.toFixed(3);world.dataset.fragment=open.toFixed(3);world.dataset.cameraZ=cz.toFixed(2);world.dataset.state='ready';renderer.render(scene,camera);raf=requestAnimationFrame(draw)
+ root.style.setProperty('--hero',String(1-smooth(p/.15)));root.style.setProperty('--mission',String(smooth((p-.83)/.15)));root.style.setProperty('--shade',String(1-smooth(p/.38)*.78));world.dataset.progress=p.toFixed(3);world.dataset.fragment=open.toFixed(3);world.dataset.cameraZ=cz.toFixed(2);world.dataset.state='ready';renderer.render(scene,camera);raf=requestAnimationFrame(draw)
  }
  raf=requestAnimationFrame(draw);document.addEventListener('visibilitychange',()=>{if(document.hidden){active=false;cancelAnimationFrame(raf)}else if(!active){active=true;last=0;raf=requestAnimationFrame(draw)}});renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();active=false;cancelAnimationFrame(raf);fallback('WebGL context lost')});
 }
