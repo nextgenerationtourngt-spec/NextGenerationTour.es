@@ -46,11 +46,11 @@ public sealed class WorldBuilder : EditorWindow
         wrapper.localScale=size/extent;
         return wrapper.gameObject;
     }
-    static Mesh Sector(int index,int total)
+    static Mesh Sector(int index,int total,Texture2D motif)
     {
         // A thin sculpted mineral segment. Front UVs share one global planar atlas
         // so a continuous pattern can cross seams between adjacent fragments.
-        const int angular=40,radial=10;
+        const int angular=96,radial=32;
         float start=index*Mathf.PI*2/total+.021f,end=(index+1)*Mathf.PI*2/total-.021f;
         var verts=new System.Collections.Generic.List<Vector3>();
         var uvs=new System.Collections.Generic.List<Vector2>();
@@ -66,7 +66,10 @@ public sealed class WorldBuilder : EditorWindow
             float relief=(Mathf.PerlinNoise(x*2.5f+12,y*2.5f+3)-.5f)*.13f+
                          (Mathf.PerlinNoise(x*15+42,y*15+7)-.5f)*.035f;
             float bevel=.085f*Mathf.Pow(Mathf.Abs(u*2-1),4);
-            float z=(side==0?-.39f+bevel:.39f-bevel)+relief;
+            float mask=motif&&motif.isReadable?motif.GetPixelBilinear(x/5.1f+.5f,y/5.1f+.5f).r:0;
+            // Recess the lit motif into both faces; not floating decorative lines.
+            float carve=Mathf.SmoothStep(0,.047f,mask);
+            float z=(side==0?-.39f+bevel+carve:.39f-bevel-carve)+relief;
             verts.Add(new Vector3(x,y,z));uvs.Add(new Vector2(x/5.1f+.5f,y/5.1f+.5f));
         }
         void Quad(int a,int b,int c,int d,bool reverse)
@@ -106,11 +109,14 @@ public sealed class WorldBuilder : EditorWindow
             var pivot=Point("Fragment "+i,artifact,Vector3.zero);
             var f=pivot.gameObject.AddComponent<MeshFilter>();var renderer=pivot.gameObject.AddComponent<MeshRenderer>();
             string meshPath=AssetDatabase.GenerateUniqueAssetPath("Assets/ImmersiveWorld/Generated/Sector_"+i+".asset");
-            Mesh m=Sector(i,8);AssetDatabase.CreateAsset(m,meshPath);f.sharedMesh=m;renderer.sharedMaterial=engravedMaterial;
+            Mesh m=Sector(i,8,engravedMaterial.GetTexture("_EmissionMap") as Texture2D);AssetDatabase.CreateAsset(m,meshPath);f.sharedMesh=m;renderer.sharedMaterial=engravedMaterial;
             float a=(i+.5f)*Mathf.PI/4;
             journey.fragments[i]=new SpatialJourney.Fragment{pivot=pivot,expansion=new Vector3(Mathf.Cos(a)*1.25f,Mathf.Sin(a)*1.25f,.45f*Mathf.Sin(a*3)),rotation=new Vector3(8*Mathf.Sin(a),12*Mathf.Cos(a),5*Mathf.Sin(a))};
             journey.energySurfaces[i]=renderer;
         }
+        var corePivot=Point("Mineral heart",artifact,Vector3.zero);
+        Model(scannedRock,corePivot,"Mineral nucleus",Vector3.zero,Vector3.one*1.65f,Quaternion.Euler(0,15,0));
+        journey.core=corePivot;
         var landscape=Point("Continuous mineral landscape",world,Vector3.zero);
         Random.State state=Random.state;Random.InitState(20261201);
         try
