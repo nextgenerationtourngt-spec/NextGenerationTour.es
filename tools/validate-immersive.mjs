@@ -19,15 +19,22 @@ try{
    assert.equal(await page.locator('#ngt-form').count(),1);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+3),'Unexpected horizontal overflow');
    await page.screenshot({path:'preview-artifacts/'+label+'-hero.png'});
+   assert.equal(await page.locator('.xr-world').getAttribute('data-xr-assets'),'photogrammetry-pbr');
+   const startZ=Number(await page.locator('.xr-world').getAttribute('data-xr-camera-z'));
    const before=Number(await page.locator('.xr-world').getAttribute('data-xr-progress'));
    await page.locator('.proceso-quote').scrollIntoViewIfNeeded();
-   await page.waitForTimeout(1800);
+   await page.waitForTimeout(2200);
    const after=Number(await page.locator('.xr-world').getAttribute('data-xr-progress'));
    assert.ok(after>before+1,'Scroll must advance 3D timeline');
+   const afterZ=Number(await page.locator('.xr-world').getAttribute('data-xr-camera-z'));
+   assert.ok(startZ-afterZ>15,'Camera must travel to a distinct location');
    await page.screenshot({path:'preview-artifacts/'+label+'-threshold.png'});
    await page.locator('#experiences').scrollIntoViewIfNeeded();
    await page.waitForTimeout(850);
    await page.screenshot({path:'preview-artifacts/'+label+'-catalog.png'});
+   for (const [name,selector] of [['mission','.mision'],['creation','#empresas'],['connection','#contact'],['horizon','.ngt-explora']]){await page.locator(selector).scrollIntoViewIfNeeded();await page.waitForTimeout(1200);await page.screenshot({path:'preview-artifacts/'+label+'-'+name+'.png'});}
+   await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await page.waitForTimeout(2000);
+   assert.ok(Number(await page.locator('.xr-world').getAttribute('data-xr-camera-z'))>0,'Camera must return to origin');
    assert.equal(errors.length,0,errors.join('\n'));
    checks.push(label+': WebGL, scroll progression, catalogue and form present');
   } finally {await page.close()}
