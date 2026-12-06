@@ -18,3 +18,6 @@ Additional optimized CC0 models from marginsystems/the-lost-storm (source attrib
 - earth_roots_b.glb: Root Cluster 02, Jenelle van Heerden, https://polyhaven.com/a/root_cluster_02
 - dead_tree_a.glb: Dead Tree Trunk 02, Jenelle van Heerden and Rico Cilliers, https://polyhaven.com/a/dead_tree_trunk_02
 These models retain their original baked photographic materials. The island landforms, flagstones and canopy are custom procedural meshes; the cloud and water effects are procedural approximations, not photographs or reference images.
+
+### Further origin art refinement
+Oak foliage alpha texture: Daniel Greenheck, EZ-Tree (MIT), retrieved from VictorZakharov/threejs-nanites/public/textures/oak_color.png. Source: https://github.com/dgreenheck/ez-tree ; redistributed copy: https://github.com/VictorZakharov/threejs-nanites . Existing bark and scan assets retain their previous licenses. Portal motifs are custom vector approximations of the approved concept illustration (branching tree, twin loops, star), not exact digitizations. The front stone mesh contains recessed grooves; emission is restricted to the bottom of each groove.

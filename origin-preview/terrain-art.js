@@ -3,21 +3,21 @@ import * as T from '../assets/immersive/vendor/three.module.min.js';
 // Art-only assets. No cameras, scroll handling or page state are changed here.
 export function makeTerrain({scene, scans, models, stone, wetStone, mossMat, paving, masonry, bronze, cyan, purple, gold, noise, fb, rand, X, Z, mobile}){
  const mix=(a,b,t)=>a+(b-a)*t, v=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
- const dummy=new T.Object3D();
+ const dummy=new T.Object3D(); const centre=z=>{const u=Math.max(0,Math.min(1,(17.4-z)/19.8));return mix(-.12,X,u*u*(3-2*u))}; const width=z=>2.55+.48*Math.max(0,Math.min(1,(z+2)/19));
  function mesh(parent,geo,mat,x=0,y=0,z=0){const m=new T.Mesh(geo,mat);m.position.set(x,y,z);parent.add(m);m.receiveShadow=true;return m}
  // A watertight, tapered stratified cliff. Individual scans are embedded in it.
  // The top is level with the ruined sanctuary; the silhouette has no disconnected stones.
  function islandGeometry(rx,rz,depth,seed,quality=1){
-  const A=quality===1?72:40,R=quality===1?34:20,W=A+1;
+  const A=quality===1?112:64,R=quality===1?58:34,W=A+1;
   const p=[],uv=[],ids=[];
   for(let j=0;j<=R;j++){
    const t=j/R;
-   const profile=mix(1,.018,Math.pow(t,.78))*(1+.12*Math.sin(t*16+seed)*Math.sin(Math.PI*t));
+   const profile=mix(1,.018,Math.pow(t,.73))*(1+.15*Math.sin(t*16+seed)*Math.sin(Math.PI*t));
    for(let i=0;i<=A;i++){
     const a=i/A*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a);
     const outline=1+.12*Math.sin(a*3+seed)+.085*Math.sin(a*7+seed*2)+.06*Math.sin(a*13);
-    const irregular=(fb(ca*5+seed,sa*5,t*9)-.5)*.31+(noise(ca*22,sa*22,t*19)-.5)*.07;
-    const ridge=.065*Math.sin(t*37+3*Math.sin(a*6+seed));
+    const irregular=(fb(ca*5+seed,sa*5,t*9)-.5)*.46+(noise(ca*22,sa*22,t*19)-.5)*.12+.045*Math.sin(a*26+t*15);
+    const ridge=.095*Math.sin(t*37+3*Math.sin(a*6+seed));
     const r=Math.max(.009,profile*(outline+irregular+ridge));
     const x=ca*rx*r,z=sa*rz*r,y=-depth*t+(fb(ca*6,sa*6,t*8)-.5)*.44*Math.sin(Math.PI*t);
     p.push(x,y,z);uv.push(i/A*8,t*depth*.62);
@@ -35,7 +35,7 @@ export function makeTerrain({scene, scans, models, stone, wetStone, mossMat, pav
   const b=new T.Box3().setFromObject(o),s=b.getSize(v()),c=b.getCenter(v());
   const wrapper=new T.Group();wrapper.position.set(x,y,z);wrapper.rotation.set(tilt,angle,0);wrapper.scale.set(w/Math.max(s.x,.001),h/Math.max(s.y,.001),d/Math.max(s.z,.001));
   o.position.sub(c);wrapper.add(o);parent.add(wrapper);
-  o.traverse(n=>{if(n.isMesh){n.receiveShadow=true;n.castShadow=false}});return wrapper
+  o.traverse(n=>{if(n.isMesh){n.receiveShadow=true;n.castShadow=false;const materials=Array.isArray(n.material)?n.material:[n.material];const ms=materials.map(m=>{const q=m.clone();if(q.color)q.color.multiplyScalar(.48);return q});n.material=Array.isArray(n.material)?ms:ms[0]}});return wrapper
  }
  const main=new T.Group();main.position.set(X,-.22,Z-1.4);scene.add(main);
  const land=mesh(main,islandGeometry(6.75,5.85,10.4,3.1),stone);land.castShadow=true;
@@ -43,7 +43,7 @@ export function makeTerrain({scene, scans, models, stone, wetStone, mossMat, pav
  for(let i=0;i<12;i++){const a=i*2.39996,r=.72+.16*Math.sin(i*2);fit(main,models[i%2],Math.cos(a)*5.1*r,-2.0-(i%3)*1.05,Math.sin(a)*4.5*r,2.9,4.2,2.5,a+.2,.17*Math.sin(i))}
  // A solid causeway supports every slab and preserves the original camera corridor.
  const bridge=new T.Group();scene.add(bridge);
- for(let j=0;j<10;j++){let z=15.6-j*2.02,y=-1.38+Math.min(j*2,15)*.092;const h=1.6+.32*Math.sin(j*1.7);const m=mesh(bridge,islandGeometry(2.67,1.5,h,8+j,.5),wetStone,X,y-.22,z);m.castShadow=true}
+ for(let j=0;j<10;j++){let z=15.6-j*2.02,y=-1.38+Math.min(j*2,15)*.092;const h=1.6+.32*Math.sin(j*1.7);const m=mesh(bridge,islandGeometry(width(z)+.10,1.65,h,8+j,.5),wetStone,centre(z),y-.22,z);m.castShadow=true}
  // Unique shared edge coordinates create broken large flags without gaps in the walk.
  function slab(points,y,thick,seed,parent){
   const shape=new T.Shape();points.forEach(([x,z],i)=>i?shape.lineTo(x,-z):shape.moveTo(x,-z));shape.closePath();
@@ -56,8 +56,8 @@ export function makeTerrain({scene, scans, models, stone, wetStone, mossMat, pav
  const flags=new T.Group();scene.add(flags);
  const rowCount=14,frontZ=17.4,step=1.4,edges=[];
  for(let j=0;j<=rowCount;j++){
-  const z=frontZ-j*step,w=2.6+.22*Math.sin(j*.55),center=X+.13*Math.sin(j*.65);
-  edges.push([[center-w,z+.13*Math.sin(j*1.9)],[center-.8+.32*Math.sin(j*2.2),z+.17*Math.sin(j*1.6)],[center+.83+.35*Math.sin(j*1.7+2),z+.14*Math.cos(j*2.1)],[center+w,z+.13*Math.cos(j*1.8)]]);
+  const z=frontZ-j*step,w=width(z)+.14*Math.sin(j*.55),center=centre(z);
+  edges.push([[center-w,z+.13*Math.sin(j*1.9)],[center-w*.32+.45*Math.sin(j*2.2),z+.27*Math.sin(j*1.6)],[center+w*.32+.45*Math.sin(j*1.7+2),z+.23*Math.cos(j*2.1)],[center+w,z+.13*Math.cos(j*1.8)]]);
  }
  for(let j=0;j<rowCount;j++){
   const y=-1.38+Math.min(j*1.4,15)*.092;
@@ -67,7 +67,7 @@ export function makeTerrain({scene, scans, models, stone, wetStone, mossMat, pav
    const pts=ps.map(p=>[mix(p[0],cx,.035),mix(p[1],cz,.035)]);
    // Add one small edge chip per slab. Natural variation, not a tiled sidewalk.
    const a=pts[0],b=pts[1];pts.splice(1,0,[mix(a[0],b[0],.32),mix(a[1],b[1],.32)-.045*(.5+rand())]);
-   slab(pts,y+(rand()-.5)*.025,.25,j*7+k,flags);
+   slab(pts,y+(rand()-.5)*.028,.31+(j%3)*.035,j*7+k,flags);
   }
  }
  for(let j=0;j<7;j++)for(let k=0;k<7;k++){
@@ -85,7 +85,7 @@ export function makeTerrain({scene, scans, models, stone, wetStone, mossMat, pav
  for(const m of flags.children){const g=m.geometry,pp=g.attributes.position,nn=g.attributes.normal,uu=g.attributes.uv;for(let i=0;i<pp.count;i++){verts.push(pp.getX(i),pp.getY(i),pp.getZ(i));normals.push(nn.getX(i),nn.getY(i),nn.getZ(i));uvs.push(uu.getX(i),uu.getY(i))}g.dispose()}
  const fg=new T.BufferGeometry();fg.setAttribute('position',new T.Float32BufferAttribute(verts,3));fg.setAttribute('normal',new T.Float32BufferAttribute(normals,3));fg.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));flags.clear();const ff=mesh(flags,fg,paving);ff.castShadow=true;
  // Small moss patches occupy only the edges, avoiding a uniform green border.
- const moss=new T.InstancedMesh(scans[0],mossMat,110);for(let i=0;i<110;i++){const side=i%2?1:-1,j=Math.floor(i/8)%14,z=16.6-j*1.4+(rand()-.5)*1.2,y=-1.38+Math.min(j*1.4,15)*.092;dummy.position.set(X+side*(2.24+rand()*.34),y+.008,z);dummy.rotation.set(0,rand()*6.28,0);dummy.scale.set(.23+rand()*.43,.022+rand()*.07,.35+rand()*.35);dummy.updateMatrix();moss.setMatrixAt(i,dummy.matrix)}moss.receiveShadow=true;scene.add(moss);
+ const moss=new T.InstancedMesh(scans[0],mossMat,110);for(let i=0;i<110;i++){const side=i%2?1:-1,j=Math.floor(i/8)%14,z=16.6-j*1.4+(rand()-.5)*1.2,y=-1.38+Math.min(j*1.4,15)*.092;dummy.position.set(centre(z)+side*(width(z)-.23+rand()*.24),y+.008,z);dummy.rotation.set(0,rand()*6.28,0);dummy.scale.set(.23+rand()*.43,.022+rand()*.07,.35+rand()*.35);dummy.updateMatrix();moss.setMatrixAt(i,dummy.matrix)}moss.receiveShadow=true;scene.add(moss);
  // Distant islands retain a natural tapered silhouette, with scan details and ruined columns.
  const islands=[];
  const layout=[[-8,4,-5,2.5],[13,6,-11,3.5],[20,1,-25,4.8],[-15,2,-22,3.4],[11,-5,8,2.5],[-9,-5,6,2.3],[19,9,-36,3.5],[-18,7,-35,3.2],[9,10,-29,2.2]];
@@ -99,5 +99,5 @@ export function makeTerrain({scene, scans, models, stone, wetStone, mossMat, pav
  }
  // Physical rocks beneath the far mission terrace.
  const far=mesh(scene,islandGeometry(5.3,5.8,7.3,47,.5),stone,X,-.2,-16.6);far.receiveShadow=true;
- return {main,bridge,flags,islands,fit};
+ return {main,bridge,flags,islands,fit,centre,width};
 }
