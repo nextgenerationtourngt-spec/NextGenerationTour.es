@@ -9,6 +9,8 @@ const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console'
 await page.goto('http://127.0.0.1:8013/origin-preview/?motion=1');
 await page.waitForFunction(()=>['ready','error'].includes(document.querySelector('#world').dataset.state),{},{timeout:90000});
 assert.equal(await page.locator('#world').getAttribute('data-state'),'ready',await page.locator('#world').getAttribute('data-error'));
+assert.equal(await page.locator('#world').getAttribute('data-tree'),'island_tree_02-web','Photographic tree must load, not the procedural fallback');
+assert.equal(await page.locator('#world').getAttribute('data-ibl'),'spruit-sunrise-hdr');
 await page.screenshot({path:'origin-artifacts/01-origin.png'});
 assert.equal(await page.locator('#world canvas').count(),1);
 assert.ok(await page.locator('.subtitle').evaluate(e=>getComputedStyle(e).whiteSpace==='nowrap'&&e.scrollWidth<=innerWidth));
