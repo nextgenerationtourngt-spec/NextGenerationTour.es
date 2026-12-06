@@ -9,3 +9,12 @@ These are optimized derivatives (WebP / meshopt GLB), not full-resolution origin
 Three.js and its addons r170 from https://github.com/mrdoob/three.js/tree/r170, MIT, with local import paths adapted. Meshopt decoder from the r170 examples distribution, copyright Arseny Kapoulkine, MIT. No copied Igloo source or models.
 
 Origin refinement additional CC0 optimized maps from the same source repository: Bark Brown 02 (Rob Tuytel, https://polyhaven.com/a/bark_brown_02), Monastery Stone Floor (Amal Kumar, https://polyhaven.com/a/monastery_stone_floor), Mossy Rock (Rob Tuytel, https://polyhaven.com/a/mossy_rock). Three.js postprocessing and RoomEnvironment addons r170 are MIT.
+
+### Origin environment reconstruction
+Additional optimized CC0 models from marginsystems/the-lost-storm (source attribution in its ASSETS.md):
+- rock_face_a.glb: Rock Face 01, Dario Barresi, https://polyhaven.com/a/rock_face_01
+- rock_face_b.glb: Rock Face 02, Dario Barresi and Rico Cilliers, https://polyhaven.com/a/rock_face_02
+- earth_roots_a.glb: Root Cluster 01, Jenelle van Heerden and Rico Cilliers, https://polyhaven.com/a/root_cluster_01
+- earth_roots_b.glb: Root Cluster 02, Jenelle van Heerden, https://polyhaven.com/a/root_cluster_02
+- dead_tree_a.glb: Dead Tree Trunk 02, Jenelle van Heerden and Rico Cilliers, https://polyhaven.com/a/dead_tree_trunk_02
+These models retain their original baked photographic materials. The island landforms, flagstones and canopy are custom procedural meshes; the cloud and water effects are procedural approximations, not photographs or reference images.
