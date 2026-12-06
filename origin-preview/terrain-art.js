@@ -35,12 +35,12 @@ export function makeTerrain({scene, scans, models, stone, wetStone, mossMat, pav
   const b=new T.Box3().setFromObject(o),s=b.getSize(v()),c=b.getCenter(v());
   const wrapper=new T.Group();wrapper.position.set(x,y,z);wrapper.rotation.set(tilt,angle,0);wrapper.scale.set(w/Math.max(s.x,.001),h/Math.max(s.y,.001),d/Math.max(s.z,.001));
   o.position.sub(c);wrapper.add(o);parent.add(wrapper);
-  o.traverse(n=>{if(n.isMesh){n.receiveShadow=true;n.castShadow=false;const materials=Array.isArray(n.material)?n.material:[n.material];const ms=materials.map(m=>{const q=m.clone();if(q.color)q.color.multiplyScalar(.48);return q});n.material=Array.isArray(n.material)?ms:ms[0]}});return wrapper
+  o.traverse(n=>{if(n.isMesh){n.receiveShadow=true;n.castShadow=false;const materials=Array.isArray(n.material)?n.material:[n.material];const ms=materials.map(m=>{const q=m.clone();if(q.color)q.color.multiplyScalar(.70);return q});n.material=Array.isArray(n.material)?ms:ms[0]}});return wrapper
  }
  const main=new T.Group();main.position.set(X,-.22,Z-1.4);scene.add(main);
  const land=mesh(main,islandGeometry(6.75,5.85,10.4,3.1),stone);land.castShadow=true;
  // Natural cliff scans, overlapping the main landform rather than hanging beside it.
- for(let i=0;i<12;i++){const a=i*2.39996,r=.72+.16*Math.sin(i*2);fit(main,models[i%2],Math.cos(a)*5.1*r,-2.0-(i%3)*1.05,Math.sin(a)*4.5*r,2.9,4.2,2.5,a+.2,.17*Math.sin(i))}
+ for(let i=0;i<12;i++){const a=i*2.39996,r=.72+.16*Math.sin(i*2);fit(main,models[i%2],Math.cos(a)*4.85*r,-2.5-(i%3)*1.1,Math.sin(a)*4.2*r,3.8,5.4,3.4,a+.2,.17*Math.sin(i))}
  // A solid causeway supports every slab and preserves the original camera corridor.
  const bridge=new T.Group();scene.add(bridge);
  for(let j=0;j<10;j++){let z=15.6-j*2.02,y=-1.38+Math.min(j*2,15)*.092;const h=1.6+.32*Math.sin(j*1.7);const m=mesh(bridge,islandGeometry(width(z)+.10,1.65,h,8+j,.5),wetStone,centre(z),y-.22,z);m.castShadow=true}
@@ -94,7 +94,7 @@ export function makeTerrain({scene, scans, models, stone, wetStone, mossMat, pav
   mesh(g,islandGeometry(h*1.05,h*.78,h*1.65,i+22,.5),stone);
   const cap=mesh(g,scans[i%2],mossMat,0,-.18,0);cap.scale.set(h*.92,.27,h*.72);
   if(i===1||i===2||i===7){for(let k=0;k<3;k++){const xx=(k-1)*h*.46;const c=mesh(g,new T.CylinderGeometry(.085*h,.105*h,h*.9,14),masonry,xx,h*.44,-.1);mesh(g,new T.BoxGeometry(h*.26,h*.08,h*.26),masonry,xx,h*.9,-.1)}}
-  if(i<4)fit(g,models[i%2],h*.47,-h*.52,.15,h*.8,h*1.12,h*.62,i*.65);
+  if(i<6){fit(g,models[i%2],h*.23,-h*.60,.08,h*.98,h*1.23,h*.84,i*.65);fit(g,models[(i+1)%2],-h*.25,-h*.68,-.12,h*.88,h*1.12,h*.68,i*.65+2.3)}
   islands.push({g,y,phase:rand()*6.28})
  }
  // Physical rocks beneath the far mission terrace.

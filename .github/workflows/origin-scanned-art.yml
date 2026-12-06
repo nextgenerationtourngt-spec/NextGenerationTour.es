@@ -1,0 +1,33 @@
+name: Prepare photographic origin assets
+on:
+  push:
+    branches: [origin-refinement]
+    paths: ['origin-preview/build-scanned-tree.py','.github/workflows/origin-scanned-art.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: origin-refinement
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install pillow
+      - run: python origin-preview/build-scanned-tree.py
+      - run: |
+          git config user.name "NGT asset pipeline"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/immersive/media/island_tree_02-web.glb
+          if ! git diff --cached --quiet; then
+            git commit -m "Vendor optimized CC0 Island Tree 02 model"
+            git push origin HEAD:origin-refinement
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: photographic-tree-glb
+          path: assets/immersive/media/island_tree_02-web.glb

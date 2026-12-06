@@ -21,3 +21,6 @@ These models retain their original baked photographic materials. The island land
 
 ### Further origin art refinement
 Oak foliage alpha texture: Daniel Greenheck, EZ-Tree (MIT), retrieved from VictorZakharov/threejs-nanites/public/textures/oak_color.png. Source: https://github.com/dgreenheck/ez-tree ; redistributed copy: https://github.com/VictorZakharov/threejs-nanites . Existing bark and scan assets retain their previous licenses. Portal motifs are custom vector approximations of the approved concept illustration (branching tree, twin loops, star), not exact digitizations. The front stone mesh contains recessed grooves; emission is restricted to the bottom of each groove.
+
+### Photographic art pipeline
+Spruit Sunrise HDRI (Greg Zaal, CC0, https://polyhaven.com/a/spruit_sunrise), 1K copy from Three.js r170 examples. The offline build script acquires Island Tree 02 (Rob Tuytel and Rico Cilliers, CC0, https://polyhaven.com/a/island_tree_02), preserves leaf masks, and simplifies the model into a local meshopt/WebP GLB. The procedural canopy remains an explicit fallback if the optional optimized model is not present. No remote assets are fetched at runtime. The new atmospheric effect raymarches a local fog volume; it is not a full volumetric lighting renderer.
