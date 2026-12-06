@@ -18,7 +18,7 @@ async function start(){
  const renderer=new T.WebGLRenderer({antialias:!mobile(),powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,mobile()?1.15:1.55));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.10;renderer.shadowMap.enabled=!mobile();renderer.shadowMap.type=T.PCFSoftShadowMap;world.append(renderer.domElement);
  const scene=new T.Scene();scene.background=new T.Color(0x101626);scene.fog=new T.FogExp2(0x151b2b,.013);
  const camera=new T.PerspectiveCamera(43,innerWidth/innerHeight,.07,180);
- const pmrem=new T.PMREMGenerator(renderer),room=new RoomEnvironment(),env=pmrem.fromScene(room,.07);scene.environment=env.texture;scene.environmentIntensity=.63;room.dispose();pmrem.dispose();
+ const pmrem=new T.PMREMGenerator(renderer),room=new RoomEnvironment(),env=pmrem.fromScene(room,.07);scene.environment=env.texture;scene.environmentIntensity=.53;room.dispose();pmrem.dispose();
  const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));const bloom=new UnrealBloomPass(new T.Vector2(innerWidth,innerHeight),.85,.42,1.12);composer.addPass(bloom);composer.addPass(new OutputPass());
  const hemi=new T.HemisphereLight(0xbbd4ef,0x3e3045,1.25);scene.add(hemi);const key=new T.DirectionalLight(0xffe2b9,4.7);key.position.set(7,16,-9);key.target.position.set(3,1,-4);key.castShadow=!mobile();key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-15,right:15,top:15,bottom:-15,near:.1,far:50});key.shadow.normalBias=.04;key.shadow.bias=-.0002;scene.add(key,key.target);
  const rim=new T.DirectionalLight(0x93dded,2.1);rim.position.set(12,5,-10);scene.add(rim);
@@ -160,7 +160,50 @@ async function start(){
  const count=mobile()?450:1150,pos=new Float32Array(count*3),colors=new Float32Array(count*3),data=[];for(let i=0;i<count;i++){let a=rand()*6.28,r=rand()*5.8,y=(rand()-.5)*5;data.push({a,r,y,s:.2+rand()*1.8});new T.Color(i%3===0?0x89226e:0x93dded).toArray(colors,i*3)}
  const pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(pos,3));pg.setAttribute('color',new T.BufferAttribute(colors,3));let dust=new T.Points(pg,new T.PointsMaterial({map:soft,size:.068,vertexColors:true,transparent:true,opacity:.65,blending:T.AdditiveBlending,depthWrite:false}));dust.frustumCulled=false;scene.add(dust);
  // Mission space, on the far terrace, reached by physically traversing the aperture.
- const missionArch=torus(scene,X,3.4,-17,3.05,.065,masonry);torus(scene,X,3.4,-16.90,2.92,.015,cyan);torus(scene,X,.12,-15.0,2.7,.014,purple,true);
+ // Monumental, physically segmented portal. The same camera rail approaches it.
+ const portal=new T.Group();portal.position.set(X,3.32,-19.1);scene.add(portal);
+ const darkCarved=new T.MeshStandardMaterial({map:wet,normalMap:wetN,roughnessMap:wetORM,roughness:.78,metalness:.14,color:0x61536f,normalScale:new T.Vector2(1.1,1.1)});
+ const portalPurple=emit(0x9d28ce,3.2),portalBlue=emit(0x1cb4ef,3.4),portalWhite=emit(0xd7bbff,4.2);
+ function portalArc(parent,r,a,b,z,mat,w){let pts=[];for(let k=0;k<=30;k++){let t=mix(a,b,k/30);pts.push([Math.cos(t)*r,Math.sin(t)*r,z])}return tube(parent,pts,w,mat)}
+ const N=12,inner=2.58,outer=3.43;
+ for(let i=0;i<N;i++){
+  const a=i*Math.PI*2/N+.025,b=(i+1)*Math.PI*2/N-.025,mid=(a+b)/2,sh=new T.Shape();let p=(r,t)=>[r*Math.cos(t),r*Math.sin(t)];
+  sh.moveTo(...p(inner,a));for(let k=0;k<=18;k++){let t=mix(a,b,k/18);sh.lineTo(...p(outer+.035*Math.sin(k*2.2+i),t))}for(let k=18;k>=0;k--)sh.lineTo(...p(inner,mix(a,b,k/18)));sh.closePath();
+  const geo=new T.ExtrudeGeometry(sh,{depth:.52,bevelEnabled:true,bevelThickness:.075,bevelSize:.055,bevelSegments:3,steps:1});geo.translate(0,0,-.26);const pos=geo.attributes.position,uv=geo.attributes.uv;for(let k=0;k<pos.count;k++){uv.setXY(k,pos.getX(k)*.45+pos.getZ(k)*.22,pos.getY(k)*.45+pos.getZ(k)*.22)}geo.computeVertexNormals();
+  const m=mesh(portal,geo,darkCarved);m.castShadow=m.receiveShadow=true;const color=Math.cos(mid)<0?portalPurple:portalBlue;
+  portalArc(portal,inner+.045,a+.035,b-.035,.37,bronze,.055);
+  portalArc(portal,outer-.09,a+.035,b-.035,.36,bronze,.038);
+  portalArc(portal,inner+.15,a+.045,b-.045,.39,color,.017);
+  const g=new T.Group();g.position.set(Math.cos(mid)*3.02,Math.sin(mid)*3.02,.41);g.rotation.z=mid-Math.PI/2;portal.add(g);
+  // Original NGT grammar: nested diamonds, twin currents and branching paths.
+  if(i%3===0){for(const s of [-1,1]){tube(g,[[0,-.30,0],[s*.17,-.18,0],[s*.15,.04,0],[0,.27,0]],.024,bronze);tube(g,[[0,-.30,.022],[s*.17,-.18,.022],[s*.15,.04,.022],[0,.27,.022]],.012,color)}}
+  else if(i%3===1){tube(g,[[0,-.29,0],[.17,0,0],[0,.29,0],[-.17,0,0],[0,-.29,0]],.018,color);tube(g,[[0,-.16,0],[.085,0,0],[0,.16,0],[-.085,0,0],[0,-.16,0]],.011,bronze)}
+  else{tube(g,[[0,-.28,0],[0,.01,0],[0,.28,0]],.019,color);for(const s of [-1,1]){tube(g,[[0,-.12,0],[s*.08,-.02,0],[s*.18,.1,0]],.014,color);tube(g,[[0,.04,0],[s*.09,.13,0],[s*.13,.25,0]],.011,bronze)}}
+ }
+ torus(portal,0,0,.28,2.50,.045,bronze);torus(portal,0,0,.36,2.46,.025,portalWhite);
+ // A moving deep-space membrane, with radial filaments and fine star fields. No background photograph.
+ const membrane=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{time:{value:0}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`
+ varying vec2 u;uniform float time;
+ float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+ float fb(vec2 p){return n(p)*.53+n(p*2.1)*.27+n(p*4.3)*.13+n(p*8.7)*.07;}
+ void main(){vec2 p=(u-.5)*2.;float r=length(p);if(r>1.)discard;float a=atan(p.y,p.x);float t=time*.055;float f=fb(vec2(a*2.4+r*5.+t,r*12.-t));float g=fb(p*9.+vec2(f*3.,t));float rim=exp(-pow((r-.9)*8.,2.));float threads=pow(max(0.,sin(a*3.+r*25.+f*8.-t*3.)),8.)*rim;float edge=exp(-pow((r-.985)*48.,2.));vec3 color=mix(vec3(.40,.025,.64),vec3(.015,.38,.78),smoothstep(-.35,.35,p.x));vec3 c=vec3(.006,.010,.037)+color*(rim*(.13+f*f*1.6)+threads*.6+edge*1.1);c+=color*g*g*rim*.35;vec2 q=p*190.;float star=step(.994,h(floor(q)))*(1.-smoothstep(.025,.26,length(fract(q)-.5)));c+=vec3(.45,.65,1.)*star*(.15+.85*rim);gl_FragColor=vec4(c,1.);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+ }`});
+ mesh(portal,new T.PlaneGeometry(5.10,5.10),membrane,0,0,-.20);
+ const missionFloor=new T.MeshPhysicalMaterial({map:paveC,normalMap:paveN,roughnessMap:paveR,roughness:.25,metalness:.29,clearcoat:.65,clearcoatRoughness:.19,color:0x555568});
+ const platform=mesh(scene,new T.CylinderGeometry(5.1,5.3,.28,96),missionFloor,X,-.04,-17.6);platform.receiveShadow=true;
+ for(const rr of [1.8,2.08,2.9,3.8])torus(scene,X,.12,-16.6,rr,.019,rr<2.5?portalPurple:portalBlue,true);
+ const anchorsM=[];for(const s of [-1,1]){for(let i=0;i<4;i++){const m=mesh(scene,scans[i%2],darkCarved,X+s*(3.25+i*.40),.10,-18.8+i*.4);m.scale.set(1.0+i*.13,1.8-i*.16,.95);m.rotation.set(.11,s*.45,s*(.25+i*.08));m.receiveShadow=true}
+ for(let i=0;i<3;i++){const m=mesh(scene,scans[i%2],darkCarved,X+s*(4.2+i*.58),3.8+i*.20,-19.8-i*.7);m.scale.set(.45,1.15-i*.12,.45);m.rotation.z=s*.17;anchorsM.push({m,y:m.position.y,i:i+s});}}
+ const pm1=point(0xa12bc8,68,X-2.7,3.4,-17.6,11),pm2=point(0x1cb4ef,78,X+2.7,3.4,-17.6,11);
+ const missionGlows=[];for(const [x,y,col] of [[-2.57,0,0xaf38ff],[2.57,0,0x1cb4ef],[0,2.57,0xbd65ff],[0,-2.57,0xe4acff],[-1.82,1.82,0xaa33ff],[1.82,-1.82,0x1cb4ef]])missionGlows.push(glow(col,X+x,3.32+y,-18.54,1.28,.32));
+ // Warm shaft behind the first relic, like sunlight through the canopy.
+ const beamMat=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{time:{value:0}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec2 u;uniform float time;void main(){float x=abs(u.x-.5)*2.;float f=pow(max(0.,1.-x),3.);float v=sin(u.x*53.+sin(u.y*9.+time*.14))*0.12+.88;float a=f*v*smoothstep(0.,.18,u.y)*(1.-smoothstep(.72,1.,u.y));gl_FragColor=vec4(vec3(1.,.68,.35)*.85,a*.24);}`});
+ for(let i=0;i<3;i++){const m=mesh(scene,new T.PlaneGeometry(2.8+i*.9,13),beamMat,X+.15,7.0,Z-1.1);m.rotation.y=i*Math.PI/3;}
+ const flare=glow(0xffcc87,X,.35,Z+.1,4.0,.42);
+ const shaft=glow(0xffcc87,X,7.5,Z-1.5,5,.19);
  let pointer=new T.Vector2(),ps=new T.Vector2();addEventListener('pointermove',e=>pointer.set(e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1),{passive:true});
  let last=0,time=0,progress=0,raf=0,active=true,missionY=1;
  function measure(){missionY=document.querySelector('#mision').offsetTop}
@@ -176,7 +219,7 @@ async function start(){
  for(const {m,a,r,z,rate} of debris){let rr=r+open*rate;m.position.set(Math.cos(a+time*.025)*rr,Math.sin(a+time*.025)*rr,z-open*rate*.55);m.rotation.y+=Math.min(wall,.07)*.1}
  for(let i=0;i<count;i++){let o=data[i],a=o.a+time*.12*o.s+open*.8,rr=o.r*(.55+open*.85);pos[i*3]=X+Math.cos(a)*rr;pos[i*3+1]=3+Math.sin(a)*rr*.68+o.y*.24;pos[i*3+2]=Z+o.y-open*o.s*2}pg.attributes.position.needsUpdate=true;dust.material.opacity=.30+open*.52;
  for(const o of islands)o.g.position.y=o.y+Math.sin(time*.23+o.phase)*.16;for(const o of clouds)o.s.position.x=o.x+Math.sin(time*.13+o.phase)*1.2;
- waterMat.uniforms.time.value=time;sky.position.copy(camera.position);skyMat.uniforms.time.value=time;
+ waterMat.uniforms.time.value=time;membrane.uniforms.time.value=time;beamMat.uniforms.time.value=time;for(const {m,y,i} of anchorsM)m.position.y=y+.12*Math.sin(time*.6+i);for(const g of missionGlows)g.material.opacity=.32+.06*Math.sin(time*1.6+g.position.x);sky.position.copy(camera.position);skyMat.uniforms.time.value=time;
  root.style.setProperty('--hero',String(1-smooth(p/.15)));root.style.setProperty('--mission',String(smooth((p-.83)/.15)));root.style.setProperty('--shade',String(1-smooth(p/.38)*.78));world.dataset.progress=p.toFixed(3);world.dataset.fragment=open.toFixed(3);world.dataset.cameraZ=cz.toFixed(2);world.dataset.state='ready';composer.render();raf=requestAnimationFrame(draw)
  }
  raf=requestAnimationFrame(draw);document.addEventListener('visibilitychange',()=>{if(document.hidden){active=false;cancelAnimationFrame(raf)}else if(!active){active=true;last=0;raf=requestAnimationFrame(draw)}});renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();active=false;cancelAnimationFrame(raf);fallback('WebGL context lost')});
