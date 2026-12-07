@@ -334,3 +334,7 @@ html #brand-intro.intro-dissolving{animation-duration:1.2s}
 
 /* V44 — show only if a progressive chapter is not ready. */
 html.ready .status.chapter-loading{display:block;position:fixed;z-index:101;top:auto;bottom:76px;right:16px;padding:10px 15px;border-radius:999px;background:#101625ee;color:#eae7f5;border:1px solid #93dded55;max-width:80vw}.status a{color:#93dded}html.static #world{display:none}
+
+/* V45: stable compositing in Contact and the sanctuary. Retain the localized gradient, not a filtered layer. */
+html.ready #que-hacemos #final-copy::before{filter:none;background:radial-gradient(ellipse at center,rgba(5,8,19,.88) 0%,rgba(5,8,19,.73) 40%,rgba(5,8,19,.35) 65%,transparent 84%)}
+#world[data-chapter="contacto"] canvas,#world[data-chapter="que-hacemos"] canvas{contain:none;animation:none!important;transform:none!important}
