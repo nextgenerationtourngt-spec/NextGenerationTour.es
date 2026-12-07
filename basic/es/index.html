@@ -710,6 +710,15 @@ html{color-scheme:dark;scroll-padding-top:82px}body{background:#09090e;color:#ee
 .contact{background:#101019}.contact-right,.contact-left{min-width:0}.form-note,.form-field label,.section-label{color:#a9e0ed!important}.form-field input,.form-field select,.form-field textarea{background:#171723!important;border:1px solid #93dded40!important;border-radius:8px;padding:12px!important;color:#f5f0fa!important}.form-field input::placeholder,.form-field textarea::placeholder{color:#a8a1b2!important}.form-field select option{background:#171723}.form-field label{font-size:12px!important}.form-submit{background:linear-gradient(110deg,#213c51,#542b5e)!important;border:1px solid #93dded66!important;border-radius:10px;color:white!important;font-size:12px!important}.ngt-wa-submit{width:100%;margin-top:12px}.ngt-honeypot{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;opacity:0!important}.form-msg{color:#ded8e5!important}.form-msg a,.privacy-ack a{color:#93dded!important}
 @media(max-width:950px){#experiences .xp-carousel-track{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){#experiences .xp-carousel-track{grid-template-columns:minmax(0,1fr);gap:16px!important}.ngt-bespoke-title,.ngt-explora h2{font-size:40px}.contact{grid-template-columns:minmax(0,1fr)}}
+</style><style>/* V44 — native horizontal catalogue, no cloning or image crops */
+#experiences .xp-carousel-shell{display:grid!important;grid-template-columns:40px minmax(0,1fr) 40px!important;align-items:center!important;gap:12px!important}
+#experiences .xp-carousel-viewport{overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#a952aa77 #101019;overscroll-behavior-x:contain;touch-action:pan-x pan-y;padding:6px 0 16px!important;max-width:100%!important}
+#experiences .xp-carousel-track{display:flex!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:20px!important;width:max-content!important;min-width:100%!important;grid-template-columns:none!important}
+#experiences .xp-slide{flex:0 0 clamp(285px,27vw,420px)!important;width:clamp(285px,27vw,420px)!important;scroll-snap-align:start;scroll-snap-stop:normal}
+#experiences .xp-nav{display:flex!important;align-items:center;justify-content:center;position:static!important;width:38px!important;height:38px!important;transform:none!important;margin:0!important;color:#eee6ef;background:#151522;border:1px solid #93dded55;border-radius:50%;cursor:pointer}
+#experiences .xp-nav:disabled{opacity:.28;cursor:default}
+#experiences .xp-carousel-dots{display:none!important}
+@media(max-width:600px){#experiences .xp-carousel-shell{display:block!important}#experiences .xp-slide{flex-basis:min(82vw,390px)!important;width:min(82vw,390px)!important}#experiences .xp-nav{display:none!important}}
 </style></head>
 <body><a id="view-mode-toggle" href="/?motion=1" aria-label="Volver al modo 3D" title="Volver al modo 3D">3D</a>
 <div aria-hidden="true" class="xr-world"></div>
@@ -1164,5 +1173,5 @@ function setLang(l){
 
 </script>
 
-<script src="/origin-preview/contact-form.js?v=43" type="module"></script></body>
+<script src="/origin-preview/contact-form.js?v=43" type="module"></script><script>(()=>{const v=document.getElementById('xp-carousel-viewport'),t=document.getElementById('xp-carousel-track'),p=document.querySelector('#experiences .xp-nav--prev'),n=document.querySelector('#experiences .xp-nav--next');if(!v||!t||!p||!n)return;const step=()=>{const a=t.querySelector('.xp-slide');return a?a.getBoundingClientRect().width+20:v.clientWidth};const sync=()=>{p.disabled=v.scrollLeft<=2;n.disabled=v.scrollLeft>=v.scrollWidth-v.clientWidth-2};p.addEventListener('click',()=>v.scrollBy({left:-step(),behavior:'smooth'}));n.addEventListener('click',()=>v.scrollBy({left:step(),behavior:'smooth'}));v.addEventListener('scroll',sync,{passive:true});window.addEventListener('resize',sync,{passive:true});v.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();v.scrollBy({left:step()*(e.key==='ArrowLeft'?-1:1),behavior:'smooth'})}});sync();})();</script></body>
 </html>
