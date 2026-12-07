@@ -24,9 +24,9 @@ export function installCinematicNavigation({reduced,force,onState=()=>{},getLayo
   route=segments[0];last=null;elapsed=0;active=true;onState(true);
  }
  function go(id,kind){const l=getLayout();if(Number.isFinite(l[id]))goTo(l[id]+(id==='catalogo'?l.H*.35:0),kind);}
- function step(now){if(!route)return window.scrollY;
+ function step(now,ceiling=Infinity){if(!route)return window.scrollY;
   // Bound recovery after a long missed frame so the camera never teleports.
-  const dt=last===null?0:Math.min(40,Math.max(0,now-last));last=now;elapsed+=dt;
+  const dt=last===null?0:Math.min(40,Math.max(0,now-last));last=now;const next=elapsed+dt;const candidate=routePosition(route,next);if(route.end>route.start&&candidate>ceiling){window.scrollTo({top:ceiling,behavior:'instant'});return ceiling;}elapsed=next;
   const y=routePosition(route,elapsed);window.scrollTo({top:y,behavior:'instant'});
   if(elapsed>=route.ms){cancel();}return y;
  }
