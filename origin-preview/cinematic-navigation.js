@@ -31,7 +31,8 @@ export function installCinematicNavigation({reduced,force,onState=()=>{},getLayo
  manualTarget=Math.min(ceiling,manualTarget);
  const lo=Math.min(manualY,manualTarget),hi=Math.max(manualY,manualTarget),H=l.H;
  const protectedRange=hi>=l.experiencia-H*.20&&lo<l.construccion;
- const max=H*dt/1000*(protectedRange? .67 : 2.7);
+ const inside=manualY>=l.experiencia-H*.20&&manualY<l.construccion;
+ const max=protectedRange?Math.min(H*dt/1000*(inside? .85 : 2.7),!inside&&manualY<l.experiencia-H*.20&&manualTarget>manualY?Math.max(1,l.experiencia-H*.20-manualY):Infinity):Infinity;
  manualY+=Math.sign(manualTarget-manualY)*Math.min(Math.abs(manualTarget-manualY),max);
  manualY=Math.min(ceiling,manualY);
  if(Math.abs(actual-manualY)>1)window.scrollTo({top:manualY,behavior:'instant'});
