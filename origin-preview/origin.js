@@ -1,4 +1,4 @@
-import {updateAudio} from './audio.js?v=38';
+import {updateAudio} from './audio.js?v=39';
 import {installCinematicNavigation} from './cinematic-navigation.js?v=38';
 import {createExtension} from './journey-extension.js?v=38';
 import {createEndWorld} from './end-world.js?v=38';
@@ -17,7 +17,7 @@ import * as T from '../assets/immersive/vendor/three.module.min.js';
 import {GLTFLoader} from '../assets/immersive/vendor/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from '../assets/immersive/vendor/libs/meshopt_decoder.module.js';
 const root=document.documentElement,world=document.querySelector('#world'),status=document.querySelector('#status');
-const reduce=matchMedia('(prefers-reduced-motion: reduce)'),force=new URLSearchParams(location.search).get('motion')==='1',mobile=()=>innerWidth<851;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)'),force=new URLSearchParams(location.search).get('motion')!=='0',mobile=()=>innerWidth<851;
 const introProgress=p=>window.brandIntro?.setProgress?.(p);
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,smooth=x=>{x=clamp(x);return x*x*(3-2*x)},v=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 let seed=93218;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -271,4 +271,4 @@ async function start(){
  }
  raf=requestAnimationFrame(draw);document.addEventListener('visibilitychange',()=>{if(document.hidden){active=false;cancelAnimationFrame(raf)}else if(!active){active=true;last=0;raf=requestAnimationFrame(draw)}});renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();active=false;cancelAnimationFrame(raf);fallback('WebGL context lost')});
 }
-if(reduce.matches&&!force){window.brandIntro?.finish(false);root.classList.add('static');status.textContent=window.NGT_LOCALE.reduced;const a=document.createElement('a');a.textContent=window.NGT_LOCALE.enable;a.href='?motion=1';status.append(a);world.dataset.state='reduced-motion'}else if(!window.brandIntro?.skipped)start().catch(fallback);
+if(!force){window.brandIntro?.finish(false);root.classList.add('static');status.textContent=window.NGT_LOCALE.reduced;const a=document.createElement('a');a.textContent=window.NGT_LOCALE.enable;a.href='?motion=1';status.append(a);world.dataset.state='reduced-motion'}else if(!window.brandIntro?.skipped)start().catch(fallback);
