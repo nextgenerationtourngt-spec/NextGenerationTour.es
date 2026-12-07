@@ -13,7 +13,7 @@ export async function createEndWorld({environment,renderer,mobile,limitTexture=(
  const loader=new T.TextureLoader(), gltf=new GLTFLoader(), media=new URL('../assets/immersive/media/',import.meta.url);
  async function tex(name,color=false){
   const t=await loader.loadAsync(new URL(name,media).href);
-  if(color)t.colorSpace=T.SRGBColorSpace;if(mobile())limitTexture(t,new URLSearchParams(location.search).get('lite')==='1'?1024:2048);
+  if(color)t.colorSpace=T.SRGBColorSpace;if(mobile())limitTexture(t,new URLSearchParams(location.search).get('lite')==='1'?1024:color?2048:1536);
   t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
   return t;
  }
