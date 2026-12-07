@@ -13,7 +13,7 @@ export async function createEndWorld({environment,renderer,mobile,limitTexture=(
  const loader=new T.TextureLoader(), gltf=new GLTFLoader(), media=new URL('../assets/immersive/media/',import.meta.url);
  async function tex(name,color=false){
   const t=await loader.loadAsync(new URL(name,media).href);
-  if(color)t.colorSpace=T.SRGBColorSpace;if(mobile())limitTexture(t,1024);
+  if(color)t.colorSpace=T.SRGBColorSpace;if(mobile())limitTexture(t,new URLSearchParams(location.search).get('lite')==='1'?1024:2048);
   t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
   return t;
  }
@@ -209,7 +209,7 @@ export async function createEndWorld({environment,renderer,mobile,limitTexture=(
  // Repeating the detail tile eight times provides 8K-equivalent sampling across an original UV tile.
  for(const m of nativeMaterials){
   if(!m.isMeshStandardMaterial||!m.map)continue;
-  m.map.anisotropy=Math.min(mobile()?4:16,renderer.capabilities.getMaxAnisotropy());
+  m.map.anisotropy=Math.min(mobile()?8:16,renderer.capabilities.getMaxAnisotropy());
   if(!/Arena/i.test(m.name))continue;
   const detail=darkStoneNormal.clone();detail.channel=m.map.channel??0;detail.wrapS=detail.wrapT=T.RepeatWrapping;detail.repeat.copy(m.map.repeat).multiplyScalar(mobile()?4:8);detail.offset.copy(m.map.offset);detail.rotation=m.map.rotation;detail.anisotropy=m.map.anisotropy;detail.needsUpdate=true;
   if(!m.normalMap){m.normalMap=detail;m.normalScale.set(/Bronce/i.test(m.name)?.14:.30,/Bronce/i.test(m.name)?.14:.30);}
