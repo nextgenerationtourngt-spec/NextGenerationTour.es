@@ -6,6 +6,7 @@
  const reduced=new URLSearchParams(location.search).get('motion')==='0';
  const isMobile=innerWidth<851||matchMedia('(pointer:coarse)').matches;
  let worker=null,dom=null,ready=false,done=false,phase='loading',progress=0,watchdog,healthTimer,exitTimer,domExitTimer,domStarted=0,logoLoaded=0,logoUnavailable=false,sampled=false,domPoints=[];
+ const startedAt=performance.now();
  const dims=()=>({w:innerWidth,h:innerHeight,dpr:devicePixelRatio||1});
  root.classList.add('intro-running');
  function signal(p){
@@ -81,7 +82,7 @@
    overlay.dataset.introEngine='worker';healthTimer=setTimeout(domFallback,4500);
   }catch{domFallback();}
  }
- window.brandIntro={skipped:false,get phase(){return phase;},setProgress(p){progress=Math.max(progress,Math.min(1,p));worker?.postMessage({type:'progress',p:progress});},progress(){return progress;},finish(ok){
+ window.brandIntro={skipped:false,startedAt,get phase(){return phase;},setProgress(p){progress=Math.max(progress,Math.min(1,p));worker?.postMessage({type:'progress',p:progress});},progress(){return progress;},finish(ok){
   if(ready)return;ready=true;phase='forming';progress=1;
   if(!ok){root.classList.add('static');root.classList.remove('ready');root.style.setProperty('--hero','1');root.style.setProperty('--mission','1');}
   overlay.dataset.result=ok?'rendered':'fallback';clearTimeout(watchdog);skip.hidden=true;
