@@ -3,7 +3,7 @@
  const overlay=document.getElementById('brand-intro'),skip=document.getElementById('intro-continue'),root=document.documentElement;
  let canvas=document.getElementById('brand-intro-canvas'),worker=null,engine=null,ready=false,done=false,phase='loading',progress=0,watchdog;
  root.classList.add('intro-running');
- const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches&&new URLSearchParams(location.search).get('motion')!=='1';
+ const reduced=new URLSearchParams(location.search).get('motion')==='0';
  const base=document.currentScript.src; const logo=new URL('./intro-logo.webp?v=35',base).href;
  const dims=()=>({w:innerWidth,h:innerHeight,dpr:devicePixelRatio||1});
  function signal(p){if(done)return;if(p==='started'){overlay.classList.add('intro-particles-started');}else if(p==='revealing'){phase='revealing';root.classList.add('intro-reveal');overlay.classList.add('intro-dissolving');}else if(p==='done'){done=true;phase='done';overlay.hidden=true;root.classList.remove('intro-running');removeEventListener('resize',resize);worker?.terminate();}}
