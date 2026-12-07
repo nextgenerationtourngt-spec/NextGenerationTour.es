@@ -1,18 +1,30 @@
-// Static hosting: prepare a message without sending private data to a broken form service.
+// Direct delivery using the original FormSubmit AJAX endpoint. No mail client or redirect.
 const form=document.getElementById('ngt-form'),msg=document.getElementById('form-confirm');
 const lang=document.documentElement.lang.slice(0,2);
 const copy={
-es:['Enviar por correo','Enviar por WhatsApp','Tu consulta está preparada. Pulsa Enviar en tu aplicación de correo o utiliza WhatsApp.','Nombre','Correo','Tipo de consulta','Mensaje'],
-en:['Send by email','Send via WhatsApp','Your enquiry is ready. Press Send in your email app or use WhatsApp.','Name','Email','Enquiry type','Message'],
-de:['Per E-Mail senden','Per WhatsApp senden','Deine Anfrage ist vorbereitet. Sende sie in deiner E-Mail-App oder per WhatsApp.','Name','E-Mail','Anfrageart','Nachricht'],
-fr:['Envoyer par e-mail','Envoyer via WhatsApp','Votre demande est prête. Envoyez-la depuis votre application de messagerie ou WhatsApp.','Nom','E-mail','Type de demande','Message']
-}[lang]||['Send by email','Send via WhatsApp','Your enquiry is ready. Send it using your email app or WhatsApp.','Name','Email','Type','Message'];
+ es:['Enviar consulta','Enviando…','Consulta enviada correctamente.','No hemos podido confirmar el envío. Tus datos siguen aquí; inténtalo de nuevo más tarde.'],
+ en:['Send enquiry','Sending…','Enquiry sent successfully.','We could not confirm delivery. Your details are still here; please try again later.'],
+ de:['Anfrage senden','Wird gesendet…','Anfrage erfolgreich gesendet.','Der Versand konnte nicht bestätigt werden. Deine Angaben bleiben erhalten. Bitte versuche es später erneut.'],
+ fr:['Envoyer la demande','Envoi en cours…','Demande envoyée avec succès.','Nous n’avons pas pu confirmer l’envoi. Vos données sont conservées ; réessayez plus tard.']
+}[lang]||['Send enquiry','Sending…','Enquiry sent successfully.','Delivery could not be confirmed. Please try again later.'];
 if(form){
-form.removeAttribute('onsubmit');form.removeAttribute('target');form.removeAttribute('rel');form.action='mailto:info@nextgenerationtour.es';
-const btn=form.querySelector('button[type="submit"]');if(btn)btn.textContent=copy[0]+' →';
-const wa=document.createElement('button');wa.type='button';wa.className='ngt-wa-submit';wa.textContent=copy[1]+' ↗';btn?.after(wa);
-document.getElementById('business-contact')?.addEventListener('click',()=>{const f=document.getElementById('f-exp');if(f)f.selectedIndex=1;});
-function links(){if(!form.reportValidity()||form.elements.namedItem('_honey')?.value.trim())return null;const d=new FormData(form);const body=['NGT — '+copy[2].split('.')[0],copy[3]+': '+d.get('nombre'),copy[4]+': '+d.get('email'),copy[5]+': '+d.get('tipo'),copy[6]+': '+(d.get('mensaje')||'')].slice(1).join('\n\n');const email='mailto:info@nextgenerationtour.es?subject='+encodeURIComponent('NGT — '+d.get('tipo'))+'&body='+encodeURIComponent(body);const whatsapp='https://wa.me/34677164668?text='+encodeURIComponent(body);if(msg){msg.hidden=false;msg.style.display='block';msg.dataset.state='pending';msg.textContent=copy[2]+' ';for(const [label,href] of [[copy[0],email],[copy[1],whatsapp]]){const a=document.createElement('a');a.href=href;a.textContent=label;a.style.marginRight='12px';if(href.startsWith('https:')){a.target='_blank';a.rel='noopener noreferrer'}msg.append(a);}}return {email,whatsapp};}
-form.addEventListener('submit',e=>{e.preventDefault();const l=links();if(l)location.href=l.email;});
-wa.addEventListener('click',()=>{const l=links();if(l)window.open(l.whatsapp,'_blank','noopener,noreferrer');});
+ const endpoint='https://formsubmit.co/ajax/info@nextgenerationtour.es';
+ form.removeAttribute('onsubmit');form.removeAttribute('target');form.removeAttribute('rel');form.action='https://formsubmit.co/info@nextgenerationtour.es';form.method='POST';
+ const btn=form.querySelector('button[type="submit"]');let pending=false;
+ if(btn)btn.textContent=copy[0]+' →';
+ function message(state,content){if(!msg)return;msg.hidden=false;msg.style.display='block';msg.dataset.state=state;msg.textContent=content;}
+ document.getElementById('business-contact')?.addEventListener('click',()=>{const f=document.getElementById('f-exp');if(f)f.selectedIndex=1;});
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();if(pending||!form.reportValidity()||form.elements.namedItem('_honey')?.value.trim())return;
+  const d=new FormData(form);const payload={nombre:String(d.get('nombre')||'').trim(),email:String(d.get('email')||'').trim(),tipo:String(d.get('tipo')||''),mensaje:String(d.get('mensaje')||'').trim(),_subject:'NGT - Consulta desde nextgenerationtour.es',_template:'table',_url:location.origin+location.pathname,_honey:''};
+  pending=true;form.setAttribute('aria-busy','true');if(btn){btn.disabled=true;btn.textContent=copy[1];}message('pending',copy[1]);
+  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),20000);
+  try{
+   const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload),signal:controller.signal});
+   if(!res.ok)throw Error('HTTP '+res.status);
+   const data=await res.json();if(!(data.success===true||data.success==='true')||/activat|not sent|captcha/i.test(String(data.message||'')))throw Error('Submission not confirmed');
+   form.reset();message('success',copy[2]);
+  }catch(err){message('error',copy[3]);console.warn('Contact submission not confirmed:',err);}
+  finally{clearTimeout(timer);pending=false;form.removeAttribute('aria-busy');if(btn){btn.disabled=false;btn.textContent=copy[0]+' →';}}
+ });
 }
