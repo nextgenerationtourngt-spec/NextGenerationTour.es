@@ -61,7 +61,7 @@ export async function createExtension({environment,mobile,world,glassesScene,ren
  }`});const halo=new T.Mesh(new T.PlaneGeometry(2,2),haloMaterial);halo.frustumCulled=false;halo.renderOrder=-10000;wear.add(halo);
 
  const imgURL=name=>new URL('../assets/immersive/media/museum-scenes/optimized/'+name+'.webp?v=38',import.meta.url).href;
- const preload=['base',...catalogue.map(c=>c[3])].map(name=>{const i=new Image();i.src=imgURL(name);return i;});
+ const baseImage=new Image();baseImage.fetchPriority='high';baseImage.src=imgURL('base');const preload=[baseImage];
  photo.style.backgroundImage=`url("${imgURL('base')}")`; singularity.style.backgroundImage='none'; singularity.innerHTML='';
 
  // Procedural spiral accretion flow. One full-screen shader on the existing renderer.
@@ -112,7 +112,7 @@ export async function createExtension({environment,mobile,world,glassesScene,ren
  const cancelNavigation=()=>{if(nav?.kind==='select'){nav=null;if(!wasExperience)selected=-1;}};
  window.addEventListener?.('wheel',cancelNavigation,{passive:true});window.addEventListener?.('touchstart',cancelNavigation,{passive:true});window.addEventListener?.('keydown',e=>{if(['PageDown','PageUp','Home','End','ArrowUp','ArrowDown',' '].includes(e.key))cancelNavigation();});
  function select(i){selected=i;lastChoice=i;try{sessionStorage.setItem('lastMuseumChoice',String(i))}catch{};title.textContent=catalogue[i][0];desc.textContent=catalogue[i][2];theme.style.backgroundImage=`url("${imgURL(catalogue[i][3])}")`;}
- const buttons=catalogue.map((c,i)=>{const b=document.createElement('button');b.type='button';b.className='museum-card';b.setAttribute('aria-label',(L.discover||'Descubre')+' '+c[0]);const picture=document.createElement('img');picture.src=new URL('../assets/catalogo/'+c[1]+'?v=38',import.meta.url).href;picture.alt='';preload.push(picture);const label=document.createElement('span');label.className='card-title';label.textContent=c[0];const hint=document.createElement('small');hint.textContent=L.discover||'Descubre';b.append(picture,label,hint);list.append(b);b.addEventListener('click',()=>{select(i);wasExperience=false;jumpTo(el('experiencia').offsetTop+innerHeight*.42,'select');});return b;});
+ const buttons=catalogue.map((c,i)=>{const b=document.createElement('button');b.type='button';b.className='museum-card';b.setAttribute('aria-label',(L.discover||'Descubre')+' '+c[0]);const picture=document.createElement('img');picture.decoding='async';picture.fetchPriority='high';picture.src=new URL('../assets/catalogo/'+c[1]+'?v=38',import.meta.url).href;picture.alt='';preload.push(picture);const label=document.createElement('span');label.className='card-title';label.textContent=c[0];const hint=document.createElement('small');hint.textContent=L.discover||'Descubre';b.append(picture,label,hint);list.append(b);b.addEventListener('click',()=>{select(i);wasExperience=false;jumpTo(el('experiencia').offsetTop+innerHeight*.42,'select');});return b;});
  el('museum-prev').addEventListener('click',()=>{focus=(focus+catalogue.length-1)%catalogue.length;});el('museum-next').addEventListener('click',()=>{focus=(focus+1)%catalogue.length;});el('museum-return').addEventListener('click',()=>{selected=-1;wasExperience=false;jumpTo(el('catalogo').offsetTop+innerHeight*.28,'return');});
 
  let scrollSmooth=null, cardLayoutKey='';
@@ -172,5 +172,7 @@ export async function createExtension({environment,mobile,world,glassesScene,ren
   return {scene,cam,show,skipRender:yy>=ca&&!galaxyActive};
  }
  const mediaReady=Promise.allSettled(preload.map(i=>typeof i.decode==='function'?i.decode():Promise.resolve()));
+ // Experience backgrounds are not necessary for the first catalogue render.
+ mediaReady.then(()=>{for(const c of catalogue){const img=new Image();img.fetchPriority='low';img.src=imgURL(c[3]);}});
  return {update,pieces,catalogue,lenses,root,wearCam,mediaReady,prepareViews:[{scene:wear,cam:wearCam},{scene:galaxyScene,cam:galaxyCam}],setNavigation(fn){navigate=fn;}};
 }
