@@ -352,3 +352,5 @@ html.ready #que-hacemos #final-copy::before{filter:none;background:radial-gradie
 @keyframes intro-dom-drift{from{transform:translate3d(-6px,5px,0);opacity:.22}to{transform:translate3d(9px,-8px,0);opacity:.75}}
 @keyframes intro-dom-logo-out{from{opacity:1;transform:translate(-50%,-50%) scale(1)}to{opacity:0;transform:translate(-50%,-50%) scale(1.08)}}
 @keyframes intro-dom-break{from{opacity:.9;transform:translate3d(0,0,0)}to{opacity:0;transform:translate3d(var(--dx),var(--dy),0)}}
+
+#brand-intro .intro-dom-logo{opacity:0;animation:none}#brand-intro .intro-dom-logo.is-logo-ready{animation:intro-dom-logo-in 2.1s ease-out both}#brand-intro .intro-dom-wordmark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:500 clamp(60px,19vw,180px)/1 Georgia,serif;letter-spacing:.12em;color:#e7c5ff;animation:intro-dom-logo-in 2.1s ease-out both}#brand-intro .intro-dom.is-exiting .intro-dom-wordmark{animation:intro-dom-logo-out .7s ease-out both}
