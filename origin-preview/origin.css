@@ -338,3 +338,17 @@ html.ready .status.chapter-loading{display:block;position:fixed;z-index:101;top:
 /* V45: stable compositing in Contact and the sanctuary. Retain the localized gradient, not a filtered layer. */
 html.ready #que-hacemos #final-copy::before{filter:none;background:radial-gradient(ellipse at center,rgba(5,8,19,.88) 0%,rgba(5,8,19,.73) 40%,rgba(5,8,19,.35) 65%,transparent 84%)}
 #world[data-chapter="contacto"] canvas,#world[data-chapter="que-hacemos"] canvas{contain:none;animation:none!important;transform:none!important}
+
+/* V46 — compositor-only mobile intro: actual logo with converging luminous particles. */
+#brand-intro .intro-dom{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;pointer-events:none}
+#brand-intro .intro-dom-logo{position:absolute;left:50%;top:50%;width:min(78vw,720px,165vh);height:auto;transform:translate(-50%,-50%);opacity:.12;animation:intro-dom-logo-in 2.1s ease-out both}
+#brand-intro .intro-dom-particles{position:absolute;inset:0}
+#brand-intro .intro-dom-particle{position:absolute;width:2px;height:2px;border-radius:50%;background:var(--tint);box-shadow:0 0 5px var(--tint);opacity:0;animation:intro-dom-gather var(--duration) var(--delay) cubic-bezier(.15,.72,.25,1) both}
+#brand-intro .intro-dom-star{position:absolute;width:2px;height:2px;border-radius:50%;background:var(--tint);opacity:.5;animation:intro-dom-drift var(--duration) var(--delay) ease-in-out infinite alternate}
+#brand-intro .intro-dom.is-exiting .intro-dom-logo{animation:intro-dom-logo-out .7s ease-out both}
+#brand-intro .intro-dom.is-exiting .intro-dom-particle{animation:intro-dom-break 1.05s ease-out both}
+@keyframes intro-dom-logo-in{0%{opacity:.08}42%{opacity:.23}100%{opacity:1}}
+@keyframes intro-dom-gather{0%{opacity:0;transform:translate3d(var(--dx),var(--dy),0)}25%{opacity:.92}90%{opacity:.86}100%{opacity:.65;transform:translate3d(0,0,0)}}
+@keyframes intro-dom-drift{from{transform:translate3d(-6px,5px,0);opacity:.22}to{transform:translate3d(9px,-8px,0);opacity:.75}}
+@keyframes intro-dom-logo-out{from{opacity:1;transform:translate(-50%,-50%) scale(1)}to{opacity:0;transform:translate(-50%,-50%) scale(1.08)}}
+@keyframes intro-dom-break{from{opacity:.9;transform:translate3d(0,0,0)}to{opacity:0;transform:translate3d(var(--dx),var(--dy),0)}}
