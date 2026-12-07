@@ -1,6 +1,6 @@
 import {updateAudio} from './audio.js?v=43';
 import {installCinematicNavigation} from './cinematic-navigation.js?v=44';
-import {createExtension} from './journey-extension.js?v=38';
+import {createExtension} from './journey-extension.js?v=48';
 import {createEndWorld} from './end-world.js?v=46';
 import {pillarFactory} from './ritual-stone.js?v=38';
 import {makeReferenceRelic} from './relic-reference.js?v=38';
@@ -30,6 +30,11 @@ async function start(){
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
  const loadingYield=()=>new Promise(resolve=>setTimeout(resolve,0));
  introProgress(.08);await loadingYield();
+ const introStart=window.brandIntro?.startedAt??performance.now();
+ // Begin network transfer immediately; decoding is deferred until the hero assets are built.
+ const glassesURL=new URL('../assets/immersive/media/gafas-desmontables.glb',import.meta.url).href;
+ const glassesBytes=fetch(glassesURL,{priority:'high'}).then(r=>{if(!r.ok)throw Error('Glasses HTTP '+r.status);return r.arrayBuffer();}).catch(()=>null);
+ const museumBase=new Image();museumBase.fetchPriority='high';museumBase.src=new URL('../assets/immersive/media/museum-scenes/optimized/base.webp?v=38',import.meta.url).href;
  const renderer=new T.WebGLRenderer({antialias:!lite,powerPreference:lite?'low-power':'high-performance',alpha:false});
  // Mobile high-DPI budget with gradual, hysteretic adaptation. Never resize during a guided journey.
  let qualityScale=1;const qualityCap=()=>Math.min(devicePixelRatio||1,lite?1.15:mobile()?1.8:1.25,Math.sqrt((lite?550000:mobile()?1200000:1550000)/Math.max(1,innerWidth*innerHeight)),renderer.capabilities.maxTextureSize/Math.max(innerWidth,innerHeight));
@@ -215,7 +220,7 @@ async function start(){
  const flare=glow(0xffcc87,X,.35,Z+.1,2.0,.10);
  const shaft=glow(0xffcc87,X,7.5,Z-1.5,3,.035);
  introProgress(.78);await loadingYield();
- let extension=null,endWorld=null,introReleased=false,laterStarted=false,laterFailed=false;world.dataset.version='46';introProgress(.88);
+ let extension=null,endWorld=null,introReleased=false,laterStarted=false,laterFailed=false,catalogueFailed=false,endStarted=false;world.dataset.version='48';introProgress(.88);
  let pointer=new T.Vector2(),ps=new T.Vector2();addEventListener('pointermove',e=>pointer.set(e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1),{passive:true});
  let last=0,time=0,progress=0,raf=0,active=true,missionY=1,layout={};
  const sectionIds=['origen','mision','umbral','gafas','catalogo','experiencia','construccion','empresas','fragmentacion','contact','que-hacemos'];
@@ -224,24 +229,40 @@ async function start(){
  const styleCache=new Map();function css(name,value){const str=Number(value).toFixed(4);if(styleCache.get(name)!==str){styleCache.set(name,str);root.style.setProperty(name,str);}}
  let sizeKey='';function resize(){const ratio=currentPixelRatio(),key=`${innerWidth}:${innerHeight}:${ratio}`;if(sizeKey!==key){sizeKey=key;renderer.setPixelRatio(ratio);renderer.setSize(innerWidth,innerHeight);world.dataset.pixelRatio=ratio.toFixed(2);composer?.setPixelRatio(ratio);composer?.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}measure();}
  if(window.brandIntro?.skipped){composer?.dispose();renderer.dispose();world.replaceChildren();return;}root.classList.add('ready');resize();progress=clamp(scrollY/missionY);addEventListener('resize',resize,{passive:true});if('ResizeObserver'in window)new ResizeObserver(measure).observe(document.body);
- // Warm only the first chapter. Load the two large later GLBs after the first scene is visible.
+ // Compile the first chapter while the critical glasses download is already in flight.
  camera.position.set(0,3.8,18.5);camera.lookAt(-1.75,2.9,-3.5);
  try{if(renderer.compileAsync)await renderer.compileAsync(scene,camera);}catch(e){console.warn('Hero precompile',e);}
  await loadingYield();
  const navigation=installCinematicNavigation({reduced:reduce,force,getLayout:()=>layout,onState:active=>{world.dataset.navigation=active?'guided':'manual';}});
  const locales={es:'Preparando el siguiente entorno 3D…',en:'Preparing the next 3D scene…',de:'Nächste 3D-Szene wird geladen…',fr:'Préparation de la prochaine scène 3D…'};
- async function prepareLater(){if(laterStarted||renderer.getContext().isContextLost())return;laterStarted=true;try{
-  const glassesURL=new URL('gafas-desmontables.glb',media).href;const glasses=await gltf.loadAsync(glassesURL).catch(()=>gltf.loadAsync(glassesURL));compactModel(glasses);
-  const ext=await createExtension({renderer,environment:scene.environment,stoneTex:col,normalTex:norm,mobile,world,glassesScene:glasses.scene,portalParticleMaterials:{passage:passageDust.material,dust:dust.material}});
-  ext.setNavigation((target,kind)=>navigation.goTo(target,kind));
-  if(renderer.compileAsync&&!mobile())for(const {scene:sc,cam} of ext.prepareViews)await renderer.compileAsync(sc,cam).catch(()=>{});
-  extension=ext;world.dataset.extensionReady='true';await loadingYield();
-  const end=await createEndWorld({environment:scene.environment,renderer,mobile,limitTexture,compactModel});
-  if(renderer.compileAsync&&!mobile())await renderer.compileAsync(end.scene,end.camera).catch(()=>{});
-  endWorld=end;world.dataset.templeMaterials=end.scene.userData.templeNativeMaterials.join('|');world.dataset.templeNativeMaps=String(end.scene.userData.templeNativeMaps);world.dataset.endGeometry=String(end.blocks.length+end.wall.children.length);world.dataset.endReady='true';
- }catch(e){laterFailed=true;console.warn('Later scene:',e);status.textContent=window.NGT_LOCALE.error;const a=document.createElement('a');a.href='/basic/'+document.documentElement.lang.slice(0,2)+'/';a.textContent=' 2D';status.append(a);status.classList.add('chapter-loading');}}
- function gate(){return !extension?Math.max(0,layout.umbral-layout.H*.65-2):!endWorld?Math.max(0,layout.construccion-layout.H*.03):Infinity;}
- window.addEventListener('ngt-intro-ready',prepareLater,{once:true});if(window.brandIntro?.phase==='done')prepareLater();
+ async function prepareEnd(){
+  if(endStarted||renderer.getContext().isContextLost()||window.brandIntro?.skipped)return;endStarted=true;
+  try{
+   const end=await createEndWorld({environment:scene.environment,renderer,mobile,limitTexture,compactModel});
+   if(renderer.compileAsync)await renderer.compileAsync(end.scene,end.camera).catch(()=>{});
+   endWorld=end;world.dataset.templeMaterials=end.scene.userData.templeNativeMaterials.join('|');world.dataset.templeNativeMaps=String(end.scene.userData.templeNativeMaps);world.dataset.endGeometry=String(end.blocks.length+end.wall.children.length);world.dataset.endReady='true';
+  }catch(e){laterFailed=true;console.warn('End scene:',e);showChapterFailure();}
+ }
+ function showChapterFailure(){status.textContent=window.NGT_LOCALE.error;const a=document.createElement('a');a.href='/basic/'+document.documentElement.lang.slice(0,2)+'/';a.textContent=' 2D';status.append(a);status.classList.add('chapter-loading');}
+ async function prepareLater(){
+  if(laterStarted||renderer.getContext().isContextLost()||window.brandIntro?.skipped)return;laterStarted=true;
+  try{
+   const bytes=await glassesBytes;const glasses=bytes?await gltf.parseAsync(bytes,media.href):await gltf.loadAsync(glassesURL);
+   compactModel(glasses);await loadingYield();
+   const ext=await createExtension({renderer,environment:scene.environment,stoneTex:col,normalTex:norm,mobile,world,glassesScene:glasses.scene,portalParticleMaterials:{passage:passageDust.material,dust:dust.material}});
+   ext.setNavigation((target,kind)=>navigation.goTo(target,kind));
+   // Only critical gallery media and the glasses shader are required for entry.
+   await Promise.all([ext.mediaReady,renderer.compileAsync?renderer.compileAsync(ext.prepareViews[0].scene,ext.prepareViews[0].cam).catch(()=>{}):Promise.resolve()]);
+   extension=ext;world.dataset.extensionReady='true';introProgress(.96);
+   // The galaxy and last model load without holding up the catalogue.
+   if(renderer.compileAsync)renderer.compileAsync(ext.prepareViews[1].scene,ext.prepareViews[1].cam).catch(()=>{});
+   await loadingYield();prepareEnd();
+  }catch(e){catalogueFailed=true;laterFailed=true;console.warn('Catalogue scene:',e);showChapterFailure();}
+ }
+ // Never gate inside the black-hole fade. Keep the preceding scene visible.
+ function gate(){return !extension?Math.max(0,layout.umbral-layout.H*.65-2):!endWorld?Math.max(0,layout.construccion-layout.H*1.10-4):Infinity;}
+ // Begin assembling the catalogue before the intro ends, and finish the final chapter afterwards.
+ prepareLater();
  let perfSum=0,perfFrames=0,perfWindows=0,perfGood=0,lastSample=0,lastChange=0;
  function tuneResolution(now,guided,y){const delta=lastSample?now-lastSample:0;lastSample=now;
   if(!mobile()||!introReleased||window.brandIntro?.phase!=='done'||guided||document.hidden||Math.abs(y-window.scrollY)>1||(!endWorld&&laterStarted)||delta<=0||delta>250){perfSum=perfFrames=perfGood=perfWindows=0;return;}
@@ -270,7 +291,10 @@ async function start(){
  if(y>=enter&&endWorld){view=endWorld.update({y,time,enter,companies,fragment:layout.fragmentacion,contact:layout.contact,what:layout['que-hacemos'],pointer:ps});world.dataset.chapter=y<companies?'construccion':y<layout.contact?'empresas':y<layout['que-hacemos']?'contacto':'que-hacemos';css('--shade',0);world.dataset.wallAssembly=endWorld.scene.userData.assembly.toFixed(3);world.dataset.wallFragment=endWorld.scene.userData.fragmentation.toFixed(3);}
  if(introReleased)updateAudio(y,layout,y>=enter&&endWorld?endWorld.scene.userData.fragmentation:0);
  renderPass.scene=view.scene||scene;renderPass.camera=view.cam||camera;
- if(y>=enter||!extra.skipRender){renderFrame();tuneResolution(now,guided,y);if(!introReleased){introReleased=true;introProgress(1);window.brandIntro?.finish(true);if(!window.brandIntro)prepareLater();}}raf=requestAnimationFrame(draw)
+ if(y>=enter||!extra.skipRender){renderFrame();tuneResolution(now,guided,y);}
+ if(!introReleased&&(extension||catalogueFailed||performance.now()-introStart>=3500)){
+  introReleased=true;introProgress(1);window.brandIntro?.finish(true);
+ }raf=requestAnimationFrame(draw)
  }
  raf=requestAnimationFrame(draw);document.addEventListener('visibilitychange',()=>{if(document.hidden){active=false;cancelAnimationFrame(raf)}else if(!active){active=true;last=0;raf=requestAnimationFrame(draw)}});
 }
