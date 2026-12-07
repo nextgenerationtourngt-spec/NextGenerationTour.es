@@ -122,7 +122,7 @@ export async function createExtension({environment,mobile,world,glassesScene,ren
   if(nav){if(Math.abs(y-nav.target)<4){scrollSmooth=y;nav=null;} else if(!guided&&nav.kind!=='select'&&!navigate){scrollSmooth=nav.target;}}
   const yy=scrollSmooth,p=(a,b)=>clamp((yy-a)/Math.max(1,b-a)),q=p(start,ga),w=p(ga,ca),m=p(ca,ex),show=yy>=start;
   stage.dataset.active=show?'yes':'no'; world.dataset.chapter='origen'; let scene=null,cam=null; let blackout=0,wearOpacity=0,museumOpacity=0,reveal=0,optical=0,lensMask='none';
-  if(yy<ca){mrProgress=0;wasExperience=false;selected=-1;}
+  if(yy<ca){mrProgress=0;wasExperience=false;if(nav?.kind!=='select')selected=-1;}
   portal.rotation.z=-S(q/.47)*Math.PI*2.5;
   uniforms.time.value=time; uniforms.aspect.value=innerWidth/innerHeight;
   if(show&&yy<ga){const portalProgress=S(q);originCamera.position.lerp(V(X,3.32,-18.93),portalProgress);originCamera.lookAt(X,3.32,-19.1);blackout=S((q-.88)/.12);world.dataset.chapter='portal';}
@@ -139,15 +139,15 @@ export async function createExtension({environment,mobile,world,glassesScene,ren
    const triggered=yy>=ex-H*.08, post=y>=end; const exit=S((y-(end-H*.26))/(H*.28)); museumOpacity=1-S((exit-.78)/.22);
    if(triggered&&!wasExperience){if(selected<0)select(randomExperience(lastChoice));wasExperience=true;}
    if(!triggered&&wasExperience){wasExperience=false;selected=-1;}
-   const desired=triggered?p(ex-H*.10,ex+H*.14):0;
-   if(guided)mrProgress=desired;else mrProgress += Math.sign(desired-mrProgress)*Math.min(Math.abs(desired-mrProgress),dt/(desired>mrProgress?1.35:.82));
+   const desired=triggered?p(ex-H*.10,ex+H*.42):0;
+   mrProgress += Math.sign(desired-mrProgress)*Math.min(Math.abs(desired-mrProgress),dt/(desired>mrProgress?1.65:1.05));
    reveal=S(mrProgress);
    if(!triggered&&mrProgress<.001&&nav?.kind!=='select')selected=-1;
    world.dataset.chapter=post?'empresas':triggered?'experiencia':'museo'; world.dataset.experience=triggered&&selected>=0?catalogue[selected][0]:''; world.dataset.mrReveal=reveal.toFixed(3); if(post){museumOpacity=0;stage.dataset.active='no';}
   }
   // Reveal the very same procedural galaxy through a soft circular aperture IN the museum photo.
   // Its centre and zoom never reset when the aperture grows to full viewport.
-  const exitTravel=clamp((y-(end-H*1.10))/(H*1.10));
+  const exitTravel=clamp((y-(end-H*1.45))/(H*1.45));
   const singularityReveal=y>=ex?exitTravel:0;
   const galaxyActive=y<end&&singularityReveal>0;
   let museumFade=1,aperture=lensMask;
