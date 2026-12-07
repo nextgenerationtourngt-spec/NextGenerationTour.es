@@ -1,16 +1,94 @@
-/* V35 — continuous logo formation off the UI thread; native fallback. */
+/* V46: desktop worker, reliable mobile DOM particles, real logo in every path. */
 (()=>{
  const overlay=document.getElementById('brand-intro'),skip=document.getElementById('intro-continue'),root=document.documentElement;
- let canvas=document.getElementById('brand-intro-canvas'),worker=null,engine=null,ready=false,done=false,phase='loading',progress=0,watchdog;
- root.classList.add('intro-running');
+ const canvas=document.getElementById('brand-intro-canvas');
+ const base=document.currentScript.src,logo=new URL('./intro-logo.webp?v=35',base).href;
  const reduced=new URLSearchParams(location.search).get('motion')==='0';
- const base=document.currentScript.src; const logo=new URL('./intro-logo.webp?v=35',base).href;
+ const isMobile=innerWidth<851||matchMedia('(pointer:coarse)').matches;
+ let worker=null,dom=null,ready=false,done=false,phase='loading',progress=0,watchdog,healthTimer,exitTimer,domExitTimer,domStarted=0,logoLoaded=0,sampled=false,domPoints=[];
  const dims=()=>({w:innerWidth,h:innerHeight,dpr:devicePixelRatio||1});
- function signal(p){if(done)return;if(p==='started'){overlay.classList.add('intro-particles-started');}else if(p==='revealing'){phase='revealing';root.classList.add('intro-reveal');overlay.classList.add('intro-dissolving');}else if(p==='done'){done=true;phase='done';overlay.hidden=true;root.classList.remove('intro-running');removeEventListener('resize',resize);worker?.terminate();window.dispatchEvent(new Event('ngt-intro-ready'));}}
- function resize(){const d=dims();if(worker)worker.postMessage({type:'resize',...d});else engine?.resize(d.w,d.h,d.dpr);}
- function fallback(){worker?.terminate();worker=null;const replacement=canvas.cloneNode(false);canvas.replaceWith(replacement);canvas=replacement;try{engine=createIntroParticles(canvas,signal,reduced);resize();signal('started');const img=new Image();img.onload=()=>engine.sample(img);img.onerror=()=>engine.fail();img.src=logo;engine.progress(progress);if(ready)engine.finish();}catch{signal('done');}}
- try{if(!window.Worker||!canvas.transferControlToOffscreen)throw Error('Worker canvas unsupported');worker=new Worker(new URL('./intro-worker.js?v=41',base));worker.onmessage=({data})=>data.phase==='error'?fallback():signal(data.phase);worker.onerror=()=>fallback();const off=canvas.transferControlToOffscreen();worker.postMessage({type:'init',canvas:off,logo,reduced,...dims()},[off]);}catch{fallback();}
+ root.classList.add('intro-running');
+ function signal(p){
+  if(done)return;
+  if(p==='started'){overlay.classList.add('intro-particles-started');}
+  else if(p==='revealing'){if(phase==='revealing')return;phase='revealing';root.classList.add('intro-reveal');overlay.classList.add('intro-dissolving');}
+  else if(p==='done'){done=true;phase='done';overlay.hidden=true;root.classList.remove('intro-running');clearTimeout(watchdog);clearTimeout(healthTimer);clearTimeout(exitTimer);clearTimeout(domExitTimer);removeEventListener('resize',resize);worker?.terminate();worker=null;window.dispatchEvent(new Event('ngt-intro-ready'));}
+ }
+ function resize(){
+  if(worker)worker.postMessage({type:'resize',...dims()});
+  if(dom)positionPoints();
+ }
+ function positionPoints(){
+  const img=dom.querySelector('img'),w=Math.min(innerWidth*.78,720,innerHeight*1.65),h=w*((img.naturalHeight||332)/(img.naturalWidth||838));
+  for(const p of domPoints){p.el.style.left=((innerWidth-w)/2+p.x*w)+'px';p.el.style.top=((innerHeight-h)/2+p.y*h)+'px';}
+ }
+ function finishDom(){
+  if(!dom||done||!ready||phase==='revealing')return;
+  clearTimeout(domExitTimer);
+  // Allow a complete visible formation even on a cached/fast connection.
+  const minimum=reduced?200:Math.max(domStarted+2450,(logoLoaded||domStarted)+2000)-performance.now();
+  domExitTimer=setTimeout(()=>{
+   if(done)return;
+   dom.classList.add('is-exiting');signal('revealing');
+   exitTimer=setTimeout(()=>signal('done'),reduced?350:1250);
+  },Math.max(0,minimum));
+ }
+ function domFallback(){
+  if(done||dom)return;
+  clearTimeout(healthTimer);clearTimeout(exitTimer);
+  worker?.terminate();worker=null;canvas.style.display='none';
+  if(phase==='revealing'){signal('done');return;}
+  domStarted=performance.now();
+  dom=document.createElement('div');dom.className='intro-dom';dom.setAttribute('aria-hidden','true');overlay.insertBefore(dom,skip);
+  const layer=document.createElement('div');layer.className='intro-dom-particles';dom.append(layer);
+  let seed=88421;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+  const colors=['#93dded','#d389f6','#efd29b'];
+  function star(){const el=document.createElement('i');el.className='intro-dom-star';el.style.left=(rand()*100)+'%';el.style.top=(rand()*100)+'%';el.style.setProperty('--tint',colors[Math.floor(rand()*3)]);el.style.setProperty('--duration',(1.8+rand()*2.9)+'s');el.style.setProperty('--delay',(-rand()*3)+'s');layer.append(el);}
+  if(!reduced)for(let i=0;i<28;i++)star();
+  const img=document.createElement('img');img.className='intro-dom-logo';img.alt='';img.decoding='async';dom.append(img);
+  let usedBackup=false;
+  function createPoints(){
+   if(done||sampled||reduced)return;sampled=true;
+   let points=[];
+   try{
+    const c=document.createElement('canvas');c.width=96;c.height=Math.max(1,Math.round(96*img.naturalHeight/img.naturalWidth));const g=c.getContext('2d',{willReadFrequently:true});
+    if(!g)throw Error('Canvas sample unavailable');
+    g.drawImage(img,0,0,c.width,c.height);const d=g.getImageData(0,0,c.width,c.height).data;
+    for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){let i=(y*c.width+x)*4;if(d[i+3]>100&&Math.max(d[i],d[i+1],d[i+2])>55)points.push({x:(x+.5)/c.width,y:(y+.5)/c.height});}
+   }catch{}
+   if(!points.length)for(let i=0;i<96;i++){const a=rand()*Math.PI*2;points.push({x:.5+.42*Math.cos(a),y:.5+.43*Math.sin(a)});}
+   for(let i=points.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[points[i],points[j]]=[points[j],points[i]];}
+   const spread=Math.min(innerWidth,innerHeight);
+   for(const p of points.slice(0,112)){
+    const el=document.createElement('i');el.className='intro-dom-particle';
+    const a=rand()*Math.PI*2,r=spread*(.24+rand()*.64);
+    el.style.setProperty('--dx',Math.round(Math.cos(a)*r)+'px');el.style.setProperty('--dy',Math.round(Math.sin(a)*r)+'px');el.style.setProperty('--tint',colors[Math.floor(rand()*3)]);el.style.setProperty('--duration',(1.45+rand()*.55)+'s');el.style.setProperty('--delay',(rand()*.28)+'s');
+    layer.append(el);domPoints.push({el,x:p.x,y:p.y});
+   }
+   positionPoints();
+  }
+  img.onload=()=>{logoLoaded=performance.now();createPoints();if(ready)finishDom();};
+  img.onerror=()=>{if(!usedBackup){usedBackup=true;img.src='/assets/LogoWeb.png';}else{createPoints();if(ready)finishDom();}};
+  img.src=logo;signal('started');overlay.dataset.introEngine='dom';
+  if(ready)finishDom();
+ }
+ function startWorker(){
+  try{
+   if(!window.Worker||!canvas.transferControlToOffscreen)throw Error('Worker canvas unavailable');
+   worker=new Worker(new URL('./intro-worker.js?v=46',base));worker.onmessage=({data})=>{if(!worker||done)return;if(data.phase==='error'){domFallback();return;}if(data.phase==='sampled'){clearTimeout(healthTimer);return;}signal(data.phase);};
+   worker.onerror=domFallback;
+   const off=canvas.transferControlToOffscreen();worker.postMessage({type:'init',canvas:off,logo,reduced,...dims()},[off]);
+   overlay.dataset.introEngine='worker';healthTimer=setTimeout(domFallback,4500);
+  }catch{domFallback();}
+ }
+ window.brandIntro={skipped:false,get phase(){return phase;},setProgress(p){progress=Math.max(progress,Math.min(1,p));worker?.postMessage({type:'progress',p:progress});},progress(){return progress;},finish(ok){
+  if(ready)return;ready=true;phase='forming';progress=1;
+  if(!ok){root.classList.add('static');root.classList.remove('ready');root.style.setProperty('--hero','1');root.style.setProperty('--mission','1');}
+  overlay.dataset.result=ok?'rendered':'fallback';clearTimeout(watchdog);skip.hidden=true;
+  if(dom)finishDom();else if(worker){worker.postMessage({type:'finish'});exitTimer=setTimeout(()=>{if(!done){if(phase==='revealing')signal('done');else domFallback();}},6500);}else domFallback();
+ }};
  addEventListener('resize',resize,{passive:true});
- window.brandIntro={skipped:false,get phase(){return phase;},setProgress(p){progress=Math.max(progress,Math.min(1,p));if(worker)worker.postMessage({type:'progress',p:progress});else engine?.progress(progress);},progress(){return progress;},finish(ok){if(ready)return;ready=true;phase='forming';progress=1;if(!ok){root.classList.add('static');root.classList.remove('ready');root.style.setProperty('--hero','1');root.style.setProperty('--mission','1');}overlay.dataset.result=ok?'rendered':'fallback';clearTimeout(watchdog);skip.hidden=true;if(worker)worker.postMessage({type:'finish'});else engine?.finish();}};
- skip.addEventListener('click',()=>{window.brandIntro.skipped=true;window.brandIntro.finish(false);});watchdog=setTimeout(()=>{if(!ready)skip.hidden=false;},45000);
+ skip.addEventListener('click',()=>{window.brandIntro.skipped=true;window.brandIntro.finish(false);});
+ watchdog=setTimeout(()=>{if(!ready)skip.hidden=false;},45000);
+ if(isMobile)domFallback();else startWorker();
 })();
