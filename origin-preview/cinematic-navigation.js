@@ -13,10 +13,11 @@ export function routePosition(s,elapsed){const t=Math.max(0,Math.min(1,elapsed/s
  return s.start+(s.end-s.start)*area/(1-r);
 }
 export function installCinematicNavigation({reduced,force,onState=()=>{},getLayout,canNavigate=()=>true}){
- let route=null,active=false,last=null,elapsed=0,manualY=null,manualTarget=null,manualWritten=null,manualTime=null;
+ let route=null,active=false,last=null,elapsed=0,manualY=null,manualTarget=null,manualWritten=null,manualTime=null,snapPending=false;
  function cancel(){route=null;last=null;if(active){active=false;onState(false);}}
  for(const e of ['wheel','touchstart','pointerdown'])window.addEventListener(e,cancel,{passive:true});
  window.addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' ','Escape'].includes(e.key))cancel();});
+ function fastHome(){cancel();snapPending=true;manualY=manualTarget=manualWritten=0;manualTime=null;window.scrollTo({top:0,behavior:'instant'});}
  function goTo(target,kind='menu'){
   cancel();manualY=manualTarget=manualWritten=null;const l=getLayout(),H=l.H;target=Math.max(0,Math.min(l.limit,target));
   if(reduced.matches&&!force){window.scrollTo({top:target,behavior:'instant'});return;}
@@ -24,7 +25,7 @@ export function installCinematicNavigation({reduced,force,onState=()=>{},getLayo
   route=segments[0];last=null;elapsed=0;active=true;onState(true);
  }
  function go(id,kind){if(!canNavigate(id))return;const l=getLayout();if(Number.isFinite(l[id]))goTo(l[id]+(id==='catalogo'?l.H*.35:0),kind);}
- function step(now,ceiling=Infinity){if(!route){
+ function step(now,ceiling=Infinity){if(snapPending){snapPending=false;manualY=manualTarget=manualWritten=0;manualTime=now;window.scrollTo({top:0,behavior:'instant'});return 0;}if(!route){
  const l=getLayout(),actual=window.scrollY,dt=manualTime===null?16:Math.min(40,Math.max(1,now-manualTime));manualTime=now;
  if(manualY===null){manualY=actual;manualTarget=actual;manualWritten=actual;}
  if(Math.abs(actual-manualWritten)>1)manualTarget=actual;
@@ -32,7 +33,7 @@ export function installCinematicNavigation({reduced,force,onState=()=>{},getLayo
  const lo=Math.min(manualY,manualTarget),hi=Math.max(manualY,manualTarget),H=l.H;
  const protectedRange=hi>=l.experiencia-H*.20&&lo<l.construccion;
  const inside=manualY>=l.experiencia-H*.20&&manualY<l.construccion;
- const max=protectedRange?Math.min(H*dt/1000*(inside? .85 : 2.7),!inside&&manualY<l.experiencia-H*.20&&manualTarget>manualY?Math.max(1,l.experiencia-H*.20-manualY):Infinity):Infinity;
+ const max=protectedRange?Math.min(H*dt/1000*(inside? .85 : 2.7),!inside&&manualY<l.experiencia-H*.20&&manualTarget>manualY?Math.max(1,l.experiencia-H*.20-manualY):Infinity):H*dt/1000*3.2;
  manualY+=Math.sign(manualTarget-manualY)*Math.min(Math.abs(manualTarget-manualY),max);
  manualY=Math.min(ceiling,manualY);
  if(Math.abs(actual-manualY)>1)window.scrollTo({top:manualY,behavior:'instant'});
@@ -43,6 +44,6 @@ export function installCinematicNavigation({reduced,force,onState=()=>{},getLayo
   const y=routePosition(route,elapsed);window.scrollTo({top:y,behavior:'instant'});
   manualY=manualTarget=manualWritten=y;manualTime=now;if(elapsed>=route.ms){cancel();}return y;
  }
- document.addEventListener('click',e=>{if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.shiftKey||e.altKey||e.metaKey)return;const a=e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute('href').slice(1);if(!['origen','mision','catalogo','empresas','contact','que-hacemos'].includes(id))return;e.preventDefault();if(a.getAttribute('aria-disabled')==='true'||!canNavigate(id))return;go(id,a.id==='discover-experiences'?'discover':'menu');});
- return {cancel,step,goTo,go,get active(){return active;}};
+ document.addEventListener('click',e=>{if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.shiftKey||e.altKey||e.metaKey)return;const a=e.target.closest('a[href^="#"]');if(!a)return;const id=a.getAttribute('href').slice(1);if(!['origen','mision','catalogo','empresas','contact','que-hacemos'].includes(id))return;e.preventDefault();if(a.id==='quick-return-origin'){fastHome();return;}if(a.getAttribute('aria-disabled')==='true'||!canNavigate(id))return;go(id,a.id==='discover-experiences'?'discover':'menu');});
+ return {cancel,step,goTo,go,get snapPending(){return snapPending;},get active(){return active;}};
 }
