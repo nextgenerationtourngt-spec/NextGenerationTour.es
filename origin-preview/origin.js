@@ -1,7 +1,7 @@
 import {updateAudio} from './audio.js?v=43';
 import {installCinematicNavigation} from './cinematic-navigation.js?v=44';
 import {createExtension} from './journey-extension.js?v=38';
-import {createEndWorld} from './end-world.js?v=44';
+import {createEndWorld} from './end-world.js?v=45';
 import {pillarFactory} from './ritual-stone.js?v=38';
 import {makeReferenceRelic} from './relic-reference.js?v=38';
 import {RGBELoader} from '../assets/immersive/vendor/loaders/RGBELoader.js';
@@ -213,7 +213,7 @@ async function start(){
  const flare=glow(0xffcc87,X,.35,Z+.1,2.0,.10);
  const shaft=glow(0xffcc87,X,7.5,Z-1.5,3,.035);
  introProgress(.78);await loadingYield();
- let extension=null,endWorld=null,introReleased=false,laterStarted=false,laterFailed=false;world.dataset.version='44';introProgress(.88);
+ let extension=null,endWorld=null,introReleased=false,laterStarted=false,laterFailed=false;world.dataset.version='45';introProgress(.88);
  let pointer=new T.Vector2(),ps=new T.Vector2();addEventListener('pointermove',e=>pointer.set(e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1),{passive:true});
  let last=0,time=0,progress=0,raf=0,active=true,missionY=1,layout={};
  const sectionIds=['origen','mision','umbral','gafas','catalogo','experiencia','construccion','empresas','fragmentacion','contact','que-hacemos'];
