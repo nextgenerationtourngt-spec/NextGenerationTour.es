@@ -6,7 +6,7 @@
  const style=document.createElement('style');
  style.textContent=`
  html.sigilo-active,html.sigilo-active *{cursor:none!important}
- #sigilo-pointer{position:fixed;left:0;top:0;width:52px;height:52px;z-index:2147483646;pointer-events:none!important;visibility:hidden;transform:translate3d(-160px,-160px,0);will-change:transform;contain:layout style;user-select:none}
+ #sigilo-pointer{position:fixed;left:0;top:0;width:31.72px;height:31.72px;z-index:2147483646;pointer-events:none!important;visibility:hidden;transform:translate3d(-160px,-160px,0);will-change:transform;contain:layout style;user-select:none}
  html.sigilo-active #sigilo-pointer{visibility:visible}
  #sigilo-pointer svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
  #sigilo-pointer .sig-halo{transform-origin:38px 38px}
@@ -71,14 +71,14 @@
   const mode=drag?'drag':loading?'loading':lastTarget?.closest?.(interactive)?'hover':'normal';
   if(node.dataset.state!==mode)node.dataset.state=mode;
  }
- function paint(){raf=0;node.style.transform='translate3d('+(x-5.2)+'px,'+(y-5.2)+'px,0)';update();}
+ function paint(){raf=0;node.style.transform='translate3d('+(x-3.172)+'px,'+(y-3.172)+'px,0)';update();}
  function hide(){shown=false;root.classList.remove('sigilo-active');down=null;drag=false;node.classList.remove('sig-click');if(raf){cancelAnimationFrame(raf);raf=0;}}
  function move(e){
   if(e.pointerType!=='mouse'||!fine.matches||e.clientX<0||e.clientY<0||e.clientX>=root.clientWidth||e.clientY>=root.clientHeight||e.target?.closest?.(native)){hide();return;}
   x=e.clientX;y=e.clientY;lastTarget=e.target;
   if(down&&!(e.buttons&1)){down=null;drag=false;}
   if(down&&!drag&&Math.hypot(x-down.x,y-down.y)>5)drag=true;
-  if(!shown){shown=true;node.style.transform='translate3d('+(x-5.2)+'px,'+(y-5.2)+'px,0)';root.classList.add('sigilo-active');}
+  if(!shown){shown=true;node.style.transform='translate3d('+(x-3.172)+'px,'+(y-3.172)+'px,0)';root.classList.add('sigilo-active');}
   if(!raf)raf=requestAnimationFrame(paint);
  }
  window.addEventListener('pointermove',move,{passive:true});
