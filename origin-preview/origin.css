@@ -1,0 +1,323 @@
+:root{color-scheme:dark;--violet:#89226e;--cyan:#1cb4ef;--ice:#93dded;--white:#f1ece4;--bg:#0a111d;--hero:1;--mission:0;--shade:1}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--white);font-family:Jost,Arial,sans-serif}#world,.shade,.veil{position:fixed;inset:0;pointer-events:none}#world{z-index:0;overflow:hidden}#world canvas{display:block;width:100%;height:100%}.shade{z-index:1;background:linear-gradient(90deg,rgba(5,10,17,.63),rgba(5,10,17,.44) 21%,rgba(5,10,17,.18) 37%,transparent 62%),radial-gradient(ellipse at 65% 45%,transparent 42%,#05081044 100%);opacity:var(--shade)}.veil{z-index:2;background:radial-gradient(ellipse at center,#13223a30,transparent 60%);opacity:0}section,.transition-space{position:relative;z-index:3}.hero,.mission{height:100svh;display:flex;align-items:center;padding:clamp(24px,7.3vw,124px)}.hero-copy{max-width:58vw;opacity:var(--hero);transform:translateY(calc((1 - var(--hero))*-24px));pointer-events:auto;display:flex;flex-direction:column;align-items:flex-start}h1,h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;letter-spacing:-.037em;margin:0;line-height:.99;text-shadow:0 3px 24px #05081099}h1{font-size:clamp(45px,4.45vw,83px)}em{font-weight:400;color:#b787d0}.subtitle{font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(15px,1.45vw,25px);white-space:nowrap;margin:24px 0 30px;letter-spacing:-.02em;color:#e7e2de;text-shadow:0 2px 15px #000}.cta{display:inline-flex;align-items:center;gap:0;text-decoration:none;text-transform:uppercase;font-size:12px;letter-spacing:.16em;font-weight:600;border:1px solid transparent;border-radius:999px;background:linear-gradient(#101625,#101625) padding-box,linear-gradient(110deg,var(--cyan),#ac6bc6,var(--violet)) border-box;padding:17px 25px;color:#f5f1f7;box-shadow:0 0 24px #1cb4ef18;transition:box-shadow .25s,transform .25s}.cta:hover{box-shadow:0 0 30px #89226e60;transform:translateY(-2px)}.cta span{display:none}.scroll-cue{position:absolute;bottom:30px;left:clamp(24px,7.3vw,124px);text-transform:uppercase;letter-spacing:.2em;font-size:10px;color:#e8e5e7;text-decoration:none;opacity:var(--hero)}.scroll-cue span{margin-left:9px;color:#93dded}.transition-space{height:140svh;pointer-events:none}.mission{justify-content:center;text-align:center}.mission-copy{max-width:780px;opacity:var(--mission);text-shadow:0 2px 24px #000;background:radial-gradient(ellipse,#080e1bb5,transparent 75%);padding:35px 20px}.eyebrow{font-size:12px;letter-spacing:.26em;text-transform:uppercase;color:#93dded;margin:0 0 20px}.mission h2{font-size:clamp(38px,4.3vw,76px);margin:0 0 25px}.mission-copy>p:not(.eyebrow){font-size:clamp(16px,1.3vw,21px);line-height:1.75;color:#e1e5eb;margin:0 auto 24px;max-width:690px}.back{color:#93dded;text-decoration:none;font-size:13px}.hud{position:fixed;right:32px;bottom:30px;z-index:4;display:grid;justify-items:end;gap:8px;font-size:10px;letter-spacing:.17em;text-transform:uppercase;pointer-events:none}.hud>div{width:90px;height:2px;background:#ffffff25}.hud i{display:block;width:0;height:100%;background:linear-gradient(90deg,#89226e,#1cb4ef)}.status{position:fixed;z-index:5;top:20px;right:25px;color:#dceaf5;font-size:12px;letter-spacing:.04em;margin:0}.ready .status{display:none}a:focus-visible{outline:2px solid #93dded;outline-offset:5px}
+@media(max-width:850px){.hero{align-items:flex-end;padding:26px 25px 100px}.hero-copy{max-width:100%;width:100%}h1{font-size:clamp(34px,7.2vw,60px)}.subtitle{font-size:clamp(13px,3vw,20px);white-space:normal}.shade{background:linear-gradient(0deg,#050a11f5,#050a11b0 31%,transparent 72%)}.cta{padding:15px 20px;font-size:10px}.hud{right:16px;bottom:18px}.scroll-cue{left:25px;bottom:22px}.mission{padding:20px}.transition-space{height:120svh}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cta{transition:none}}
+html:not(.ready) .mission-copy{opacity:1}html:not(.ready) .transition-space{height:20svh}html.static .hero-copy,html.static .mission-copy{opacity:1}html.static .transition-space{height:0}
+/* Composition follows the two approved visual references; no navigation/HUD. */
+.hero-copy{max-width:58vw}
+.hero h1{font-size:clamp(45px,4.12vw,77px);line-height:1.02}
+.hero h1 em{color:#c28bdf}
+.cta{background:linear-gradient(#121724ed,#121724ed) padding-box,linear-gradient(110deg,#93dded,#1cb4ef,#a952aa) border-box;border-width:1.5px;box-shadow:-5px 0 21px #1cb4ef2e,5px 0 22px #a952aa30}
+.mission-copy{max-width:min(680px,58vw);padding:10px 0;background:none;text-shadow:0 2px 16px #050915;transform:translateY(-2.5svh)}
+.mission h2{font-size:clamp(38px,3.95vw,72px);line-height:.99;letter-spacing:-.035em;margin:0 auto 25px}
+.mission h2 em{font-size:1.14em;color:#ce91ff;background:linear-gradient(100deg,#bd70e3 18%,#d5a3ef 62%,#93dded);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none}
+.mission-copy>p:not(.eyebrow){font-size:clamp(15px,1.24vw,20px);line-height:1.55;max-width:570px;margin:0 auto 25px}
+.mission .eyebrow{margin-bottom:22px;font-weight:500;color:#c6e9f7}
+.mission .back{display:inline-flex;align-items:center;gap:8px;padding:13px 31px;border:1px solid transparent;border-radius:100px;background:linear-gradient(#101526,#101526) padding-box,linear-gradient(100deg,#a952aa,#c788ff,#1cb4ef) border-box;color:#f5edff;box-shadow:-4px 0 22px #a952aa55,4px 0 20px #1cb4ef55;text-transform:uppercase;letter-spacing:.16em;font-weight:500}
+@media(max-width:850px){.hero h1{font-size:clamp(34px,7.2vw,60px)}.mission-copy{max-width:94vw;padding:8px}.mission h2{font-size:clamp(31px,6.4vw,52px)}.mission-copy>p:not(.eyebrow){font-size:clamp(13px,3.6vw,17px)}}
+
+/* Only the copy moves; the original scroll and camera timing remain unchanged. */
+:root{--transition-copy:0}
+.hero .cta{margin-top:44px;align-self:center}
+.transition-copy{position:fixed;z-index:4;left:50%;top:50%;bottom:auto;transform:translate(-50%,calc(-50% + (1 - var(--transition-copy))*18px));opacity:var(--transition-copy);margin:0;padding:16px 30px;max-width:94vw;text-align:center;font-size:clamp(22px,2.35vw,40px);color:#d8b06b;text-shadow:0 1px 6px #080b1e,0 4px 26px #090a19;background:radial-gradient(ellipse,#070b16b8,transparent 76%);pointer-events:none;font-family:'Cormorant Garamond',Georgia,serif;letter-spacing:-.01em}
+html:not(.ready) .transition-copy{position:relative;left:auto;bottom:auto;transform:none;opacity:1;margin:auto}
+html.static .transition-space{height:auto;padding:24px 10px}
+@media(max-width:850px){.hero-copy{max-width:100%}.hero .cta{margin-top:26px;align-self:flex-start}.transition-copy{top:50%;width:92vw;white-space:normal;padding:12px;font-size:clamp(19px,5vw,27px)}}
+
+/* Lower the approved hero copy without changing its scroll fade. */
+@media(min-width:851px){.hero-copy{position:relative;top:5.6svh}}
+@media(max-width:850px){.hero-copy{position:relative;top:2.4svh}}
+
+/* Approved left alignment and lower placement. */
+@media(min-width:851px){.hero-copy{top:12.5svh}.hero .cta{align-self:flex-start;margin-top:34px}}
+@media(max-width:850px){.hero-copy{top:3svh}.hero .cta{align-self:flex-start}}
+
+/* Extended journey: the original sections and their scroll anchors are unchanged. */
+.journey-scroll{height:100svh;pointer-events:none}#umbral{height:110svh}#gafas{height:175svh}#catalogo{height:150svh}#experiencia{height:138svh}
+#journey-stage{position:fixed;inset:0;z-index:4;pointer-events:none}#journey-stage[data-active="no"]{visibility:hidden}#journey-stage .chapter-copy{position:absolute;left:50%;width:min(94vw,950px);transform:translateX(-50%);text-align:center;opacity:0;text-shadow:0 2px 18px #08070a;pointer-events:none}#wear-copy{top:12svh}#museum-copy{top:7svh}#experience-copy{bottom:7svh}#journey-stage h2{font-size:clamp(35px,4.2vw,75px);line-height:1.06}#journey-stage .eyebrow{color:#e6be83;margin-bottom:12px}#journey-stage .chapter-hint{font-size:clamp(13px,1.15vw,19px);margin:13px auto 0;max-width:680px;color:#f5e8d7}#experience-copy:not([inert]) .cta{pointer-events:auto;margin-top:20px;cursor:pointer}#museum-controls{position:absolute;inset:0;pointer-events:none}#museum-options{position:absolute;inset:0;pointer-events:none}#museum-options button{position:absolute;transform:translate(-50%,-50%);color:transparent;background:transparent;border:1px solid transparent;border-radius:12px;pointer-events:auto;cursor:pointer;transition:box-shadow .2s,border-color .2s;overflow:hidden;white-space:nowrap}#museum-options button:hover,#museum-options button:focus-visible{border-color:#ffd08a;box-shadow:0 0 30px #ffc67caa;outline:none}#museum-options button[hidden]{display:none}.museum-nav{display:none;position:absolute;left:50%;bottom:9svh;transform:translateX(-50%);gap:20px;pointer-events:auto}.museum-nav button{background:#17121cbd;color:#ffdeb1;border:1px solid #bf995e;border-radius:50%;width:43px;height:43px;font-size:25px;cursor:pointer}#journey-flash{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,#edf0ff 0%,#8c6edc 35%,#1d1e56 66%,#0b1020 100%)}#journey-flash.dark{background:radial-gradient(ellipse at center,#080a15 0%,#080a15 48%,#161126 75%,#0a0813 100%)}
+@media(max-width:850px){#museum-copy{top:10svh}#journey-stage h2{font-size:clamp(32px,7vw,58px)}#journey-stage .chapter-hint{max-width:88vw}.museum-nav{display:flex}#wear-copy{top:14svh}#experience-copy{bottom:8svh}#experience-copy .cta{font-size:10px;padding:12px 18px}}
+html.static .journey-scroll,html.static #journey-stage,html.static #journey-flash{display:none}html.static .mission{height:auto;min-height:80svh}
+
+.journey-fallback{display:none}html.static .journey-fallback{display:block;position:relative;z-index:4;padding:40px 24px;text-align:center}html.static .journey-fallback p{margin:16px 0 24px}
+
+/* Photorealistic museum and local, scroll-controlled product assembly. */
+.museum-photo{position:fixed;inset:0;z-index:2;opacity:0;pointer-events:none;background-size:cover;background-position:center;background-repeat:no-repeat;background-color:#19130f;will-change:opacity}
+#museum-theme{z-index:2}#museum-scan{position:fixed;z-index:3;inset:-20% 0;pointer-events:none;opacity:0;background:linear-gradient(transparent 39%,#56bdfb18 46%,#e6d8ffbf 49.6%,#fff6e3e0 50%,#bc79ff45 50.5%,transparent 61%)}
+#museum-photo::after,#museum-theme::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#0b090abe,transparent 35%,transparent 66%,#0b090c90)}
+#journey-flash.dark{background:#080b17}#museum-copy{top:8svh}#experience-copy{bottom:5svh;background:radial-gradient(ellipse,#100b0bcc,transparent 74%);padding:24px 12px}
+#museum-options{position:absolute;inset:auto 4vw 27svh;display:flex;align-items:center;justify-content:center;gap:clamp(7px,1.1vw,18px);perspective:1400px;pointer-events:none}
+#museum-options button.museum-card{position:relative;transform:none;flex:0 1 175px;width:12vw;min-width:0;aspect-ratio:0.66;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 13px;color:#fff2d6;border:1px solid #efbf7c;border-radius:12px;background:linear-gradient(180deg,#3c291880,#120d0be8);overflow:hidden;white-space:normal;text-shadow:0 2px 6px #000;box-shadow:inset 0 0 13px #f7bd6344,0 0 15px #f1aa4a44;transition:transform .25s,box-shadow .25s;pointer-events:auto;cursor:pointer}
+#museum-options .museum-card img{position:absolute;inset:0 0 auto;width:100%;height:67%;object-fit:cover;mask-image:linear-gradient(black 70%,transparent)}
+#museum-options .museum-card .card-title{position:relative;z-index:1;font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(13px,1.2vw,23px);font-weight:500;line-height:1.05;padding:4px 6px 8px}
+#museum-options .museum-card small{font-size:9px;letter-spacing:.18em;text-transform:uppercase;border-top:1px solid #c9995955;padding-top:9px;width:78%}
+#museum-options button.museum-card:hover,#museum-options button.museum-card:focus-visible{transform:translateY(-10px) scale(1.06);box-shadow:0 0 30px #ffc47890;border-color:#fff1bd}
+#museum-options button.museum-card[hidden]{display:none}#museum-options button.museum-card:nth-child(1),#museum-options button.museum-card:nth-child(7){margin-top:28px}#museum-options button.museum-card:nth-child(2),#museum-options button.museum-card:nth-child(6){margin-top:14px}
+@media(max-width:850px){#museum-options{inset:auto 4vw 30svh;gap:8px}#museum-options button.museum-card{width:29vw;flex:0 1 29vw;max-width:155px}#museum-options .museum-card .card-title{font-size:clamp(14px,3.8vw,20px)}#museum-options button.museum-card:nth-child(n){margin-top:0}#museum-copy{top:13svh}.museum-nav{bottom:17svh}}
+html.static .museum-photo,html.static #museum-scan{display:none}
+
+/* Return button remains clickable above fixed photographic overlays. */
+#experience-copy:not([inert]){pointer-events:auto}#museum-return{position:relative;z-index:10;touch-action:manipulation}#museum-controls[hidden]{display:none!important}
+
+/* Optical reveal has no blur or texture enlargement transform. */
+.museum-photo{image-rendering:auto;filter:none;transform:none;will-change:opacity,clip-path,transform;background-size:cover;background-position:center center}
+.museum-photo-singularity{opacity:0;mix-blend-mode:screen;filter:saturate(1.03) contrast(1.04);}
+#wear-copy{top:10svh}
+
+/* v10: a full scroll runway for the MR reveal and new editorial chapters. */
+#experiencia{height:245svh}
+.end-chapter{position:relative;z-index:6;min-height:100svh;display:flex;align-items:center;padding:clamp(30px,7.3vw,124px);isolation:isolate;background-color:#0b0d20;background-size:cover;background-position:center;overflow:hidden;pointer-events:auto}
+.end-chapter::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#080b19f5 0%,#080b19db 25%,#080b1980 48%,#080b1920 72%),linear-gradient(0deg,#080b1966,transparent 24%,transparent 80%,#080b1933)}
+.enterprise,.contact-end{background-image:url('../assets/immersive/media/enterprise-cosmos.webp')}
+.what{background-image:url('../assets/immersive/media/what-we-do.webp');background-position:65% center}
+.what::before{background:linear-gradient(90deg,#080b19fa 0%,#080b19e8 24%,#080b1990 43%,transparent 69%)}
+.end-copy{max-width:min(650px,46vw);text-shadow:0 2px 18px #050610;position:relative}.end-copy h2{font-size:clamp(40px,4.6vw,82px);line-height:1.02}.end-copy h2 em{color:#d2a0ed}.end-copy>p:not(.eyebrow){font-size:clamp(16px,1.25vw,21px);line-height:1.65;max-width:545px;margin:25px 0 34px;color:#ebe8f4}.end-copy .eyebrow{color:#93dded}.contact-links{display:flex;flex-wrap:wrap;align-items:center;gap:13px}.text-link{display:inline-block;color:#d4e9fc;font-size:14px;text-underline-offset:4px}.return-origin{margin-top:42px;display:block;width:max-content}.contact-end{background-position:72% center}
+#museum-scan{background:linear-gradient(transparent 42%,#56bdfb10 46%,#cbb6ff45 49.3%,#e6edff94 50%,#bc79ff26 51%,transparent 59%)}
+#museum-controls{will-change:opacity}
+@media(max-width:850px){.end-chapter{padding:35px 25px;align-items:flex-end;min-height:100svh;background-position:65% center}.end-copy{max-width:100%;width:100%;padding-bottom:9svh}.end-copy h2{font-size:clamp(36px,9vw,58px)}.end-copy>p:not(.eyebrow){font-size:16px;margin:20px 0 25px}.end-chapter::before,.what::before{background:linear-gradient(0deg,#080b19fa 0%,#080b19e6 28%,#080b1988 53%,#080b1915 80%)}.contact-links{gap:10px}.return-origin{margin-top:25px}}
+
+
+
+/* v12: actual WebGL end world, no CSS cube or photographic background. */
+html.ready .end-chapter{background:none;isolation:auto;overflow:visible;z-index:3;min-height:115svh;pointer-events:none}
+html.ready .end-chapter::before{display:none}
+.end-copy,.contact-left,.contact-right,.end-footer{pointer-events:auto;position:relative;z-index:1}
+.end-copy{max-width:min(650px,47vw);text-shadow:0 2px 20px #040610}
+#museum-copy{top:7svh;background:radial-gradient(ellipse at 50% 45%,#080a10e0 0%,#080a1099 48%,transparent 77%);padding:18px 28px 32px;max-width:min(96vw,1000px)}
+#museum-copy h2{font-size:clamp(34px,4.1vw,72px);text-shadow:0 2px 12px #000,0 1px 2px #000}
+#museum-copy .chapter-hint{color:#fff;max-width:780px;font-weight:500;text-shadow:0 2px 5px #000,0 0 12px #000;line-height:1.5}
+#museum-options{bottom:25svh;align-items:center;gap:clamp(6px,.9vw,16px)}
+#museum-options button.museum-card{flex-basis:175px;max-height:35svh;min-height:145px;background:linear-gradient(180deg,rgba(27,23,34,.78),rgba(8,10,18,.96)) padding-box,linear-gradient(140deg,#1cb4ef 0%,#93dded 30%,#a952aa 72%,#89226e 100%) border-box;border:1.4px solid transparent;box-shadow:inset 0 0 18px rgba(28,180,239,.12),0 0 18px rgba(169,82,170,.16);margin-top:0!important}
+#museum-options .museum-card img{image-rendering:auto;height:69%;mask-image:linear-gradient(black 74%,transparent)}
+#museum-options .museum-card small{font-family:Jost,Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#d8eef8;font-size:10px;margin-top:8px}
+#museum-options .museum-card .card-title{font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(18px,1.28vw,26px);line-height:1.02;letter-spacing:-.02em;text-align:center;padding-inline:8px}
+#museum-options button.museum-card:hover,#museum-options button.museum-card:focus-visible{transform:translateY(-6px) scale(1.035)}
+#contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(30px,7vw,110px);align-items:center;padding-block:90px}
+.contact-left{max-width:520px}.contact-title{font-size:clamp(44px,5vw,84px);margin:16px 0 24px}.section-label,.form-note{color:#93dded;text-transform:uppercase;font-size:12px;letter-spacing:.22em}.contact-sub{line-height:1.65;color:#e4e1ee;margin-bottom:25px}.contact-item{display:flex;justify-content:space-between;align-items:center;max-width:420px;border-bottom:1px solid #a8c5eb40;padding:15px 0;color:#f2edf6;text-decoration:none}.ci-lbl{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:#a4dceb}.ci-val{font-size:16px;margin-top:5px}.ci-arrow{color:#c28bdf}.contact-right{padding:clamp(22px,3.2vw,46px);border:1px solid #93dded55;border-radius:22px;background:linear-gradient(145deg,#101529eb,#0b0d19db);box-shadow:0 0 60px #331d583b;max-width:580px;width:100%;justify-self:end}.form-note{margin-bottom:25px}.form-field{display:grid;gap:7px;margin:0 0 17px}.form-field label,.privacy-ack{font-size:14px;color:#efebf6}.form-field input,.form-field select,.form-field textarea{font:inherit;color:#f4f0ff;background:#080b18aa;border:1px solid #c0b4df46;border-radius:9px;padding:12px;width:100%;outline-color:#93dded}.form-field textarea{min-height:100px;resize:vertical}.privacy-ack{display:flex;align-items:flex-start;gap:8px;margin:18px 0;line-height:1.4}.privacy-ack a,.form-msg a{color:#93dded}.ngt-honeypot{position:absolute;left:-9999px}.form-submit{font:inherit;cursor:pointer}.form-msg{margin:14px 0 0;color:#e9dfef}.form-msg[data-state=error]{color:#ffcfbd}.topic-links{display:flex;gap:10px;flex-wrap:wrap}.topic-pill{padding:11px 16px;border:1px solid #93dded66;border-radius:999px;color:#fff;text-decoration:none;background:#090c1ab5;font-size:13px}.topic-pill:hover{border-color:#d6a3ed}.end-footer{position:absolute;bottom:25px;left:7.3vw;right:7.3vw;display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#c8c7d8}.end-footer nav{display:flex;gap:18px}.end-footer a{color:inherit}html.static .end-chapter{background-color:#101323}html.static #contact{min-height:auto}
+@media(max-width:850px){#museum-copy{top:8svh;padding:14px 12px 24px}#museum-options{bottom:28svh}#museum-options button.museum-card{min-height:125px;max-height:32svh}#museum-options .museum-card .card-title{font-size:clamp(13px,3.5vw,19px)}#contact{grid-template-columns:1fr;gap:30px;padding:60px 24px}.contact-right{justify-self:start}.end-copy{max-width:100%;padding-bottom:10svh}.end-footer{flex-wrap:wrap}.end-chapter.what{padding-bottom:90px}}
+
+/* v13: extended experience dwell, editorial contrast and real 3D over cinematic art. */
+#experiencia{height:520svh}
+html.ready .end-chapter{min-height:115svh}
+.end-copy,.contact-left{max-width:min(720px,47vw);text-shadow:0 2px 10px #06040f,0 4px 30px #10051b;}
+.end-copy h2{font-size:clamp(44px,4.85vw,88px);line-height:1.02;letter-spacing:-.038em;color:#fff8ef;}
+.end-copy h2 em,.contact-title em{color:#d89af1;}
+.end-copy>p:not(.eyebrow){font-size:clamp(17px,1.32vw,22px);line-height:1.62;color:#fff6ff;max-width:620px;}
+.end-copy .eyebrow,.contact-left .section-label{display:flex;align-items:center;gap:16px;color:#a9e9fa;letter-spacing:.24em;}
+.end-copy .eyebrow::before,.contact-left .section-label::before{content:'';width:36px;height:2px;background:linear-gradient(90deg,#e5b4ff,#be4cfa);box-shadow:0 0 12px #c04bfc;flex:none;}
+#empresas .end-copy{max-width:min(775px,48vw)}
+#empresas .end-copy h2 em{display:block;}
+#empresas .cta{box-shadow:0 0 24px #ac45db55;border-width:1.5px;}
+#contact{gap:clamp(35px,6vw,110px)}
+.contact-left{max-width:580px;}
+.contact-title{font-size:clamp(55px,6.0vw,110px);line-height:.94;color:#fff9f0;}
+.contact-sub{font-size:clamp(17px,1.4vw,23px);color:#fff6ff;max-width:520px;}
+.contact-item{max-width:455px;}.ci-val{font-size:clamp(16px,1.35vw,22px);color:#fff;}.ci-lbl{color:#a9e9fa;}
+.contact-right{background:linear-gradient(145deg,#101529f2,#0b0d19ed);}
+#que-hacemos .end-copy{max-width:min(690px,47vw);}
+#que-hacemos .end-copy h2{font-size:clamp(52px,5.9vw,105px);}
+.topic-links{gap:9px;max-width:740px;}.topic-pill{background:#090c1ae8;white-space:nowrap;}
+@media(max-width:850px){#experiencia{height:450svh}.end-copy,#empresas .end-copy,#que-hacemos .end-copy,.contact-left{max-width:100%;width:100%;}.end-copy h2,#que-hacemos .end-copy h2{font-size:clamp(39px,9vw,66px);}.contact-title{font-size:clamp(44px,12vw,75px)}#contact{gap:24px;} .end-copy>p:not(.eyebrow),.contact-sub{font-size:17px;} }
+
+/* v15: visible, reversible dimensional chapters. */
+#museum-singularity{inset:auto;left:51%;top:49%;width:26vmin;height:26vmin;z-index:3;transform-origin:50% 50%;background-size:cover;background-position:center;border-radius:50%;mask-image:radial-gradient(circle,#000 0%,#000 39%,transparent 72%);mix-blend-mode:normal;background-color:transparent;filter:none;}
+.creation-space{height:90svh;pointer-events:none}#fragmentacion{height:120svh}html.static .creation-space{display:none}
+#museum-options button.museum-card{border:2px solid transparent;background:linear-gradient(#171320e8,#0a101be8) padding-box,linear-gradient(140deg,#1cb4ef,#93dded 28%,#a952aa 78%,#89226e) border-box;box-shadow:0 0 13px #1cb4ef44,0 0 19px #a952aa44}#museum-options button.museum-card:hover,#museum-options button.museum-card:focus-visible{border-color:transparent;box-shadow:0 0 28px #a952aacc,0 0 20px #1cb4ef88}#museum-options .museum-card small{border-color:#93dded55}
+#empresas .end-copy,#que-hacemos .end-copy,.contact-left{position:relative;isolation:isolate}#empresas .end-copy::before,#que-hacemos .end-copy::before,.contact-left::before{content:'';position:absolute;z-index:-1;inset:-35px -50px;background:radial-gradient(ellipse at 35% 50%,#070b19e0 0%,#070b19aa 45%,transparent 76%);pointer-events:none}
+#que-hacemos .end-copy{max-width:44vw}#empresas .end-copy h2{font-size:clamp(42px,4.65vw,86px)}#contact .contact-left .contact-title{color:#fff8f0}#contact .contact-left .contact-sub{color:#fff}#contact .contact-left .ci-val{color:#fff}#contact .contact-right{box-shadow:0 0 45px #1cb4ef26,0 0 28px #a952aa22}
+@media(max-width:850px){#que-hacemos .end-copy{max-width:100%}#empresas .end-copy h2{font-size:clamp(36px,9vw,60px)}.creation-space{height:75svh}}
+
+/* v16: shorten only the selector rail; preserve time to contemplate a selected experience. */
+#catalogo{height:98svh}#museum-singularity{width:37vmin;height:37vmin;mask-image:none;filter:none;background-size:contain;background-repeat:no-repeat;left:50%;top:50%;overflow:visible;}#museum-singularity canvas{display:block;border-radius:50%;}
+#fragmentacion{height:128svh}#construccion{height:92svh}html.ready #que-hacemos{justify-content:center;align-items:center;text-align:center;min-height:100svh}html.ready #que-hacemos .end-copy{max-width:min(710px,72vw);width:100%;padding:28px 22px;text-align:center;transform:translateY(-6svh);}#que-hacemos .end-copy .eyebrow,#que-hacemos .topic-links{justify-content:center}#que-hacemos .end-copy>p:not(.eyebrow){margin-inline:auto}#que-hacemos .end-copy::before{inset:-50px -90px;background:radial-gradient(ellipse at center,#070b19e8,#070b19a8 47%,transparent 78%)}#que-hacemos .end-copy h2{font-size:clamp(48px,5.7vw,98px)}
+@media(max-width:850px){#catalogo{height:98svh}html.ready #que-hacemos .end-copy{max-width:94vw;padding:16px 0 65px;transform:translateY(-2svh)}#que-hacemos .end-copy h2{font-size:clamp(38px,9vw,66px)}}
+
+/* v18: shorter post-selection dwell so the wall transition appears sooner, while keeping enough time to read the experience copy. */
+#experiencia{height:320svh}
+#construccion{height:84svh}
+#fragmentacion{height:112svh}
+@media(max-width:850px){#experiencia{height:285svh}#construccion{height:70svh}#fragmentacion{height:96svh}}
+
+
+/* v19: faster transition after experience selection and stronger singularity / temple presence. */
+#experiencia{height:238svh}
+#construccion{height:76svh}
+#fragmentacion{height:94svh}
+#museum-singularity{width:42vmin;height:42vmin}
+#que-hacemos .end-copy::before{inset:-42px -70px;background:radial-gradient(ellipse at center,#070b19d2,#070b1978 44%,transparent 80%)}
+@media(max-width:850px){#experiencia{height:210svh}#construccion{height:64svh}#fragmentacion{height:82svh}#museum-singularity{width:52vmin;height:52vmin}}
+
+/* v21: shorter post-selection scroll, horizontal singularity entrance, and stronger final environment. */
+#experiencia{height:178svh}
+#construccion{height:68svh}
+#fragmentacion{height:88svh}
+#museum-singularity{left:50%;top:50%;width:min(74vmin,980px);height:min(38vmin,500px);border-radius:0;mask-image:none;background-size:contain;background-repeat:no-repeat;background-position:center;overflow:visible;filter:none}
+#museum-singularity canvas{display:block;width:100%;height:100%;border-radius:0}
+html.ready #que-hacemos .end-copy{transform:translateY(-2svh)}
+@media(max-width:850px){#experiencia{height:164svh}#construccion{height:58svh}#fragmentacion{height:74svh}#museum-singularity{width:82vmin;height:42vmin}}
+
+/* V22 – widescreen spiral transition, no circular overlay or canvas upscaling. */
+#museum-singularity{inset:0;left:0;top:0;width:100%;height:100%;border-radius:0;mask-image:none;-webkit-mask-image:none;mix-blend-mode:normal;background-color:#030612;background-size:cover;background-position:69% 36%;overflow:hidden;transform:none;filter:none;pointer-events:none}
+#museum-singularity canvas{width:100%;height:100%;border-radius:0;display:block}
+
+/* V23: scroll-driven approach, then centred final copy inside the actual temple. */
+html.ready #que-hacemos{min-height:245svh;display:block;padding:0;text-align:center;overflow:visible}
+html.ready #que-hacemos .final-sticky{position:sticky;top:0;height:100svh;display:flex;align-items:center;justify-content:center;pointer-events:none;padding:24px}
+html.ready #que-hacemos #final-copy{opacity:var(--final-reveal,0);transform:translateY(calc((1 - var(--final-reveal,0))*18px));max-width:min(700px,86vw);padding:22px 16px;text-shadow:0 2px 12px #02030b,0 2px 28px #02030b;pointer-events:auto}
+html.ready #que-hacemos #final-copy::before{background:radial-gradient(ellipse at center,#050810c0 0%,#05081065 44%,transparent 76%);inset:-24px -42px}
+html.ready #que-hacemos #final-copy[inert]{pointer-events:none}
+html.static #que-hacemos .final-sticky{display:contents}
+#museum-singularity{display:none!important}
+@media(max-width:850px){html.ready #que-hacemos #final-copy{max-width:94vw;padding:12px}html.ready #que-hacemos #final-copy h2{font-size:clamp(38px,9vw,66px)}html.ready #que-hacemos .end-footer{bottom:18px;left:24px;right:24px}}
+
+
+/* V26: world-space anchored, transparent final text; no fixed screen-centred glass card. */
+html.ready #que-hacemos .final-sticky{position:sticky;top:0;height:100svh;display:block;padding:0;pointer-events:none}
+html.ready #que-hacemos #final-copy{position:absolute;left:var(--anchor-x,50%);top:var(--anchor-y,50%);width:var(--anchor-width,560px);max-width:88vw;margin:0;padding:0;transform:translate(-50%,-100%);opacity:var(--final-reveal,0);background:none;backdrop-filter:none;box-shadow:none;text-align:center;text-shadow:0 2px 5px #040410,0 0 12px #040410;pointer-events:auto;container-type:inline-size}
+html.ready #que-hacemos #final-copy::before{display:none}
+html.ready #que-hacemos #final-copy h2{font-size:clamp(20px,10cqw,70px);line-height:1.03;margin:0 0 8px}
+html.ready #que-hacemos #final-copy .eyebrow{font-size:clamp(7px,2.1cqw,12px);margin-bottom:8px}
+html.ready #que-hacemos #final-copy>p:not(.eyebrow){font-size:clamp(10px,2.8cqw,18px);line-height:1.4;margin:8px auto 12px;max-width:35em}
+html.ready #que-hacemos #final-copy .topic-links{justify-content:center;gap:5px}
+html.ready #que-hacemos #final-copy .topic-pill{font-size:clamp(8px,2.1cqw,12px);padding:6px 9px}
+html.ready #que-hacemos #final-copy[inert]{pointer-events:none}
+#museum-singularity{display:none!important}
+
+/* V27 — one editorial type family; preserve the existing catalogue layout. */
+body,button,input,select,textarea,#museum-options .museum-card small{font-family:'Cormorant Garamond',Georgia,serif}
+body{font-weight:500}
+h1,h2{font-weight:400}
+.cta,.topic-pill,.eyebrow,.section-label,.form-note,.ci-lbl,.scroll-cue{font-weight:600}
+.cta,.topic-pill{letter-spacing:.08em}
+.cta{font-size:14px}.topic-pill{font-size:15px}
+.form-field input,.form-field select,.form-field textarea{font-size:18px}.form-field label,.privacy-ack{font-size:16px}
+.eyebrow,.section-label,.form-note{font-size:14px}
+.end-copy .eyebrow::after,.contact-left .section-label::after{content:'';width:36px;height:2px;background:linear-gradient(90deg,#be4cfa,#e5b4ff);box-shadow:0 0 12px #c04bfc;flex:none}
+html.ready #que-hacemos #final-copy::before{display:block;inset:-25px -42px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at center,rgba(5,8,19,.88) 0%,rgba(5,8,19,.76) 43%,rgba(5,8,19,.43) 65%,transparent 83%);filter:blur(9px)}
+html.ready #que-hacemos #final-copy{isolation:isolate;text-shadow:0 2px 6px #040410,0 0 18px #040410}
+html.ready #que-hacemos #final-copy>p:not(.eyebrow){font-size:clamp(13px,3.3cqw,22px);font-weight:600;line-height:1.25}
+html.ready #que-hacemos #final-copy .topic-pill{font-size:clamp(10px,2.35cqw,15px)}
+html.ready #que-hacemos #final-copy .eyebrow{font-size:clamp(10px,2.5cqw,14px)}
+@media(max-width:850px){.cta{font-size:12px}.end-copy .eyebrow::before,.end-copy .eyebrow::after,.contact-left .section-label::before,.contact-left .section-label::after{width:24px}html.ready #que-hacemos #final-copy::before{inset:-16px -12px}}
+/* Loading overlay stays until the first successfully rendered frame. */
+#brand-intro{position:fixed;inset:0;z-index:99999;background:#050610;display:grid;place-items:center;overflow:hidden;touch-action:none;isolation:isolate}
+#brand-intro[hidden]{display:none}#brand-intro-canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
+#intro-continue{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);border:1px solid #93dded66;border-radius:100px;padding:12px 20px;color:#eae5f0;background:#141829;cursor:pointer;font-size:16px}
+html.intro-running,html.intro-running body{overflow:hidden!important;overscroll-behavior:none}
+
+
+/* V28 refinements */
+#museum-copy{top:6svh}
+#museum-copy h2{color:#e8bb65;letter-spacing:-.015em}
+#museum-copy .chapter-hint{margin-top:24px;max-width:820px}
+#museum-options{perspective:1900px;transform-style:preserve-3d;gap:clamp(4px,.65vw,14px)}
+#museum-options button.museum-card{transform-style:preserve-3d;position:relative;overflow:visible;background:linear-gradient(#171320ee,#09101be8) padding-box,linear-gradient(140deg,#e8bb65 0%,#f7dfac 44%,#c48b30 100%) border-box;border:2px solid transparent;box-shadow:0 0 12px rgba(232,187,101,.28),0 12px 30px rgba(0,0,0,.28);transform:translateY(var(--lift,0px)) translateZ(var(--zdepth,0px)) rotateY(var(--yrot,0deg));transition:transform .28s ease, box-shadow .28s ease, filter .28s ease}
+#museum-options button.museum-card::before{content:'';position:absolute;inset:-1px;border-radius:14px;background:linear-gradient(180deg,rgba(255,244,214,.20),transparent 26%);pointer-events:none}
+#museum-options button.museum-card:hover,#museum-options button.museum-card:focus-visible{transform:translateY(calc(var(--lift,0px) - 8px)) translateZ(calc(var(--zdepth,0px) + 24px)) rotateY(var(--yrot,0deg)) scale(1.028);box-shadow:0 0 22px rgba(232,187,101,.42),0 16px 36px rgba(0,0,0,.34);filter:saturate(1.03)}
+#museum-options button.museum-card:nth-child(1){--yrot:16deg;--zdepth:96px;--lift:10px}
+#museum-options button.museum-card:nth-child(2){--yrot:10deg;--zdepth:58px;--lift:4px}
+#museum-options button.museum-card:nth-child(3){--yrot:5deg;--zdepth:26px;--lift:0px}
+#museum-options button.museum-card:nth-child(4){--yrot:0deg;--zdepth:0px;--lift:-2px}
+#museum-options button.museum-card:nth-child(5){--yrot:-5deg;--zdepth:26px;--lift:0px}
+#museum-options button.museum-card:nth-child(6){--yrot:-10deg;--zdepth:58px;--lift:4px}
+#museum-options button.museum-card:nth-child(7){--yrot:-16deg;--zdepth:96px;--lift:10px}
+#museum-options .museum-card img{height:70%;border-radius:12px 12px 0 0;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+#museum-options .museum-card .card-title{color:#fbf4e8}
+#museum-options .museum-card small{font-family:Jost,Arial,sans-serif;color:#f0d79f;border-top:1px solid rgba(232,187,101,.32)}
+@media(max-width:850px){#museum-copy .chapter-hint{margin-top:16px}#museum-options{perspective:none;gap:8px}#museum-options button.museum-card{transform:none!important;box-shadow:0 0 16px rgba(232,187,101,.26),0 12px 24px rgba(0,0,0,.25)}}
+
+/* V29 — concave gallery arc, editorial card typography. */
+#museum-options{perspective:1050px;inset-inline:4.4vw;bottom:22svh;gap:clamp(3px,.48vw,9px);transform-style:preserve-3d;perspective-origin:50% 45%}
+#museum-options button.museum-card{flex:0 1 205px;width:13.2vw;max-height:40svh;min-height:150px;aspect-ratio:.655;overflow:hidden;transform:translateY(var(--lift,0px)) translateZ(var(--zdepth,0px)) rotateY(var(--yrot,0deg));}
+#museum-options button.museum-card:nth-child(1){--yrot:24deg;--zdepth:140px;--lift:15px}
+#museum-options button.museum-card:nth-child(2){--yrot:16deg;--zdepth:83px;--lift:8px}
+#museum-options button.museum-card:nth-child(3){--yrot:8deg;--zdepth:28px;--lift:2px}
+#museum-options button.museum-card:nth-child(4){--yrot:0deg;--zdepth:-8px;--lift:-5px}
+#museum-options button.museum-card:nth-child(5){--yrot:-8deg;--zdepth:28px;--lift:2px}
+#museum-options button.museum-card:nth-child(6){--yrot:-16deg;--zdepth:83px;--lift:8px}
+#museum-options button.museum-card:nth-child(7){--yrot:-24deg;--zdepth:140px;--lift:15px}
+#museum-options .museum-card img{height:66%}
+#museum-options .museum-card .card-title{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:clamp(19px,1.55vw,29px);line-height:1.01;letter-spacing:-.025em;padding:3px 7px 9px}
+#museum-options .museum-card small{font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(10px,.86vw,14px);font-weight:600;letter-spacing:.19em;color:#f3d7a2;margin-top:4px}
+@media(max-width:850px){#museum-options{inset-inline:4vw;bottom:27svh;perspective:none;gap:8px}#museum-options button.museum-card{flex:0 1 30vw;width:30vw;max-width:165px;max-height:34svh;min-height:125px;transform:none!important}#museum-options .museum-card .card-title{font-size:clamp(15px,3.7vw,23px)}#museum-options .museum-card small{font-size:11px}}
+
+/* V30: gold hero, responsive gallery arc and seamless card gradients. */
+#origen h1{color:#e9c887;text-shadow:0 2px 18px #080810,0 0 18px #d8a34c35}#origen h1 em{color:#d7a3ed}
+#origen .cta{background:linear-gradient(#13121d,#13121d) padding-box,linear-gradient(100deg,#ad7838,#ffdf9a 38%,#fff0b5 50%,#b77e37 78%,#efc475) border-box;border:1.5px solid transparent;color:#fff0cb;box-shadow:0 0 10px #f6c46b60,0 0 25px #d7a24d32,inset 0 0 12px #d7a24d18}#origen .cta:hover{box-shadow:0 0 22px #ffd79090,0 0 36px #e7b75a55}
+@media(min-width:851px){#museum-options{inset-inline:7vw;perspective:1650px;gap:.62vw;bottom:23svh}#museum-options button.museum-card{flex:0 0 min(11.25vw,205px,24svh);width:min(11.25vw,205px,24svh);max-height:39svh;min-height:0}#museum-options button.museum-card:nth-child(1),#museum-options button.museum-card:nth-child(7){--zdepth:100px}#museum-options button.museum-card:nth-child(2),#museum-options button.museum-card:nth-child(6){--zdepth:55px}#museum-options button.museum-card:nth-child(3),#museum-options button.museum-card:nth-child(5){--zdepth:18px}#museum-options .museum-card .card-title{font-size:clamp(14px,1.36vw,25px)}}
+#museum-options button.museum-card{background:radial-gradient(ellipse at 0% 100%,#89226e34,transparent 66%) padding-box,radial-gradient(ellipse at 100% 100%,#1cb4ef28,transparent 64%) padding-box,linear-gradient(180deg,#171321,#101525) padding-box,linear-gradient(135deg,#e8bb65,#f7dfac 44%,#b88943) border-box;box-shadow:0 8px 24px #0006,0 0 10px #e8bb6525;isolation:isolate}
+#museum-options .museum-card img{height:73%;mask-image:linear-gradient(180deg,#000 0%,#000 48%,#000e 61%,#0008 79%,transparent 100%);-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 48%,#000e 61%,#0008 79%,transparent 100%);box-shadow:none}
+#museum-options .museum-card::before{background:linear-gradient(130deg,#93dded15,transparent 36%,transparent 75%,#a952aa1c);z-index:1}
+#museum-options .museum-card small{color:#f3d7a2;border-color:#e8bb6544}#museum-options button.museum-card:hover,#museum-options button.museum-card:focus-visible{box-shadow:0 0 17px #e8bb654a,-5px 3px 22px #a952aa37,5px 3px 22px #1cb4ef37}
+
+/* V32: compositor-only ambient particles while the main thread prepares WebGL. */
+#brand-intro{background:radial-gradient(ellipse at center,#11142a,#070a14 55%,#03040b)}
+#brand-intro .intro-ambient{position:absolute;inset:-12%;width:124%;height:124%;object-fit:cover;opacity:.76;pointer-events:none;will-change:transform,opacity;animation:introAmbientDrift 12s ease-in-out infinite alternate}
+#brand-intro .intro-ambient.intro-ambient-exit{opacity:0;transition:opacity .55s ease}
+@keyframes introAmbientDrift{0%{transform:translate3d(-2%,1%,0) scale(1.04)}100%{transform:translate3d(2%,-1%,0) scale(1.12)}}
+html.intro-reveal #world>canvas{animation:introWorldZoom 1.2s cubic-bezier(.2,.65,.2,1) both}
+@keyframes introWorldZoom{from{transform:scale(1.055)}to{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#brand-intro .intro-ambient,html.intro-reveal #world>canvas{animation:none}}
+
+
+/* V33: lower premium hero menu inspired by the approved concept, without the Experiencias tab. */
+.hero{position:relative;overflow:hidden}
+.hero-orbit-nav{position:absolute;left:50%;bottom:clamp(18px,4.2svh,44px);transform:translateX(-50%);z-index:4;display:flex;align-items:center;justify-content:center;gap:clamp(10px,.8vw,18px);width:min(96vw,1500px);padding-inline:12px;pointer-events:auto;opacity:var(--hero);transition:opacity .25s ease,transform .25s ease}
+.hero-orbit-nav::before{content:'';position:absolute;left:4%;right:4%;top:50%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,214,146,.28) 12%,rgba(177,120,228,.38) 36%,rgba(81,182,255,.35) 68%,rgba(255,214,146,.28) 88%,transparent);transform:translateY(-50%);pointer-events:none}
+.hero-orbit-link,.hero-lang-switch{position:relative;z-index:1}
+.hero-orbit-link{display:inline-flex;align-items:center;justify-content:center;min-width:clamp(116px,9vw,172px);padding:12px 24px;color:#f7edd9;text-decoration:none;font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(18px,1.3vw,31px);line-height:1;letter-spacing:-.015em;border:1px solid transparent;border-radius:999px;background:linear-gradient(rgba(20,19,33,.92),rgba(20,19,33,.92)) padding-box,linear-gradient(135deg,rgba(255,226,159,.88),rgba(186,113,246,.78) 34%,rgba(94,201,255,.86) 72%,rgba(255,214,146,.9)) border-box;clip-path:polygon(8% 0,92% 0,100% 50%,92% 100%,8% 100%,0 50%);box-shadow:0 0 0 1px rgba(255,255,255,.04) inset,0 0 18px rgba(169,82,170,.18),0 0 18px rgba(28,180,239,.15);text-shadow:0 2px 10px rgba(4,5,12,.75);backdrop-filter:blur(10px);transition:transform .24s ease,box-shadow .24s ease,border-color .24s ease,filter .24s ease}
+.hero-orbit-link:hover,.hero-orbit-link:focus-visible{transform:translateY(-2px);box-shadow:0 0 20px rgba(169,82,170,.28),0 0 22px rgba(28,180,239,.22),0 12px 24px rgba(0,0,0,.24);outline:none;filter:saturate(1.05)}
+.hero-orbit-brand{min-width:92px;padding-inline:18px}
+.hero-orbit-reserve{min-width:170px;background:linear-gradient(rgba(24,19,16,.90),rgba(24,19,16,.90)) padding-box,linear-gradient(135deg,rgba(255,229,165,.92),rgba(255,196,100,.88) 46%,rgba(148,112,53,.92)) border-box;box-shadow:0 0 0 1px rgba(255,230,175,.05) inset,0 0 12px rgba(255,209,120,.18)}
+.hero-orbit-reserve::after{content:'';position:absolute;inset:-12px;border-radius:999px;border:1px solid rgba(255,216,146,.0);opacity:0;transform:scale(.94);transition:opacity .24s ease,transform .24s ease,border-color .24s ease;pointer-events:none}
+.hero-orbit-reserve:hover,.hero-orbit-reserve:focus-visible{box-shadow:0 0 18px rgba(255,214,132,.48),0 0 34px rgba(255,191,84,.30),0 12px 24px rgba(0,0,0,.26)}
+.hero-orbit-reserve:hover::after,.hero-orbit-reserve:focus-visible::after{opacity:1;transform:scale(1.05);border-color:rgba(255,220,150,.52)}
+.hero-lang-switch{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:999px;background:linear-gradient(rgba(15,18,30,.88),rgba(15,18,30,.88)) padding-box,linear-gradient(135deg,rgba(255,225,152,.66),rgba(95,192,255,.56)) border-box;border:1px solid transparent;box-shadow:0 0 14px rgba(20,24,41,.34)}
+.hero-lang{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 6px;border-radius:999px;color:#f1e9df;text-decoration:none;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;transition:background .24s ease,color .24s ease,box-shadow .24s ease}
+.hero-lang.on{background:rgba(247,214,157,.18);box-shadow:0 0 0 1px rgba(255,216,146,.28) inset;color:#ffedc5}
+.hero-lang:hover,.hero-lang:focus-visible{background:rgba(147,221,237,.14);color:#fff;outline:none}
+@media(min-width:851px){.hero-orbit-nav{bottom:clamp(24px,5.2svh,56px)}}
+@media(max-width:1200px){.hero-orbit-link{min-width:auto;padding:11px 18px;font-size:clamp(16px,1.8vw,24px)}.hero-orbit-reserve{min-width:148px}}
+@media(max-width:850px){.hero-orbit-nav{left:0;right:0;transform:none;width:auto;bottom:18px;justify-content:flex-start;overflow-x:auto;padding:0 16px 2px;gap:10px;scrollbar-width:none}.hero-orbit-nav::-webkit-scrollbar{display:none}.hero-orbit-nav::before{left:16px;right:16px}.hero-orbit-link{flex:0 0 auto;font-size:18px;padding:11px 16px;min-width:unset}.hero-lang-switch{flex:0 0 auto}}
+
+/* V33: stronger perceived motion during the initial loading seconds. */
+#brand-intro .intro-ambient{opacity:.84;animation:introAmbientDrift 8.5s ease-in-out infinite alternate}
+@keyframes introAmbientDrift{0%{transform:translate3d(-3%,1.5%,0) scale(1.03)}100%{transform:translate3d(3.5%,-2%,0) scale(1.14)}}
+
+
+/* V34 — upper navigation, equal treatment and restrained magical hover. */
+.hero-orbit-nav{top:clamp(18px,4.2svh,44px);bottom:auto;padding-block:8px;transition:opacity .25s ease;}
+.hero-orbit-link{min-width:clamp(110px,9vw,172px);background:linear-gradient(rgba(20,19,33,.94),rgba(20,19,33,.94)) padding-box,linear-gradient(135deg,#d9bb83aa,#a952aa99 34%,#1cb4efaa 72%,#d9bb83aa) border-box;isolation:isolate;overflow:hidden;transition:transform .25s ease,filter .25s ease,color .25s ease;}
+.hero-orbit-link::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 15% 75%,#a952aa66,transparent 65%),radial-gradient(ellipse at 85% 20%,#1cb4ef55,transparent 60%);opacity:0;transition:opacity .3s ease;pointer-events:none}
+.hero-orbit-link::after{content:'';position:absolute;top:0;bottom:0;left:0;width:34%;background:linear-gradient(100deg,transparent,#93dded22 40%,#fff1d4b3 50%,#a952aa22 60%,transparent);transform:translateX(-140%) skewX(-22deg);opacity:0;pointer-events:none;}
+.hero-orbit-link:hover,.hero-orbit-link:focus-visible{color:#fff8e9;transform:translateY(-2px);filter:brightness(1.18);box-shadow:inset 0 0 14px #93dded22;}
+.hero-orbit-link:hover::before,.hero-orbit-link:focus-visible::before{opacity:1}
+.hero-orbit-link:hover::after,.hero-orbit-link:focus-visible::after{animation:orbit-menu-spark .72s ease-out both}
+@keyframes orbit-menu-spark{0%{transform:translateX(-140%) skewX(-22deg);opacity:0}18%{opacity:.85}85%{opacity:.45}100%{transform:translateX(420%) skewX(-22deg);opacity:0}}
+@media(max-width:1200px){.hero-orbit-link{min-width:auto}}
+@media(max-width:850px){.hero-orbit-nav{top:12px;bottom:auto;padding:8px 16px;overflow-x:auto;overflow-y:hidden;}.hero-orbit-link{min-width:unset}}
+/* The first frame is painted before WebGL initialization; independent layers drift
+   continuously at constant speed, with no layout or Canvas work during loading. */
+#brand-intro .intro-ambient-v34{position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:1;transition:opacity .65s ease;will-change:opacity;}
+#brand-intro .intro-ambient-v34.intro-ambient-exit{opacity:0;}
+#brand-intro .intro-star-layer{position:absolute;width:128%;height:128%;left:-14%;top:-14%;will-change:transform;pointer-events:none;}
+#brand-intro .star-layer-0{opacity:.64;animation:star-drift-0 9s linear infinite alternate;}
+#brand-intro .star-layer-1{opacity:.84;animation:star-drift-1 6.5s linear infinite alternate;}
+#brand-intro .star-layer-2{opacity:.92;animation:star-drift-2 4.8s linear infinite alternate;}
+@keyframes star-drift-0{from{transform:translate3d(-3%,3%,0)}to{transform:translate3d(5%,-5%,0)}}
+@keyframes star-drift-1{from{transform:translate3d(5%,4%,0) scale(1.02)}to{transform:translate3d(-5%,-6%,0) scale(1.02)}}
+@keyframes star-drift-2{from{transform:translate3d(-6%,7%,0) scale(1.06)}to{transform:translate3d(7%,-7%,0) scale(1.06)}}
+@media(prefers-reduced-motion:reduce){#brand-intro .intro-star-layer{animation:none}.hero-orbit-link:hover::after,.hero-orbit-link:focus-visible::after{animation:none}.hero-orbit-link{transition:none}}
+
+/* V35: right-adjusted optical centre; only intro opacity changes on the compositor. */
+@media(min-width:1201px){.hero-orbit-nav{left:54%;width:min(90vw,1400px)}}
+@media(min-width:851px) and (max-width:1200px){.hero-orbit-nav{left:52%;width:94vw}}
+#brand-intro.intro-dissolving{animation:intro-overlay-out 1.2s linear both}
+@keyframes intro-overlay-out{0%,20%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#brand-intro.intro-dissolving{animation-duration:.25s}}
+
+/* V37: six cards balanced around the centre, and isolate animated compositing. */
+@media(min-width:851px){#museum-options{justify-content:center}#museum-options button.museum-card:nth-child(1){--yrot:22deg;--zdepth:100px;--lift:12px}#museum-options button.museum-card:nth-child(2){--yrot:13deg;--zdepth:50px;--lift:5px}#museum-options button.museum-card:nth-child(3){--yrot:4deg;--zdepth:0px;--lift:0px}#museum-options button.museum-card:nth-child(4){--yrot:-4deg;--zdepth:0px;--lift:0px}#museum-options button.museum-card:nth-child(5){--yrot:-13deg;--zdepth:50px;--lift:5px}#museum-options button.museum-card:nth-child(6){--yrot:-22deg;--zdepth:100px;--lift:12px}}
+#museum-photo,#museum-theme{will-change:opacity}#world canvas{contain:strict}
+/* V38 — audio access and compact mobile navigation, with no extra GPU passes. */
+#audio-toggle{position:fixed;z-index:90;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;border:1px solid #93dded77;color:#f0dfb8;background:#0b1024dd;font:600 18px Georgia,serif;cursor:pointer;box-shadow:0 0 14px #1cb4ef24}
+#audio-toggle:focus-visible{outline:2px solid #93dded;outline-offset:3px}html.intro-running #audio-toggle{visibility:hidden}
+@media(max-width:850px){.hero-orbit-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;left:0;right:0;top:max(10px,env(safe-area-inset-top));width:100%;padding:8px 10px;overflow:visible}.hero-orbit-link{flex:0 1 auto;font-size:clamp(15px,4vw,19px);padding:10px 13px}.hero-lang-switch{flex:0 0 auto;padding:4px 8px;gap:5px}.hero-orbit-nav::before{display:none}.hero h1{font-size:clamp(32px,7.3vw,58px);overflow-wrap:break-word}.hero-copy{top:0;max-width:100%}.hero{padding-bottom:clamp(65px,12svh,108px)}#contact{padding-bottom:85px}#museum-options .museum-card .card-title{overflow-wrap:anywhere}}

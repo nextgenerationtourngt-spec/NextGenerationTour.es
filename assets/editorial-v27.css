@@ -1,0 +1,6 @@
+/* Unified type family for public and editorial pages. */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap');
+body,body *{font-family:'Cormorant Garamond',Georgia,serif!important}
+body{font-weight:500}
+p,article li{font-weight:500}
+.mision-eyebrow::before,.mision-eyebrow::after,.proceso-label::before,.proceso-label::after,.xp-eyebrow::before,.xp-eyebrow::after,.section-label::before,.section-label::after{content:'';width:28px;height:1px;background:rgba(197,170,120,.65);flex-shrink:0}

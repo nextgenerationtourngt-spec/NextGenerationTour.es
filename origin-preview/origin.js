@@ -1,0 +1,274 @@
+import {updateAudio} from './audio.js?v=38';
+import {installCinematicNavigation} from './cinematic-navigation.js?v=38';
+import {createExtension} from './journey-extension.js?v=38';
+import {createEndWorld} from './end-world.js?v=38';
+import {pillarFactory} from './ritual-stone.js?v=38';
+import {makeReferenceRelic} from './relic-reference.js?v=38';
+import {RGBELoader} from '../assets/immersive/vendor/loaders/RGBELoader.js';
+import {makeAtmosphere} from './cinematic-art.js?v=38';
+import {engravedSector} from './engraved-stone.js';
+import {makeTerrain} from './terrain-art.js?v=38';
+import {EffectComposer} from '../assets/immersive/vendor/postprocessing/EffectComposer.js';
+import {RenderPass} from '../assets/immersive/vendor/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from '../assets/immersive/vendor/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from '../assets/immersive/vendor/postprocessing/OutputPass.js';
+import {RoomEnvironment} from '../assets/immersive/vendor/environments/RoomEnvironment.js';
+import * as T from '../assets/immersive/vendor/three.module.min.js';
+import {GLTFLoader} from '../assets/immersive/vendor/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from '../assets/immersive/vendor/libs/meshopt_decoder.module.js';
+const root=document.documentElement,world=document.querySelector('#world'),status=document.querySelector('#status');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)'),force=new URLSearchParams(location.search).get('motion')==='1',mobile=()=>innerWidth<851;
+const introProgress=p=>window.brandIntro?.setProgress?.(p);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,smooth=x=>{x=clamp(x);return x*x*(3-2*x)},v=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
+let seed=93218;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+const hash=(x,y,z=0)=>{let h=Math.imul(x,374761393)+Math.imul(y,668265263)+Math.imul(z,1597334677);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295};
+function noise(x,y,z=0){let i=Math.floor(x),j=Math.floor(y),k=Math.floor(z),u=smooth(x-i),w=smooth(y-j),t=smooth(z-k);let a=mix(mix(hash(i,j,k),hash(i+1,j,k),u),mix(hash(i,j+1,k),hash(i+1,j+1,k),u),w),b=mix(mix(hash(i,j,k+1),hash(i+1,j,k+1),u),mix(hash(i,j+1,k+1),hash(i+1,j+1,k+1),u),w);return mix(a,b,t)}
+const fb=(x,y,z=0)=>.55*noise(x,y,z)+.28*noise(x*2.12,y*2.12,z*2.12)+.12*noise(x*4.3,y*4.3,z*4.3)+.05*noise(x*9.1,y*9.1,z*9.1);
+function fallback(err){window.brandIntro?.finish(false);console.error('Origin preview:',err);world.dataset.state='error';world.dataset.error=String(err?.message||err);root.classList.remove('ready');root.classList.add('static');root.style.setProperty('--hero','1');root.style.setProperty('--mission','1');status.textContent=window.NGT_LOCALE.error}
+async function start(){
+ // Give the compositor a painted loading state before expensive GL initialization.
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+ introProgress(.08);
+ const renderer=new T.WebGLRenderer({antialias:!mobile(),powerPreference:'high-performance'});
+ const currentPixelRatio=()=>Math.min(devicePixelRatio||1,mobile()?1.0:1.25,Math.sqrt((mobile()?850000:1550000)/Math.max(1,innerWidth*innerHeight)));
+ introProgress(.14);renderer.setPixelRatio(currentPixelRatio());renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.94;renderer.shadowMap.enabled=!mobile();renderer.shadowMap.type=T.PCFSoftShadowMap;world.append(renderer.domElement);
+ const scene=new T.Scene();scene.background=new T.Color(0x101626);scene.fog=new T.FogExp2(0x15152a,.0109);
+ const camera=new T.PerspectiveCamera(43,innerWidth/innerHeight,.07,180);
+ const pmrem=new T.PMREMGenerator(renderer);pmrem.compileEquirectangularShader();let env;try{const hdr=await new RGBELoader().loadAsync(new URL('../assets/immersive/media/spruit_sunrise_1k.hdr',import.meta.url).href);env=pmrem.fromEquirectangular(hdr);hdr.dispose();world.dataset.ibl='spruit-sunrise-hdr'}catch(e){console.warn('HDR unavailable',e);const room=new RoomEnvironment();env=pmrem.fromScene(room,.07);room.dispose();world.dataset.ibl='fallback'}scene.environment=env.texture;scene.environmentIntensity=.72;scene.environmentRotation.y=1.6;pmrem.dispose();
+ introProgress(.22);
+ const composer=new EffectComposer(renderer);const renderPass=new RenderPass(scene,camera);composer.addPass(renderPass);const bloom=new UnrealBloomPass(new T.Vector2(innerWidth,innerHeight),.32,.52,1.25);composer.addPass(bloom);composer.addPass(new OutputPass());
+ const hemi=new T.HemisphereLight(0xc3d3ff,0x50445d,.85);scene.add(hemi);const key=new T.DirectionalLight(0xffdcab,1.55);key.position.set(3.8,12,-8.2);key.target.position.set(3,1,-4);key.castShadow=!mobile();key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-15,right:15,top:15,bottom:-15,near:.1,far:50});key.shadow.normalBias=.04;key.shadow.bias=-.0002;scene.add(key,key.target);
+ const rim=new T.DirectionalLight(0x7fcaff,1.5);rim.position.set(12,5,-10);scene.add(rim);
+ const fill=new T.DirectionalLight(0xcfa2ff,1.05);fill.position.set(-6,7,13);scene.add(fill); const frontFill=new T.DirectionalLight(0xffe9cf,.48);frontFill.position.set(7,5,13);scene.add(frontFill);
+ const loadingManager=new T.LoadingManager();loadingManager.onProgress=(_url,loaded,total)=>introProgress(.30+.25*loaded/Math.max(1,total));const loader=new T.TextureLoader(loadingManager),gltf=new GLTFLoader(loadingManager);gltf.setMeshoptDecoder(MeshoptDecoder);const media=new URL('../assets/immersive/media/',import.meta.url);
+ async function tex(name,color=false){const t=await loader.loadAsync(new URL(name,media).href);if(color)t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
+ introProgress(.30);
+ const [col,norm,orm,wet,wetN,wetORM,scanA,scanB,paveC,paveN,paveR,mossC,mossN,mossR,glassesGLTF,heroRockGLTF,...models]=await Promise.all([tex('dark_stone_color.webp',true),tex('dark_stone_normal.webp'),tex('dark_stone_orm.webp'),tex('wet_rock_color.webp',true),tex('wet_rock_normal.webp'),tex('wet_rock_orm.webp'),gltf.loadAsync(new URL('standing_stone_broad.glb',media).href),gltf.loadAsync(new URL('standing_stone_slender.glb',media).href),...['flagstone','moss_rock'].flatMap(n=>[tex(n+'_color.webp',true),tex(n+'_normal.webp'),tex(n+'_orm.webp')]),gltf.loadAsync(new URL('gafas-desmontables.glb',media).href),gltf.loadAsync(new URL('rock_1.glb',media).href),...['rock_face_a.glb','rock_face_b.glb'].map(n=>gltf.loadAsync(new URL(n,media).href))]);
+ introProgress(.55);
+ const stone=new T.MeshStandardMaterial({map:col,normalMap:norm,roughnessMap:orm,aoMap:orm,aoMapIntensity:.86,roughness:.92,metalness:.02,color:0xa29a9c,normalScale:new T.Vector2(1.0,1.0)});
+ const wetStone=new T.MeshStandardMaterial({map:wet,normalMap:wetN,roughnessMap:wetORM,aoMap:wetORM,aoMapIntensity:.9,roughness:.64,metalness:.055,color:0x9a949c,normalScale:new T.Vector2(1.08,1.08)});
+ const paving=new T.MeshPhysicalMaterial({map:col,normalMap:norm,roughnessMap:orm,aoMap:orm,aoMapIntensity:.65,roughness:.48,metalness:.08,clearcoat:.24,clearcoatRoughness:.35,normalScale:new T.Vector2(1.1,1.1),color:0x9f9299});
+ const mossMat=new T.MeshStandardMaterial({map:mossC,normalMap:mossN,roughnessMap:mossR,aoMap:mossR,aoMapIntensity:.8,roughness:.96,normalScale:new T.Vector2(.7,.7),color:0x9ba57c});
+ const bronze=new T.MeshStandardMaterial({color:0xa17d58,metalness:.74,roughness:.31});
+ const masonry=new T.MeshStandardMaterial({map:paveC,normalMap:paveN,roughnessMap:paveR,aoMap:paveR,aoMapIntensity:.68,roughness:.78,color:0x8b8589,normalScale:new T.Vector2(1.15,1.15)});
+ const emit=(color,e=1)=>new T.MeshStandardMaterial({color,emissive:color,emissiveIntensity:e,roughness:.38});
+ const cyan=emit(0x1cb4ef,1.1),purple=emit(0x89226e,1.6),gold=emit(0xc89560,.8);
+ function mesh(parent,geo,mat,x=0,y=0,z=0){let m=new T.Mesh(geo,mat);m.position.set(x,y,z);parent.add(m);return m}
+ function point(color,intensity,x,y,z,range=16){let l=new T.PointLight(color,intensity,range,2);l.position.set(x,y,z);scene.add(l);return l}
+ function tube(parent,pts,r,mat){return mesh(parent,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>v(...p))),64,r,7,false),mat)}
+ function torus(parent,x,y,z,r,t,mat,flat=false){let o=mesh(parent,new T.TorusGeometry(r,t,8,112),mat,x,y,z);if(flat)o.rotation.x=-Math.PI/2;return o}
+ // Entire sky is a soft celestial backdrop: smoother nebulae, richer stars, less grain.
+ const skyMat=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{time:{value:0}},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`
+ varying vec3 d;uniform float time;
+ float h(vec3 p){p=fract(p*.3183099+vec3(.1,.21,.31));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+ float n(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+ float fb(vec3 p){return n(p)*.55+n(p*2.0)*.27+n(p*4.0)*.12+n(p*8.0)*.06;}
+ vec3 planet(vec3 bg,vec3 q,vec3 center,float radius,vec3 tint,float seed){
+  center=normalize(center);vec3 ex=normalize(cross(vec3(0.,1.,0.),center));vec3 ey=cross(center,ex);
+  vec2 p=vec2(dot(q,ex),dot(q,ey))/radius;float r=length(p);float front=dot(q,center);if(front<0.||r>1.09)return bg;
+  float halo=exp(-max(0.,r-1.)*64.)*smoothstep(.7,1.,r);bg+=tint*halo*.16;
+  if(r>1.)return bg;
+  vec3 nn=vec3(p,sqrt(max(0.,1.-r*r)));vec3 sampleP=nn*3.+vec3(seed,seed*.7,seed*1.3);
+  float terrain=fb(sampleP*1.8+vec3(fb(sampleP*2.1)*1.4));float detail=fb(sampleP*9.2);float ridges=pow(1.-abs(2.*fb(sampleP*5.6)-1.),5.);
+  float clouds=pow(smoothstep(.45,.82,fb(sampleP*4.+vec3(terrain*2.))),2.);
+  vec3 rock=mix(vec3(.016,.012,.033),tint*.45,smoothstep(.32,.72,terrain));rock+=tint*(detail*.12+ridges*.09);rock=mix(rock,vec3(.59,.43,.48)*.85,clouds*.50);
+  float light=dot(nn,normalize(vec3(-.78,.43,.20)));float day=smoothstep(-.22,.53,light);float rim=pow(1.-nn.z,5.);float edgeLight=.22+.78*smoothstep(-.4,.45,light);
+  vec3 surface=rock*(.15+day*1.42)+tint*rim*edgeLight*1.3+vec3(.38,.56,.85)*pow(r,24.)*edgeLight*.40;
+  return mix(bg,surface,1.-smoothstep(.995,1.,r));
+ }
+ void main(){
+  vec3 q=normalize(d);float side=smoothstep(-.34,.33,q.x);
+  vec3 hue=mix(vec3(.22,.06,.40),vec3(.045,.21,.47),side);
+  vec3 c=mix(vec3(.004,.004,.016),vec3(.003,.010,.025),side);
+  float broad=fb(q*2.0+vec3(2.,5.,1.));float fine=fb(q*7.+vec3(broad*2.));
+  float path=q.y-.04-.20*sin(q.x*3.8+q.z*1.8);float band=exp(-pow(path*5.8,2.));
+  c+=hue*(.12+.55*smoothstep(.28,.83,broad)*band)*(.64+.36*fine);
+  float wisps=exp(-pow((path+(fine-.5)*.14)*17.,2.));c+=hue*wisps*.32*pow(fine,1.8);
+  c+=vec3(.19,.16,.26)*band*pow(fine,3.)*.35;
+  vec3 grid=q*560.;float star=h(floor(grid));float spot=1.-smoothstep(.04,.29,length(fract(grid)-.5));
+  c+=mix(vec3(.55,.73,1.),vec3(1.,.87,.70),h(floor(grid)+7.))*step(.967,star)*spot*(.28+1.5*star);
+  vec3 g2=q*158.;float big=h(floor(g2));vec3 p2=fract(g2)-.5;float r=length(p2);c+=vec3(.84,.90,1.)*step(.978,big)*(exp(-r*r*110.)*.4+exp(-r*r*730.)*2.);
+  c=planet(c,q,vec3(.18,.34,-1.),.245,vec3(.30,.46,.85),7.1);
+  c=planet(c,q,vec3(-.35,.27,-1.),.064,vec3(.57,.25,.75),12.6);
+  c=planet(c,q,vec3(.45,.26,-1.),.044,vec3(.31,.51,.82),3.7);
+  gl_FragColor=vec4(c,1.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+ }`});const sky=mesh(scene,new T.SphereGeometry(115,40,24),skyMat);sky.frustumCulled=false;
+ function extract(g){g.scene.updateMatrixWorld(true);let best=null;g.scene.traverse(o=>{if(o.isMesh&&(!best||o.geometry.attributes.position.count>best.geometry.attributes.position.count))best=o});if(!best)throw Error('Rock scan has no mesh');let geo=best.geometry.clone();for(const name of ['position','normal','uv']){const attr=geo.getAttribute(name);if(!attr)continue;const values=new Float32Array(attr.count*attr.itemSize);for(let i=0;i<attr.count;i++){values[i*attr.itemSize]=attr.getX(i);values[i*attr.itemSize+1]=attr.getY(i);if(attr.itemSize>2)values[i*attr.itemSize+2]=attr.getZ(i)}geo.setAttribute(name,new T.BufferAttribute(values,attr.itemSize))}geo.applyMatrix4(best.matrixWorld);geo.computeBoundingBox();let b=geo.boundingBox,size=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3());geo.translate(-c.x,-b.min.y,-c.z);geo.scale(1/size.y,1/size.y,1/size.y);geo.computeBoundingBox();if(!geo.getAttribute('uv')){geo=geo.index?geo.toNonIndexed():geo;const p=geo.getAttribute('position'),uv=new Float32Array(p.count*2),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),n=new T.Vector3();for(let i=0;i<p.count;i+=3){a.fromBufferAttribute(p,i);b.fromBufferAttribute(p,i+1);c.fromBufferAttribute(p,i+2);n.crossVectors(b.sub(a),c.sub(a)).normalize();let ax=Math.abs(n.x),ay=Math.abs(n.y),az=Math.abs(n.z);for(let j=0;j<3;j++){const k=i+j,x=p.getX(k),y=p.getY(k),z=p.getZ(k);uv[k*2]=(ax>=ay&&ax>=az?z:x)*2.8;uv[k*2+1]=(ay>=ax&&ay>=az?z:y)*2.8}}geo.setAttribute('uv',new T.BufferAttribute(uv,2))}return geo}
+
+ // Optional exact user-selected asset, exported to GLB and supplied locally.
+ try{if(new URLSearchParams(location.search).get('cliff')==='1'){models.push(await gltf.loadAsync(new URL('rocky-coastal-cliff.glb',media).href));world.dataset.islandAsset='rocky-coastal-cliff';}else world.dataset.islandAsset='local-photogrammetry';}catch(e){console.warn('Optional coastal cliff unavailable',e);world.dataset.islandAsset='local-photogrammetry';}
+ const scans=[extract(scanA),extract(scanB)],dummy=new T.Object3D(),X=3.15,Z=-3.5;
+ const terrain=makeTerrain({scene,scans,models,stone,wetStone,mossMat,paving,masonry,bronze,cyan,purple,gold,noise,fb,rand,X,Z,mobile});
+ const islands=terrain.islands;
+ introProgress(.68);
+ // Exact Rock_1 asset. Normalize its original pivot and ground its base on each stair edge.
+ const rockSource=heroRockGLTF.scene;rockSource.updateMatrixWorld(true);const rockBox=new T.Box3().setFromObject(rockSource),rockSize=rockBox.getSize(v()),rockCenter=rockBox.getCenter(v());
+ const stairRocks=new T.Group();stairRocks.name='Rock_1 stair edge formations';scene.add(stairRocks);
+ if(rockSize.y>.001){for(const side of [-1,1])for(let i=0;i<7;i++){const z=15.8-i*2.55+(side===1?.34:0),grade=-1.38+Math.min(16.9-z,15)*.092;const h=1.15+.48*(.5+.5*Math.sin(i*2.7+side));const model=rockSource.clone(true),holder=new T.Group();model.position.sub(v(rockCenter.x,rockBox.min.y,rockCenter.z));holder.add(model);holder.scale.setScalar(h/rockSize.y);holder.rotation.y=i*1.87+side*.73;holder.position.set(terrain.centre(z)+side*(terrain.width(z)+.28),grade-.33,z);model.traverse(o=>{if(o.isMesh){o.castShadow=!mobile();o.receiveShadow=true;}});stairRocks.add(holder);}}
+
+ function box(p,x,y,z,w,h,d,mat){let o=mesh(p,new T.BoxGeometry(w,h,d),mat,x,y,z);o.castShadow=o.receiveShadow=true;return o}
+ const makeColumn=await pillarFactory({tex,wetStone,noise,mobile});
+ function column(x,z,h){const g=makeColumn(x,z,h);scene.add(g);return g;}
+ // Side rune stones deliberately removed; the existing stairs remain.
+ // Broken ceremonial colonnade; individual cut-stone voussoirs.
+ function arch(x,y,z,r,broken=false){const N=16;for(let i=0;i<N;i++){if(broken&&i>5&&i<10)continue;const a=i*Math.PI/N+.018,b=(i+1)*Math.PI/N-.018,shape=new T.Shape(),r0=r-.20,r1=r+.35;shape.moveTo(r0*Math.cos(a),r0*Math.sin(a));shape.lineTo(r1*Math.cos(a),r1*Math.sin(a));shape.lineTo(r1*Math.cos(b),r1*Math.sin(b));shape.lineTo(r0*Math.cos(b),r0*Math.sin(b));shape.closePath();const g=new T.ExtrudeGeometry(shape,{depth:.53,bevelEnabled:true,bevelThickness:.035,bevelSize:.025,bevelSegments:2,steps:1});g.translate(0,0,-.27);const m=mesh(scene,g,wetStone,x,y,z);m.castShadow=m.receiveShadow=true}}
+ for(const s of [-1,1]){column(X+s*4.5,-4.9,4.5);column(X+s*5.6,-8.0,3.9);column(X+s*4.4,-10.1,3.5);column(X+s*3.7,-13.5,3.7)}
+ world.dataset.tree='none';
+ // Falling water consists of curved transparent sheets and a flowing turbulence shader.
+ const waterMat=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{time:{value:0}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`
+ varying vec2 u;uniform float time;
+ float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+ void main(){vec2 q=vec2(u.x*13.,u.y*8.+time*2.7);float flow=n(q+vec2(n(q*.48)*2.,0.))*.55+n(q*2.3)*.27+n(q*5.1)*.18;
+ float wisps=pow(flow,2.5);float edge=smoothstep(0.,.19,u.x)*(1.-smoothstep(.80,1.,u.x));float foam=pow(n(vec2(u.x*37.,u.y*42.+time*7.)),5.);float top=smoothstep(.05,.88,u.y);
+ vec3 col=mix(vec3(.025,.12,.18),vec3(.48,.72,.77),wisps*.8+foam*.2);float alpha=edge*(.10+wisps*.66+foam*.25)*smoothstep(0.,.13,u.y);
+ gl_FragColor=vec4(col,alpha*(.67+.33*top));
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+ }`});
+ for(const {x,z,y:lipY,angle} of terrain.waterSources)for(let k=0;k<2;k++){const w=1.18,len=10.7;
+  const g=new T.PlaneGeometry(w*(k?1.13:1),len,16,36),p=g.attributes.position;
+  for(let i=0;i<p.count;i++){const y=p.getY(i),t=(len*.5-y)/len; p.setX(i,p.getX(i)*(1+.20*t)+.15*Math.sin(t*4));p.setZ(i,-.48*Math.pow(t,.65)+.08*Math.sin(p.getX(i)*7+t*4)*t)}
+  const sheet=mesh(scene,g,waterMat,x,lipY-len*.5,z);sheet.rotation.y=angle;sheet.position.x+=Math.sin(angle)*k*.12;sheet.position.z+=Math.cos(angle)*k*.12;sheet.name="Water attached to rocky lip";
+ }
+ // Supplied front artwork mapped onto nine separate volumetric fragments.
+ const [relicFront,relicEmission,relicNormal]=await Promise.all([tex('relic-ancient-color.webp',true),tex('relic-ancient-emission.webp',true),tex('relic-ancient-normal.webp')]); relicNormal.wrapS=relicNormal.wrapT=T.ClampToEdgeWrapping;
+ relicFront.wrapS=relicFront.wrapT=relicEmission.wrapS=relicEmission.wrapT=T.ClampToEdgeWrapping;
+ const artifact=new T.Group();artifact.position.set(X,4.32,Z);artifact.scale.setScalar(1.66);scene.add(artifact);
+ const {carved,shards,core}=makeReferenceRelic({front:relicFront,emission:relicEmission,normal:relicNormal,side:wetStone,rand});
+ for(const o of shards)artifact.add(o.mesh);artifact.add(core);
+ const plinthMat=masonry;const pedestal=mesh(scene,new T.CylinderGeometry(2.1,2.42,.24,64),plinthMat,X,.12,Z);pedestal.receiveShadow=true;const neonGold=new T.MeshBasicMaterial({color:new T.Color(0xffbc49).multiplyScalar(3.2),toneMapped:false});const haloGold=new T.MeshBasicMaterial({color:0xffc36a,transparent:true,opacity:.18,depthWrite:false});for(const [radius,y,thick] of [[1.40,.255,.026],[1.77,.258,.021],[2.03,.26,.025]]){torus(scene,X,y,Z,radius,thick,neonGold,true);torus(scene,X,y-.005,Z,radius,thick*2.2,haloGold,true);}point(0xffbd55,18,X,.55,Z,7);
+ const purpleLight=point(0x89226e,32,X-2.8,3.1,Z+2.2),blueLight=point(0x1cb4ef,34,X+2.8,3.0,Z+2.2),warm=point(0xffba78,8,X,1.1,Z-1.8);
+ point(0xc45bff,15,X-2.8,.9,3.5,10);point(0xffb76c,9,X+.3,1.0,2.0,9);point(0x49baff,11,X+3.0,.9,3.8,10);
+ const energy=new T.Group();scene.add(energy);energy.position.copy(artifact.position);const orbit=mesh(energy,new T.TorusGeometry(3.65,.004,6,112,Math.PI*1.35),cyan);orbit.rotation.set(.4,.45,.1);const orbit2=mesh(energy,new T.TorusGeometry(3.95,.003,6,112,Math.PI*1.48),purple);orbit2.rotation.set(-.45,.26,.1);orbit.visible=orbit2.visible=false;
+ // Soft glow billboards add atmospheric scattering; stone and lighting remain real geometry.
+ const c=document.createElement('canvas');c.width=c.height=128;let cx=c.getContext('2d'),grad=cx.createRadialGradient(64,64,0,64,64,64);grad.addColorStop(0,'rgba(255,255,255,.8)');grad.addColorStop(.20,'rgba(255,255,255,.24)');grad.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=grad;cx.fillRect(0,0,128,128);const soft=new T.CanvasTexture(c);
+ function glow(color,x,y,z,s,o){let sp=new T.Sprite(new T.SpriteMaterial({map:soft,color,transparent:true,opacity:o,depthWrite:false,blending:T.AdditiveBlending}));sp.position.set(x,y,z);sp.scale.set(s,s,1);scene.add(sp);return sp}
+ const aura=glow(0x7653cb,X,3,Z-1,9,.20),flash=glow(0x93dded,X,3,Z-.5,6,0);
+ // Soft turbulent cloud sprites are distributed in depth under and beyond the floating land.
+ const cc=document.createElement('canvas');cc.width=cc.height=256;const ccx=cc.getContext('2d'),cd=ccx.createImageData(256,256);
+ for(let y=0;y<256;y++)for(let x=0;x<256;x++){const u=(x/255-.5)*2,w=(y/255-.5)*2,r=Math.hypot(u,w),n=fb(u*3.6+15,w*3.6+7,12),fade=Math.max(0,1-r*r),alpha=smooth(clamp((n-.24)*2.5))*fade*fade;let i=(y*256+x)*4;cd.data[i]=167+Math.round(n*67);cd.data[i+1]=178+Math.round(n*55);cd.data[i+2]=194+Math.round(n*47);cd.data[i+3]=Math.round(alpha*255)}ccx.putImageData(cd,0,0);const cloudTexture=new T.CanvasTexture(cc);cloudTexture.colorSpace=T.SRGBColorSpace;
+ const clouds=[];for(let i=0;i<42;i++){let s=new T.Sprite(new T.SpriteMaterial({map:cloudTexture,color:0x8795b4,transparent:true,opacity:.16+rand()*.10,depthWrite:false}));s.position.set((rand()-.5)*43,-6.3+rand()*3.9,-33+rand()*48);s.scale.set(8+rand()*17,4+rand()*4,1);scene.add(s);clouds.push({s,x:s.position.x,phase:rand()*6.28})}
+ for(const x of [X-5.75,X+5.75]){let s=new T.Sprite(new T.SpriteMaterial({map:cloudTexture,color:0xc2d8ef,transparent:true,opacity:.30,depthWrite:false}));s.position.set(x,-8.35,Z+1.65);s.scale.set(6.4,3.7,1);scene.add(s);clouds.push({s,x,phase:rand()*6.28})}
+ for(let i=0;i<16;i++){let s=new T.Sprite(new T.SpriteMaterial({map:cloudTexture,color:i%2?0xbfd5f2:0xd9d3ff,transparent:true,opacity:.28+rand()*.12,depthWrite:false}));const px=(rand()-.5)*22,pz=-2-rand()*26,py=-6.1+rand()*2.8;s.position.set(px,py,pz);s.scale.set(8+rand()*16,3.8+rand()*3.8,1);scene.add(s);clouds.push({s,x:px,phase:rand()*6.28});}
+ const atmosphere=makeAtmosphere(scene,X,Z,mobile);
+ // A second drifting dust field fills the passage behind the first relic.
+ const passageCount=mobile()?180:560,passagePositions=new Float32Array(passageCount*3),passageSeeds=[];for(let i=0;i<passageCount;i++)passageSeeds.push([(rand()-.5)*12,.25+rand()*6,-7-rand()*14,rand()*6.28,.15+rand()*.35]);const passageGeo=new T.BufferGeometry();passageGeo.setAttribute('position',new T.BufferAttribute(passagePositions,3).setUsage(T.DynamicDrawUsage));const passageDust=new T.Points(passageGeo,new T.PointsMaterial({map:soft,color:0xb9dcff,size:.095,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending}));passageDust.frustumCulled=false;scene.add(passageDust);
+ // Dust orbit and small shards move outward as the relic opens. No camera cut.
+ const debris=[];for(let i=0;i<32;i++){let a=rand()*6.28,r=2.4+rand()*.5,m=mesh(artifact,scans[i%2],stone);m.scale.setScalar(.09+rand()*.16);m.rotation.set(rand()*6,rand()*6,rand()*6);debris.push({m,a,r,z:(rand()-.5)*.6,rate:.5+rand()*2.5})}
+ const count=mobile()?280:760,pos=new Float32Array(count*3),colors=new Float32Array(count*3),data=[];for(let i=0;i<count;i++){let a=rand()*6.28,r=rand()*5.8,y=(rand()-.5)*5;data.push({a,r,y,s:.2+rand()*1.8});new T.Color(i%3===0?0x89226e:0x93dded).toArray(colors,i*3)}
+ const pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(pos,3).setUsage(T.DynamicDrawUsage));pg.setAttribute('color',new T.BufferAttribute(colors,3));let dust=new T.Points(pg,new T.PointsMaterial({map:soft,size:.068,vertexColors:true,transparent:true,opacity:.65,blending:T.AdditiveBlending,depthWrite:false}));dust.frustumCulled=false;scene.add(dust);
+ // Mission space, on the far terrace, reached by physically traversing the aperture.
+ // Monumental, physically segmented portal. The same camera rail approaches it.
+ const portal=new T.Group();portal.position.set(X,3.32,-19.1);scene.add(portal);
+ const darkCarved=new T.MeshStandardMaterial({map:wet,normalMap:wetN,roughnessMap:wetORM,aoMap:wetORM,aoMapIntensity:.85,roughness:.78,metalness:.14,color:0x61536f,normalScale:new T.Vector2(1.1,1.1)});
+ const portalPurple=emit(0x89226e,.48),portalBlue=emit(0x1cb4ef,.42),portalWhite=emit(0x6453a1,.42);
+ function portalArc(parent,r,a,b,z,mat,w){let pts=[];for(let k=0;k<=30;k++){let t=mix(a,b,k/30);pts.push([Math.cos(t)*r,Math.sin(t)*r,z])}return tube(parent,pts,w,mat)}
+ const N=9,inner=2.58,outer=3.43;
+ for(let i=0;i<N;i++){
+  const a=Math.PI/2-Math.PI/N+i*Math.PI*2/N+.025,b=Math.PI/2-Math.PI/N+(i+1)*Math.PI*2/N-.025,mid=(a+b)/2;
+  const piece=engravedSector({inner,outer,a,b,index:i,material:darkCarved,noise:fb,low:mobile()});
+  portal.add(piece);
+  portalArc(portal,inner+.045,a+.035,b-.035,.29,bronze,.025);
+  portalArc(portal,outer-.09,a+.035,b-.035,.27,bronze,.018);
+ }
+ torus(portal,0,0,.28,2.50,.023,bronze);torus(portal,0,0,.36,2.46,.008,portalWhite);
+ // A moving deep-space membrane, with radial filaments and fine star fields. No background photograph.
+ const membrane=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{time:{value:0}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`
+ varying vec2 u;uniform float time;
+ float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+ float fb(vec2 p){return n(p)*.53+n(p*2.1)*.27+n(p*4.3)*.13+n(p*8.7)*.07;}
+ void main(){vec2 p=(u-.5)*2.;float r=length(p);if(r>1.)discard;float a=atan(p.y,p.x);float t=time*.055;float f=fb(vec2(a*2.4+r*5.+t,r*12.-t));float g=fb(p*9.+vec2(f*3.,t));float rim=exp(-pow((r-.9)*8.,2.));float threads=pow(max(0.,sin(a*3.+r*25.+f*8.-t*3.)),8.)*rim;float edge=exp(-pow((r-.985)*48.,2.));vec3 color=mix(vec3(.40,.025,.64),vec3(.015,.38,.78),smoothstep(-.35,.35,p.x));vec3 c=vec3(.006,.010,.037)+color*(rim*(.07+f*f*.82)+threads*.31+edge*.22);c+=color*g*g*rim*.35;vec2 q=p*190.;float star=step(.994,h(floor(q)))*(1.-smoothstep(.025,.26,length(fract(q)-.5)));c+=vec3(.45,.65,1.)*star*(.15+.85*rim);gl_FragColor=vec4(c,1.);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+ }`});
+ mesh(portal,new T.PlaneGeometry(5.10,5.10),membrane,0,0,-.20);
+ const missionFloor=new T.MeshPhysicalMaterial({map:paveC,normalMap:paveN,roughnessMap:paveR,aoMap:paveR,aoMapIntensity:.85,roughness:.29,metalness:.22,clearcoat:.48,clearcoatRoughness:.25,color:0x505163});
+ // Continuous circular stone surface: exact radial samples carve four channels into the top.
+ const floorRadius=5.1,floorY=.19,floorZ=-16.6;
+ const platform=mesh(scene,new T.CylinderGeometry(floorRadius,5.3,.35,128,1,true),missionFloor,X,floorY-.175,floorZ);platform.receiveShadow=true;
+ const ringSpec=[[1.8,0x9a58d6],[2.08,0x1cb4ef],[2.9,0x9a58d6],[3.8,0x1cb4ef]];
+ const floorMat=missionFloor.clone();floorMat.vertexColors=true;
+ floorMat.onBeforeCompile=sh=>{sh.vertexShader='attribute vec3 ringLight; varying vec3 vRingLight;\n'+sh.vertexShader;sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvRingLight=ringLight;');sh.fragmentShader='varying vec3 vRingLight;\n'+sh.fragmentShader;sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance += vRingLight;');};floorMat.customProgramCacheKey=()=> 'recessed-floor-v3';
+ const radial=[0,...Array.from({length:128},(_,i)=>(i+1)*floorRadius/128)];for(const [rr] of ringSpec)for(const off of [-.085,-.061,-.043,-.026,0,.026,.043,.061,.085])radial.push(rr+off);radial.sort((a,b)=>a-b);
+ const radii=radial.filter((x,i)=>!i||x-radial[i-1]>.0001),A=mobile()?128:200,fp=[],fu=[],fc=[],fe=[],fi=[];
+ for(let j=0;j<radii.length;j++)for(let k=0;k<=A;k++){const r=radii[j],a=k/A*Math.PI*2,x=r*Math.cos(a),z=r*Math.sin(a);let d=1e3,col=0;for(const [rr,c] of ringSpec){if(Math.abs(r-rr)<d){d=Math.abs(r-rr);col=c;}}const cut=1-smooth((d-.032)/.042),glow=1-smooth((d-.014)/.021),rough=(noise(x*9,z*9,27)-.5)*.018*(1-cut);fp.push(x,-cut*.072+rough,z);fu.push(x*.46,z*.46);const tone=1-cut*.46;fc.push(tone,tone,tone);const c=new T.Color(col).multiplyScalar(glow*.82);fe.push(c.r,c.g,c.b);if(j<radii.length-1&&k<A){const n=j*(A+1)+k;fi.push(n,n+1,n+A+1,n+1,n+A+2,n+A+1);}}
+ const fg=new T.BufferGeometry();fg.setAttribute('position',new T.Float32BufferAttribute(fp,3));fg.setAttribute('uv',new T.Float32BufferAttribute(fu,2));fg.setAttribute('color',new T.Float32BufferAttribute(fc,3));fg.setAttribute('ringLight',new T.Float32BufferAttribute(fe,3));fg.setIndex(fi);fg.computeVertexNormals();const floor=mesh(scene,fg,floorMat,X,floorY,floorZ);floor.receiveShadow=true;floor.name='Four physically recessed floor channels';
+ const anchorsM=[];for(const s of [-1,1]){for(let i=0;i<4;i++){const m=mesh(scene,scans[i%2],darkCarved,X+s*(3.25+i*.40),.10,-18.8+i*.4);m.scale.set(1.0+i*.13,1.8-i*.16,.95);m.rotation.set(.11,s*.45,s*(.25+i*.08));m.receiveShadow=true}
+ }
+ // Three spaced floating stones per side, on a semicircular outline outside the portal.
+ for(const side of [-1,1])for(let i=0;i<3;i++){const a=[-.68,0,.68][i],r=4.16;const m=mesh(scene,scans[i%2],darkCarved,X+side*Math.cos(a)*r,3.32+Math.sin(a)*r-.40,-19.1+.28+i*.08);m.scale.set(.48,.82,.46);m.rotation.set(.12,side*.42,-side*a*.55);anchorsM.push({m,y:m.position.y,i:i*1.7+side});}
+ const pm1=point(0xa12bc8,68,X-2.7,3.4,-17.6,11),pm2=point(0x1cb4ef,78,X+2.7,3.4,-17.6,11);
+ const missionGlows=[];for(const [x,y,col] of [[-2.57,0,0xaf38ff],[2.57,0,0x1cb4ef],[0,2.57,0xbd65ff],[0,-2.57,0xe4acff],[-1.82,1.82,0xaa33ff],[1.82,-1.82,0x1cb4ef]])missionGlows.push(glow(col,X+x,3.32+y,-18.54,1.28,.32));
+ // Warm shaft behind the first relic, like sunlight through the canopy.
+ const beamMat=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{time:{value:0}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec2 u;uniform float time;void main(){float x=abs(u.x-.5)*2.;float f=pow(max(0.,1.-x),3.);float v=sin(u.x*53.+sin(u.y*9.+time*.14))*0.12+.88;float a=f*v*smoothstep(0.,.18,u.y)*(1.-smoothstep(.72,1.,u.y));gl_FragColor=vec4(vec3(1.,.68,.35)*.85,a*.035);}`});
+ for(let i=0;i<3;i++){const m=mesh(scene,new T.PlaneGeometry(2.8+i*.9,13),beamMat,X+.15,7.0,Z-1.1);m.rotation.y=i*Math.PI/3;}
+ const flare=glow(0xffcc87,X,.35,Z+.1,2.0,.10);
+ const shaft=glow(0xffcc87,X,7.5,Z-1.5,3,.035);
+ introProgress(.78);
+ const extension=await createExtension({renderer,environment:scene.environment,stoneTex:col,normalTex:norm,mobile,world,glassesScene:glassesGLTF?.scene,portalParticleMaterials:{passage:passageDust.material,dust:dust.material}});
+ const endWorld=await createEndWorld({environment:scene.environment,renderer,mobile});world.dataset.version='38';world.dataset.templeMaterials=endWorld.scene.userData.templeNativeMaterials.join('|');world.dataset.templeNativeMaps=String(endWorld.scene.userData.templeNativeMaps);world.dataset.endGeometry=String(endWorld.blocks.length+endWorld.wall.children.length);
+ let galleryMediaReady=false,introReleased=false;extension.mediaReady.finally(()=>{galleryMediaReady=true;introProgress(.97);});
+ introProgress(.88);
+ let pointer=new T.Vector2(),ps=new T.Vector2();addEventListener('pointermove',e=>pointer.set(e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1),{passive:true});
+ let last=0,time=0,progress=0,raf=0,active=true,missionY=1,layout={};
+ const sectionIds=['origen','mision','umbral','gafas','catalogo','experiencia','construccion','empresas','fragmentacion','contact','que-hacemos'];
+ const sectionNodes=sectionIds.map(id=>document.getElementById(id));
+ function measure(){const next={H:innerHeight,limit:Math.max(0,document.documentElement.scrollHeight-innerHeight)};for(let i=0;i<sectionIds.length;i++)next[sectionIds[i]]=sectionNodes[i].offsetTop;layout=next;missionY=next.mision;}
+ const styleCache=new Map();function css(name,value){const str=Number(value).toFixed(4);if(styleCache.get(name)!==str){styleCache.set(name,str);root.style.setProperty(name,str);}}
+ let sizeKey='';function resize(){const ratio=currentPixelRatio(),key=`${innerWidth}:${innerHeight}:${ratio}`;if(sizeKey!==key){sizeKey=key;renderer.setPixelRatio(ratio);renderer.setSize(innerWidth,innerHeight);composer.setPixelRatio(ratio);composer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}measure();}
+ await Promise.allSettled([extension.mediaReady,document.fonts?.ready]);if(window.brandIntro?.skipped){renderer.dispose();world.replaceChildren();return;}root.classList.add('ready');resize();progress=clamp(scrollY/missionY);addEventListener('resize',resize,{passive:true});if('ResizeObserver'in window)new ResizeObserver(measure).observe(document.body);
+ // Warm all chapters while the loading overlay is still visible. Keep the same renderer and framebuffer.
+ camera.position.set(0,3.8,18.5);camera.lookAt(-1.75,2.9,-3.5);
+ const warmViews=[{scene,cam:camera},...extension.prepareViews,{scene:endWorld.scene,cam:endWorld.camera}];
+ const nextPaint=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+ for(let i=0;i<warmViews.length;i++){
+  const {scene:sc,cam}=warmViews[i],hidden=[],textures=new Set();
+  sc.traverse(obj=>{if(!obj.visible){hidden.push(obj);obj.visible=true;}if(obj.material){for(const m of (Array.isArray(obj.material)?obj.material:[obj.material])){for(const v of Object.values(m))if(v?.isTexture)textures.add(v);for(const u of Object.values(m.uniforms||{}))if(u.value?.isTexture)textures.add(u.value);}}});
+  try{if(renderer.compileAsync)await renderer.compileAsync(sc,cam);else renderer.compile(sc,cam);
+   // Upload textures in small batches before the first guided journey.
+   let n=0;for(const texture of textures){if(renderer.initTexture)renderer.initTexture(texture);if(++n%8===0)await nextPaint();}
+  }catch(e){console.warn('Chapter warmup',i,e);}finally{for(const obj of hidden)obj.visible=false;}
+  if(i===3){
+   // Exercise the actual wall, fragmentation and temple render paths (not only shader linking).
+   const endArgs={time:0,enter:layout.construccion,companies:layout.empresas,fragment:layout.fragmentacion,contact:layout.contact,what:layout['que-hacemos'],pointer:ps};
+   for(const y of [layout.empresas,(layout.fragmentacion+layout.contact)*.5,layout.contact,layout['que-hacemos']+layout.H*1.38]){
+    endWorld.update({...endArgs,y});renderPass.scene=sc;renderPass.camera=cam;composer.render();await nextPaint();
+   }
+  }
+  if(i===1){cam.position.set(0,.5,10.6);cam.lookAt(0,.5,0);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();}
+  renderPass.scene=sc;renderPass.camera=cam;composer.render();await nextPaint();
+  if(window.brandIntro?.skipped){composer.dispose();renderer.dispose();world.replaceChildren();return;}
+ }
+ renderPass.scene=scene;renderPass.camera=camera;
+ const navigation=installCinematicNavigation({reduced:reduce,force,getLayout:()=>layout,onState:active=>{world.dataset.navigation=active?'guided':'manual';}});
+ extension.setNavigation((target,kind)=>navigation.goTo(target,kind));
+ function draw(now){if(!active)return;if(introReleased&&window.brandIntro?.phase==='forming'){last=now;raf=requestAnimationFrame(draw);return;}let wall=Math.min(1,Math.max(.001,(now-(last||now))/1000));last=now;time+=Math.min(wall,.07);const guided=navigation.active,y=navigation.step(now);let target=clamp(y/Math.max(1,missionY));progress=guided?target:mix(progress,target,1-Math.exp(-wall*6));if(Math.abs(progress-target)<.0008)progress=target;let p=progress;ps.lerp(pointer,1-Math.exp(-wall*3));let approach=smooth(p/.55),open=smooth((p-.17)/.40),cross=smooth((p-.50)/.40);
+ if(y<layout.gafas+layout.H*.08){
+ const cx=mix(.0,X,approach)+ps.x*.19,cy=mix(3.8,3.05,approach)+ps.y*.10,cz=mix(18.5,1.8,approach)-cross*13.8;
+ camera.position.set(cx,cy,cz);camera.lookAt(mix(-1.75,X,approach)+ps.x*.12,mix(2.9,3.05,approach),mix(-3.5,-8,approach)-cross*13);let fov=mobile()?65:43;if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix()}
+ artifact.position.y=4.32+.045*Math.sin(time*.7)*(1-open);artifact.rotation.y=.035*Math.sin(time*.36)*(1-open);
+ for(const {mesh:m,a,phase} of shards){let r=open*(1.8+.22*Math.sin(phase));m.position.set(Math.cos(a)*r,Math.sin(a)*r,open*(.30*Math.sin(a*2)-.1));m.rotation.set(open*.18*Math.sin(a),open*.25*Math.cos(a),open*.13*Math.sin(a))}
+ core.scale.setScalar(Math.max(.012,1-smooth((p-.33)/.20)*.988));core.rotation.z=open*.12;carved.emissiveIntensity=.95+open*1.65;purpleLight.intensity=42+open*38;blueLight.intensity=42+open*44;
+ energy.position.copy(artifact.position);energy.scale.setScalar(1+open*.38);orbit.rotation.z=time*.06;orbit2.rotation.z=-time*.045;aura.material.opacity=.16+open*.16;flash.material.opacity=.62*Math.exp(-Math.pow((p-.54)/.075,2));flash.scale.setScalar(6+open*4);
+ for(const {m,a,r,z,rate} of debris){let rr=r+open*rate;m.position.set(Math.cos(a+time*.025)*rr,Math.sin(a+time*.025)*rr,z-open*rate*.55);m.rotation.y+=Math.min(wall,.07)*.1}
+ for(let i=0;i<count;i++){let o=data[i],a=o.a+time*.12*o.s+open*.8,rr=o.r*(.55+open*.85);pos[i*3]=X+Math.cos(a)*rr;pos[i*3+1]=3+Math.sin(a)*rr*.68+o.y*.24;pos[i*3+2]=Z+o.y-open*o.s*2}pg.attributes.position.needsUpdate=true;dust.material.opacity=.30+open*.52;
+ for(const o of islands)o.g.position.y=o.y+Math.sin(time*.23+o.phase)*.16;for(const o of clouds)o.s.position.x=o.x+Math.sin(time*.13+o.phase)*1.2;
+ for(let i=0;i<passageCount;i++){const [x,y,z,a,r]=passageSeeds[i];passagePositions[i*3]=X+x+Math.sin(time*r+a)*.4;passagePositions[i*3+1]=y+Math.cos(time*r+a)*.25;passagePositions[i*3+2]=z+Math.sin(time*r*.7+a)*.45;}passageGeo.attributes.position.needsUpdate=true;passageDust.material.opacity=.68*smooth((p-.32)/.25);atmosphere.update(time,p);waterMat.uniforms.time.value=time;membrane.uniforms.time.value=time;beamMat.uniforms.time.value=time;for(const {m,y,i} of anchorsM)m.position.y=y+.12*Math.sin(time*.6+i);const missionFade=smooth((p-.55)/.21);portal.visible=p>.55;pm1.intensity=13*missionFade;pm2.intensity=16*missionFade;for(const g of missionGlows){g.visible=p>.55;g.material.opacity=(.12+.025*Math.sin(time*1.6+g.position.x))*missionFade;}sky.position.copy(camera.position);skyMat.uniforms.time.value=time;
+ }
+ css('--hero',1-smooth(p/.15));css('--transition-copy',smooth((p-.26)/.13)*(1-smooth((p-.66)/.13)));
+ world.dataset.progress=p.toFixed(3);world.dataset.fragment=open.toFixed(3);world.dataset.cameraZ=camera.position.z.toFixed(2);world.dataset.state='ready';
+ const extra=extension.update({y,time,portal,originCamera:camera,X,guided,layout});
+ css('--mission',extra.show?1-smooth((y-(layout.umbral-layout.H*.65))/(layout.H*.42)):smooth((p-.83)/.15));css('--shade',extra.show?0:1-smooth(p/.38)*.78);
+ const companies=layout.empresas,enter=layout.construccion;let view=extra;
+ if(y>=enter){view=endWorld.update({y,time,enter,companies,fragment:layout.fragmentacion,contact:layout.contact,what:layout['que-hacemos'],pointer:ps});world.dataset.chapter=y<companies?'construccion':y<layout.contact?'empresas':y<layout['que-hacemos']?'contacto':'que-hacemos';css('--shade',0);world.dataset.wallAssembly=endWorld.scene.userData.assembly.toFixed(3);world.dataset.wallFragment=endWorld.scene.userData.fragmentation.toFixed(3);}
+ if(introReleased)updateAudio(y,layout);
+ renderPass.scene=view.scene||scene;renderPass.camera=view.cam||camera;
+ if(y>=enter||!extra.skipRender){composer.render();if(galleryMediaReady&&!introReleased){introReleased=true;introProgress(1);window.brandIntro?.finish(true);}}raf=requestAnimationFrame(draw)
+ }
+ raf=requestAnimationFrame(draw);document.addEventListener('visibilitychange',()=>{if(document.hidden){active=false;cancelAnimationFrame(raf)}else if(!active){active=true;last=0;raf=requestAnimationFrame(draw)}});renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();active=false;cancelAnimationFrame(raf);fallback('WebGL context lost')});
+}
+if(reduce.matches&&!force){window.brandIntro?.finish(false);root.classList.add('static');status.textContent=window.NGT_LOCALE.reduced;const a=document.createElement('a');a.textContent=window.NGT_LOCALE.enable;a.href='?motion=1';status.append(a);world.dataset.state='reduced-motion'}else if(!window.brandIntro?.skipped)start().catch(fallback);

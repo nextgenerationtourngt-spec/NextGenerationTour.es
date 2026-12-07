@@ -1,0 +1,19 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import * as T from '../assets/immersive/vendor/three.module.min.js';
+import {GLTFLoader} from '../assets/immersive/vendor/loaders/GLTFLoader.js';
+import {createExtension} from './journey-extension.js';
+import {createEndWorld} from './end-world.js';
+globalThis.ProgressEvent??=class{constructor(type,init){Object.assign(this,init)}};
+async function parse(name){const b=fs.readFileSync(new URL('../assets/immersive/media/'+name,import.meta.url)),n=b.readUInt32LE(12),j=JSON.parse(b.subarray(20,20+n).toString());delete j.images;delete j.textures;delete j.samplers;j.materials=(j.materials||[]).map(m=>({name:m.name}));j.buffers[0].uri='data:application/octet-stream;base64,'+b.subarray(28+n).toString('base64');return new GLTFLoader().parseAsync(JSON.stringify(j),'');}
+const [temple,wall,glasses]=await Promise.all([parse('temple-epic.glb'),parse('wall.glb'),parse('gafas-desmontables.glb')]);
+GLTFLoader.prototype.loadAsync=async u=>u.includes('wall.glb')?wall:temple;T.TextureLoader.prototype.loadAsync=async()=>new T.Texture();
+const noop=()=>{}, make=()=>({style:{setProperty(k,v){this[k]=v}},dataset:{},classList:{toggle:noop},append(...els){(this.children??=[]).push(...els)},addEventListener:noop,setAttribute:noop,hidden:false,inert:false});
+const nodes={};for(const [k,v] of Object.entries({umbral:3000,gafas:4100,catalogo:5850,experiencia:6750,construccion:8350,empresas:9000,fragmentacion:10000,contact:11000,'que-hacemos':12100}))nodes[k]={...make(),offsetTop:v};
+globalThis.document={getElementById:id=>nodes[id]??(nodes[id]=make()),createElement:make};globalThis.Image=class{};globalThis.window={scrollTo:noop,addEventListener:noop};globalThis.innerWidth=1600;globalThis.innerHeight=900;globalThis.sessionStorage={getItem:()=>null,setItem:noop};
+const world=make(),portal=new T.Group(),originCamera=new T.PerspectiveCamera(),renderer={capabilities:{getMaxAnisotropy:()=>8}};
+const e=await createExtension({environment:null,mobile:()=>false,world,glassesScene:glasses.scene,renderer});assert.equal(e.pieces.length,6);
+let time=0;function step(y){let v;for(let i=0;i<100;i++)v=e.update({y,time:time+=.016,portal,originCamera,X:3.15});return v;}
+step(4500);assert.equal(world.dataset.chapter,'gafas');step(7000);assert.equal(world.dataset.chapter,'experiencia');const v=step(7950);assert.equal(world.dataset.chapter,'galaxia');assert.equal(v.skipRender,false);assert.equal(nodes['museum-photo'].style.opacity,'0');assert.equal(nodes['museum-theme'].style.opacity,'0');assert.ok(v.scene.children.some(x=>x.material?.fragmentShader?.includes('Spiral flow')));step(8400);assert.equal(nodes['museum-photo'].style.opacity,'0');step(7000);assert.equal(world.dataset.chapter,'experiencia');
+const w=await createEndWorld({environment:null,renderer,mobile:()=>false});const args={enter:8350,companies:9000,fragment:10000,contact:11000,what:12100,pointer:{x:0,y:0}};function end(y){w.update({...args,y,time:time+=.016});return w.camera.position.clone();}
+const outside=end(11000);assert.equal(nodes['final-copy'].style['--final-reveal'],'0');const middle=end(12600),inside=end(13400);assert.ok(outside.z>middle.z&&middle.z>inside.z);assert.ok(inside.distanceTo(w.sanctuary.position)<7);assert.equal(nodes['final-copy'].style['--final-reveal'],'1');assert.equal(nodes['final-copy'].inert,false);const beams=w.sanctuary.children.filter(o=>o.material?.uniforms?.speed);assert.equal(beams.length,18);const before=beams[0].material.uniforms.time.value;end(11000);assert.ok(beams[0].material.uniforms.time.value>before);assert.equal(beams[0].material.uniforms.visibility.value,1);console.log('OK: glasses, procedural galaxy, opaque museum exit, reverse scroll, ascending light shader, actual GLB temple entry, final copy reveal. Camera:',outside.toArray(),middle.toArray(),inside.toArray());

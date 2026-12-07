@@ -1,0 +1,6 @@
+import assert from 'node:assert/strict';
+import {planNavigation,routePosition,installCinematicNavigation} from './cinematic-navigation.js';
+const H=900,stops={catalogue:5850};
+for(const [from,to,kind] of [[0,6165,'discover'],[0,11000,'menu'],[11000,0,'menu'],[5850,7000,'select']]){
+ const [s]=planNavigation(from,to,H,stops,kind);assert.equal(s.hold,0);assert.equal(routePosition(s,0),from);assert.ok(Math.abs(routePosition(s,s.ms)-to)<1e-7);let prev=from;for(let t=1;t<=s.ms;t+=1){let pos=routePosition(s,t);assert.ok((to-from)*(pos-prev)>=-1e-7);prev=pos;}for(const x of [.13,.87]){const a=routePosition(s,s.ms*x),b=routePosition(s,s.ms*x-.1),c=routePosition(s,s.ms*x+.1);assert.ok(Math.abs((a-b)-(c-a))<1e-4);}console.log(kind,s.ms.toFixed(0),'ms');}
+let events={},scroll=0;globalThis.window={get scrollY(){return scroll},scrollTo({top}){scroll=top},addEventListener(){}};globalThis.document={addEventListener(e,fn){events[e]=fn}};const nav=installCinematicNavigation({reduced:{matches:false},force:true,getLayout:()=>({H,limit:12000,catalogo:5850,contact:11000})});nav.go('contact','menu');for(let t=0;t<20000&&nav.active;t+=16.67)nav.step(t);assert.equal(scroll,11000);assert.equal(nav.active,false);console.log('OK: continuous monotonic route, smooth joins, shared render clock, contact endpoint');
