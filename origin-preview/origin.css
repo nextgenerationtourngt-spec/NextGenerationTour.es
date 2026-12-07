@@ -357,3 +357,8 @@ html.ready #que-hacemos #final-copy::before{filter:none;background:radial-gradie
 
 /* V48: retain the current view while the next chapter is being prepared. */
 html.ready .status.chapter-loading{max-width:min(80vw,360px)}
+
+/* V49 — real chapter readiness. */
+html:not(.static) .hero-orbit-link[aria-disabled="true"],html:not(.static) #discover-experiences[aria-disabled="true"],html:not(.static) #business-contact[aria-disabled="true"]{cursor:wait;isolation:isolate;position:relative;overflow:hidden;background-image:linear-gradient(90deg,rgba(169,82,170,.32) 0%,rgba(28,180,239,.24) var(--nav-load,0%),transparent var(--nav-load,0%));box-shadow:none;color:#e0d9e9;}
+html:not(.static) .hero-orbit-link[aria-disabled="true"]::after,html:not(.static) #discover-experiences[aria-disabled="true"]::after,html:not(.static) #business-contact[aria-disabled="true"]::after{content:'';position:absolute;left:0;bottom:0;width:var(--nav-load,0%);height:3px;background:linear-gradient(90deg,#a952aa,#93dded);transition:width .25s linear;pointer-events:none}
+#experiencia{height:213svh}@media(max-width:850px){#experiencia{height:199svh}}
