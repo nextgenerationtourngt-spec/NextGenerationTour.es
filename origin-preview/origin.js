@@ -1,6 +1,6 @@
-import {updateAudio} from './audio.js?v=49';
-import {installCinematicNavigation} from './cinematic-navigation.js?v=49';
-import {createExtension} from './journey-extension.js?v=49';
+import {updateAudio} from './audio.js?v=53';
+import {installCinematicNavigation} from './cinematic-navigation.js?v=53';
+import {createExtension} from './journey-extension.js?v=53';
 import {createEndWorld} from './end-world.js?v=49';
 import {pillarFactory} from './ritual-stone.js?v=38';
 import {makeReferenceRelic} from './relic-reference.js?v=38';
@@ -237,7 +237,7 @@ async function start(){
  heroReady=true;
  const navigation=installCinematicNavigation({reduced:reduce,force,getLayout:()=>layout,onState:active=>{world.dataset.navigation=active?'guided':'manual';},canNavigate:id=>id==='origen'||id==='mision'?heroReady:id==='catalogo'?!!extension:!!endWorld&&!!extension});
  const navLinks=[...document.querySelectorAll('.hero-orbit-link, #discover-experiences, #business-contact')];
- function updateNavProgress(){for(const a of navLinks){const id=(a.hash||'').slice(1);if(!['origen','mision','catalogo','empresas','contact','que-hacemos'].includes(id))continue;const early=id==='origen'||id==='mision',gallery=id==='catalogo',ready=early?heroReady:gallery?!!extension:!!endWorld&&!!extension;const p=ready?1:early?0:gallery?galleryProgress:extension? .5+.5*endProgress : .5*galleryProgress;const value=Math.floor(Math.min(1,p)*100);if(a.dataset.loadPercent!==String(value)){a.dataset.loadPercent=String(value);a.style.setProperty('--nav-load',value+'%');}if(a.getAttribute('aria-disabled')!==String(!ready))a.setAttribute('aria-disabled',String(!ready));}}
+ let navFinalized=false;function updateNavProgress(){if(navFinalized)return;for(const a of navLinks){const id=(a.hash||'').slice(1);if(!['origen','mision','catalogo','empresas','contact','que-hacemos'].includes(id))continue;const early=id==='origen'||id==='mision',gallery=id==='catalogo',ready=early?heroReady:gallery?!!extension:!!endWorld&&!!extension;const p=ready?1:early?0:gallery?galleryProgress:extension? .5+.5*endProgress : .5*galleryProgress;const value=Math.floor(Math.min(1,p)*100);if(a.dataset.loadPercent!==String(value)){a.dataset.loadPercent=String(value);a.style.setProperty('--nav-load',value+'%');}if(a.getAttribute('aria-disabled')!==String(!ready))a.setAttribute('aria-disabled',String(!ready));}navFinalized=heroReady&&!!extension&&!!endWorld;}
  updateNavProgress();
  const locales={es:'Preparando el siguiente entorno 3D…',en:'Preparing the next 3D scene…',de:'Nächste 3D-Szene wird geladen…',fr:'Préparation de la prochaine scène 3D…'};
  async function prepareEnd(){
@@ -275,7 +275,7 @@ async function start(){
   if(now-lastChange<6500)return;let next=qualityScale;if(perfWindows>=2)next=Math.max(.56,qualityScale-.12);else if(perfGood>=3)next=Math.min(1,qualityScale+.08);
   if(next!==qualityScale){qualityScale=next;lastChange=now;perfWindows=perfGood=0;resize();}
  }
- function draw(now){if(!active)return;if(introReleased&&window.brandIntro?.phase==='forming'){last=now;raf=requestAnimationFrame(draw);return;}let wall=Math.min(1,Math.max(.001,(now-(last||now))/1000));last=now;time+=Math.min(wall,.07);if(renderer.getContext().isContextLost()){active=false;return;}updateNavProgress();const guided=navigation.active,ceiling=gate();let y=navigation.step(now,ceiling);if(y>ceiling){y=ceiling;window.scrollTo({top:y,behavior:'instant'});}const waiting=Number.isFinite(ceiling)&&y>=ceiling-3;if(waiting&&!laterFailed){status.textContent=locales[document.documentElement.lang.slice(0,2)]||locales.en;}status.classList.toggle('chapter-loading',waiting||laterFailed);let target=clamp(y/Math.max(1,missionY));progress=guided?target:mix(progress,target,1-Math.exp(-wall*6));if(Math.abs(progress-target)<.0008)progress=target;let p=progress;ps.lerp(pointer,1-Math.exp(-wall*3));let approach=smooth(p/.55),open=smooth((p-.17)/.40),cross=smooth((p-.50)/.40);
+ function draw(now){if(!active)return;if(introReleased&&window.brandIntro?.phase==='forming'){last=now;raf=requestAnimationFrame(draw);return;}let wall=Math.min(1,Math.max(.001,(now-(last||now))/1000));last=now;time+=Math.min(wall,.07);if(renderer.getContext().isContextLost()){active=false;return;}updateNavProgress();const fastReturn=navigation.snapPending,guided=navigation.active||fastReturn,ceiling=gate();let y=navigation.step(now,ceiling);if(y>ceiling){y=ceiling;window.scrollTo({top:y,behavior:'instant'});}const waiting=Number.isFinite(ceiling)&&y>=ceiling-3;if(waiting&&!laterFailed){status.textContent=locales[document.documentElement.lang.slice(0,2)]||locales.en;}status.classList.toggle('chapter-loading',waiting||laterFailed);let target=clamp(y/Math.max(1,missionY));progress=guided?target:mix(progress,target,1-Math.exp(-wall*6));if(Math.abs(progress-target)<.0008)progress=target;let p=progress;ps.lerp(pointer,1-Math.exp(-wall*3));let approach=smooth(p/.55),open=smooth((p-.17)/.40),cross=smooth((p-.50)/.40);
  if(y<layout.gafas+layout.H*.08){
  const cx=mix(.0,X,approach)+ps.x*.19,cy=mix(3.8,3.05,approach)+ps.y*.10,cz=mix(18.5,1.8,approach)-cross*13.8;
  camera.position.set(cx,cy,cz);camera.lookAt(mix(-1.75,X,approach)+ps.x*.12,mix(2.9,3.05,approach),mix(-3.5,-8,approach)-cross*13);let fov=mobile()?65:43;if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix()}
@@ -294,7 +294,7 @@ async function start(){
  css('--mission',extra.show?1-smooth((y-(layout.umbral-layout.H*.65))/(layout.H*.42)):smooth((p-.83)/.15));css('--shade',extra.show?0:1-smooth(p/.38)*.78);
  const companies=layout.empresas,enter=layout.construccion;let view=extra;
  if(y>=enter&&endWorld){view=endWorld.update({y,time,enter,companies,fragment:layout.fragmentacion,contact:layout.contact,what:layout['que-hacemos'],pointer:ps});world.dataset.chapter=y<companies?'construccion':y<layout.contact?'empresas':y<layout['que-hacemos']?'contacto':'que-hacemos';css('--shade',0);world.dataset.wallAssembly=endWorld.scene.userData.assembly.toFixed(3);world.dataset.wallFragment=endWorld.scene.userData.fragmentation.toFixed(3);}
- if(introReleased)updateAudio(y,layout,y>=enter&&endWorld?endWorld.scene.userData.fragmentation:0);
+ if(introReleased)updateAudio(y,layout,y>=enter&&endWorld?endWorld.scene.userData.fragmentation:0,fastReturn);
  renderPass.scene=view.scene||scene;renderPass.camera=view.cam||camera;
  if(y>=enter||!extra.skipRender){renderFrame();tuneResolution(now,guided,y);}
  if(!introReleased&&(extension||catalogueFailed||performance.now()-introStart>=3500)){
