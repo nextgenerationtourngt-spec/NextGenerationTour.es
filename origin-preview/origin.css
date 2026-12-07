@@ -381,3 +381,18 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none}
   .hero:has(>.hero-lang-switch) .hero-orbit-nav{padding-right:52px}
 }
 @media(prefers-reduced-motion:reduce){.hero>.hero-lang-switch{transition:none}}
+
+/* V52 — symmetric navigation, consistent 2D glyphs and elongated language rail. */
+#origen.hero:has(>.hero-lang-switch) .hero-orbit-nav{left:50%;right:auto;width:max-content;max-width:calc(100% - 112px);transform:translateX(-50%);margin:0;padding-inline:12px;justify-content:center;box-sizing:border-box}
+#origen .hero-orbit-nav .hero-orbit-link{flex:0 0 auto;white-space:nowrap}
+html body #view-mode-toggle{font-family:Arial,Helvetica,sans-serif!important;font-size:13px!important;font-weight:600!important;font-variant-numeric:lining-nums tabular-nums!important;font-feature-settings:"lnum" 1,"tnum" 1!important;line-height:1!important;letter-spacing:0!important;text-transform:uppercase}
+#origen.hero>.hero-lang-switch{height:44svh;max-height:calc(100svh - 168px);min-height:168px;justify-content:space-evenly;gap:0;padding:10px 7px}
+@media(max-width:850px){
+ #origen.hero:has(>.hero-lang-switch) .hero-orbit-nav{width:100%;max-width:100%;padding-inline:10px;flex-wrap:wrap}
+ html body #view-mode-toggle{font-size:11px!important}
+ #origen.hero>.hero-lang-switch{top:39%;height:40svh;min-height:140px;max-height:calc(100svh - 150px);padding:5px 4px}
+}
+@media(max-width:850px) and (max-height:500px){
+ #origen.hero:has(>.hero-lang-switch) .hero-orbit-nav{width:calc(100% - 100px);max-width:calc(100% - 100px)}
+ #origen.hero>.hero-lang-switch{top:50%;transform:translateY(-50%);height:44svh;min-height:116px;max-height:calc(100svh - 84px)}
+}
