@@ -671,12 +671,19 @@ footer{padding:28px 56px;display:flex;justify-content:space-between;align-items:
 }
 
 </style>
-<meta content="NGT es una empresa dominicana que lleva el turismo al siguiente nivel con experiencias únicas de realidad mixta que amplifican el entorno real." name="description"/><meta content="noindex,follow" name="robots"/><style>#view-mode-toggle{position:fixed;z-index:100001;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:inline-flex;align-items:center;justify-content:center;min-width:42px;min-height:36px;padding:6px 12px;border:1px solid #93dded65;border-radius:999px;background:#101625e8;color:#f7edd9;text-decoration:none;font:600 13px Arial,sans-serif;letter-spacing:.06em;box-shadow:0 0 12px #1cb4ef20}#view-mode-toggle:hover,#view-mode-toggle:focus-visible{border-color:#93dded;outline-offset:3px;box-shadow:0 0 16px #1cb4ef55}@media(max-width:850px){#view-mode-toggle{top:max(7px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));min-width:36px;min-height:30px;padding:4px 8px;font-size:11px}}</style></head>
+<meta content="NGT es una empresa dominicana que lleva el turismo al siguiente nivel con experiencias únicas de realidad mixta que amplifican el entorno real." name="description"/><meta content="noindex,follow" name="robots"/><style>#view-mode-toggle{position:fixed;z-index:100001;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:inline-flex;align-items:center;justify-content:center;min-width:42px;min-height:36px;padding:6px 12px;border:1px solid #93dded65;border-radius:999px;background:#101625e8;color:#f7edd9;text-decoration:none;font:600 13px Arial,sans-serif;letter-spacing:.06em;box-shadow:0 0 12px #1cb4ef20}#view-mode-toggle:hover,#view-mode-toggle:focus-visible{border-color:#93dded;outline-offset:3px;box-shadow:0 0 16px #1cb4ef55}@media(max-width:850px){#view-mode-toggle{top:max(7px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));min-width:36px;min-height:30px;padding:4px 8px;font-size:11px}}</style><style>/* V42: static layout, stable anchors, no WebGL dependencies. */
+html{scroll-padding-top:82px}body{overflow-x:hidden}body>nav{padding-right:72px}
+.xr-hud,.xr-scroll{display:none!important}
+#filosofia,.experiences,.ngt-bespoke,.contact,.ngt-explora,footer{content-visibility:visible;contain-intrinsic-size:none}
+.ngt-explora-links{position:static!important;height:auto!important;min-height:0!important;padding:0!important;background:transparent!important;border:0!important;backdrop-filter:none!important;display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+#form-confirm[hidden]{display:none!important}
+@media(max-width:767px){body>nav{padding-right:60px}.hero-content{max-width:100%;min-width:0}.hero h1{overflow-wrap:break-word}.ngt-explora-links{gap:9px}.ngt-explora-links a{white-space:normal}.contact-right{min-width:0;max-width:100%}#view-mode-toggle{top:12px}}
+</style></head>
 <body><a id="view-mode-toggle" href="/?motion=1" aria-label="Volver al modo 3D" title="Volver al modo 3D">3D</a>
 <div aria-hidden="true" class="xr-world"></div>
 <nav>
 <div class="nav-logo">
-<img alt="Next Generation Tour" src="assets/LogoWeb.png"/>
+<img alt="Next Generation Tour" src="/assets/LogoWeb.png"/>
 </div>
 <div class="nav-links">
 <a class="nav-link" data-i18n="nav_filosofia" href="#filosofia">Filosofía</a>
@@ -844,7 +851,7 @@ footer{padding:28px 56px;display:flex;justify-content:space-between;align-items:
 </div>
 <div class="contact-right">
 <div class="form-note" data-i18n="form_nota">Envía una consulta privada</div>
-<form action="https://formsubmit.co/info@nextgenerationtour.es" id="ngt-form" method="POST" onsubmit="enviarFormulario(event)">
+<form action="https://formsubmit.co/info@nextgenerationtour.es" id="ngt-form" method="POST" target="_blank" rel="noopener">
 <input name="_subject" type="hidden" value="NGT - Nueva consulta desde la web"/>
 <input name="_template" type="hidden" value="table"/>
 <input name="_url" type="hidden" value="https://nextgenerationtour.es/"/>
@@ -869,15 +876,15 @@ footer{padding:28px 56px;display:flex;justify-content:space-between;align-items:
 <label data-i18n="form_mensaje" for="f-msg">Mensaje</label>
 <textarea id="f-msg" name="mensaje" placeholder="Cuéntanos tu proyecto, grupo, espacio o cualquier pregunta..."></textarea>
 </div>
-<div class="privacy-ack"><input id="f-privacy" required="" type="checkbox"/><label for="f-privacy">He leído la <a href="/privacidad/">política de privacidad</a>.</label></div>
+<div class="privacy-ack"><input id="f-privacy" name="privacy" value="accepted" required="" type="checkbox"/><label for="f-privacy">He leído la <a href="/privacidad/">política de privacidad</a>.</label></div>
 <button class="form-submit" data-i18n="form_enviar" type="submit">Enviar Consulta →</button>
-<div aria-live="polite" class="form-msg" data-i18n="form_ok" id="form-confirm" role="status">¡Consulta enviada correctamente!</div>
+<div aria-live="polite" class="form-msg" data-i18n="form_ok" id="form-confirm" role="status" hidden>¡Consulta enviada correctamente!</div>
 </form>
 </div>
 </section>
-<section aria-label="Descubre NGT" class="ngt-explora"><div class="ngt-explora-wrap"><p class="ngt-explora-kicker">QUÉ HACEMOS</p><h2>Descubre NGT</h2><p class="ngt-explora-lead">NGT — Next Generation Tour lleva la experiencia turística al siguiente nivel mediante realidad mixta que amplifica el entorno real. Creamos nuevas formas de descubrir destinos, museos y espacios culturales, así como experiencias exclusivas para empresas.</p><nav aria-label="Descubre NGT" class="ngt-explora-links"><a href="/sobre-ngt/">Qué es NGT ↗</a><a href="/museos/">Museos ↗</a><a href="/turismo-cultural/">Turismo cultural ↗</a><a href="/patrimonio/">Patrimonio histórico ↗</a><a href="/educacion/">Educación ↗</a></nav></div></section>
+<section aria-label="Descubre NGT" class="ngt-explora"><div class="ngt-explora-wrap"><p class="ngt-explora-kicker">QUIÉNES SOMOS</p><h2>Descubre NGT</h2><p class="ngt-explora-lead">NGT — Next Generation Tour lleva la experiencia turística al siguiente nivel mediante realidad mixta que amplifica el entorno real. Creamos nuevas formas de descubrir destinos, museos y espacios culturales, así como experiencias exclusivas para empresas.</p><nav aria-label="Descubre NGT" class="ngt-explora-links"><a href="/sobre-ngt/">Qué es NGT ↗</a><a href="/museos/">Museos ↗</a><a href="/turismo-cultural/">Turismo cultural ↗</a><a href="/patrimonio/">Patrimonio histórico ↗</a><a href="/educacion/">Educación ↗</a></nav></div></section>
 <footer>
-<div class="footer-logo"><img alt="Next Generation Tour" src="assets/LogoWeb.png"/></div>
+<div class="footer-logo"><img alt="Next Generation Tour" src="/assets/LogoWeb.png"/></div>
 <div class="footer-copy">© 2026 NGT · Todos los derechos reservados</div>
 <div class="footer-links">
 <a class="footer-link" data-i18n="footer_privacidad" href="/privacidad/">Privacidad</a>
@@ -982,35 +989,6 @@ function toggleCatalogCards(){
     btn.textContent='Ver más';
     grid.scrollIntoView({behavior:'smooth', block:'start'});
   }
-}
-async function enviarFormulario(e){
-  e.preventDefault();
-  var form=document.getElementById('ngt-form'),c=document.getElementById('form-confirm'),btn=form.querySelector('.form-submit');
-  var lang=document.documentElement.lang||'es',t=T[lang]||T.es;
-  if(!form.reportValidity())return;
-  if(form.elements._honey&&form.elements._honey.value.trim())return;
-  var payload={
-    nombre:document.getElementById('f-nombre').value.trim(),
-    email:document.getElementById('f-email').value.trim(),
-    tipo:document.getElementById('f-exp').value,
-    mensaje:document.getElementById('f-msg').value.trim(),
-    _subject:'NGT - Consulta desde nextgenerationtour.es',
-    _template:'table',_url:location.origin+location.pathname
-  };
-  c.style.display='none';c.dataset.state='';btn.disabled=true;
-  try{
-    var res=await fetch('https://formsubmit.co/ajax/info@nextgenerationtour.es',{
-      method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)
-    });
-    var data=await res.json();
-    if(!res.ok||!(data.success===true||data.success==='true'))throw new Error('No enviado');
-    c.textContent=t.form_ok||'Consulta enviada';
-    c.dataset.state='success';c.style.display='block';form.reset();
-  }catch(err){
-    c.textContent="No se pudo enviar la consulta. Puedes escribirnos a"+' ';
-    var a=document.createElement('a');a.href='mailto:info@nextgenerationtour.es';a.textContent='info@nextgenerationtour.es';
-    c.appendChild(a);c.dataset.state='error';c.style.display='block';
-  }finally{btn.disabled=false;}
 }
 
 var T={
@@ -1135,7 +1113,7 @@ fr:{
 Object.entries({"es":{"bespoke_label":"Empresas e instituciones","bespoke_title":"Una experiencia <em>única y exclusiva</em> para tu espacio o marca.","bespoke_desc":"Diseñamos experiencias de realidad mixta a medida para empresas, instituciones, museos y destinos. Transformamos tus espacios, tu historia y tu identidad de marca en experiencias interactivas y memorables.","bespoke_cta":"Hablemos de tu proyecto"},"en":{"bespoke_label":"Businesses and institutions","bespoke_title":"A <em>unique and exclusive</em> experience for your space or brand.","bespoke_desc":"We design bespoke mixed reality experiences for businesses, institutions, museums and destinations. We transform your spaces, your story and your brand identity into memorable, interactive experiences.","bespoke_cta":"Let's talk about your project"},"de":{"bespoke_label":"Unternehmen und Institutionen","bespoke_title":"Ein <em>einzigartiges und exklusives</em> Erlebnis für deinen Raum oder deine Marke.","bespoke_desc":"Wir gestalten maßgeschneiderte Mixed-Reality-Erlebnisse für Unternehmen, Institutionen, Museen und Reiseziele. Wir verwandeln deine Räume, deine Geschichte und deine Markenidentität in interaktive, unvergessliche Erlebnisse.","bespoke_cta":"Über dein Projekt sprechen"},"fr":{"bespoke_label":"Entreprises et institutions","bespoke_title":"Une expérience <em>unique et exclusive</em> pour votre espace ou votre marque.","bespoke_desc":"Nous concevons des expériences de réalité mixte sur mesure pour les entreprises, les institutions, les musées et les destinations. Nous transformons vos espaces, votre histoire et votre identité de marque en expériences interactives et mémorables.","bespoke_cta":"Parlons de votre projet"}}).forEach(function(pair){if(T[pair[0]])Object.assign(T[pair[0]],pair[1]);});
 function setLang(l){
   var t=T[l];if(!t)return;
-  var routes={es:'/',en:'/en/',de:'/de/',fr:'/fr/'};
+  var routes={es:'/basic/es/',en:'/basic/en/',de:'/basic/de/',fr:'/basic/fr/'};
   if(document.documentElement.lang!==l && location.protocol!=='file:'){
     location.href=routes[l]+(location.hash||'');
     return;
@@ -1154,5 +1132,5 @@ function setLang(l){
 initNGTCarousel();
 </script>
 
-</body>
+<script src="/origin-preview/contact-form.js?v=42" type="module"></script></body>
 </html>
