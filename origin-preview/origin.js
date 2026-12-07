@@ -1,7 +1,7 @@
 import {updateAudio} from './audio.js?v=43';
-import {installCinematicNavigation} from './cinematic-navigation.js?v=38';
+import {installCinematicNavigation} from './cinematic-navigation.js?v=44';
 import {createExtension} from './journey-extension.js?v=38';
-import {createEndWorld} from './end-world.js?v=38';
+import {createEndWorld} from './end-world.js?v=44';
 import {pillarFactory} from './ritual-stone.js?v=38';
 import {makeReferenceRelic} from './relic-reference.js?v=38';
 import {RGBELoader} from '../assets/immersive/vendor/loaders/RGBELoader.js';
@@ -17,35 +17,38 @@ import * as T from '../assets/immersive/vendor/three.module.min.js';
 import {GLTFLoader} from '../assets/immersive/vendor/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from '../assets/immersive/vendor/libs/meshopt_decoder.module.js';
 const root=document.documentElement,world=document.querySelector('#world'),status=document.querySelector('#status');
-const reduce=matchMedia('(prefers-reduced-motion: reduce)'),force=new URLSearchParams(location.search).get('motion')!=='0',mobile=()=>innerWidth<851;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)'),force=new URLSearchParams(location.search).get('motion')!=='0',lite=new URLSearchParams(location.search).get('lite')==='1',mobile=()=>innerWidth<851||lite||matchMedia('(pointer:coarse)').matches;
 const introProgress=p=>window.brandIntro?.setProgress?.(p);
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,smooth=x=>{x=clamp(x);return x*x*(3-2*x)},v=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 let seed=93218;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
 const hash=(x,y,z=0)=>{let h=Math.imul(x,374761393)+Math.imul(y,668265263)+Math.imul(z,1597334677);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295};
 function noise(x,y,z=0){let i=Math.floor(x),j=Math.floor(y),k=Math.floor(z),u=smooth(x-i),w=smooth(y-j),t=smooth(z-k);let a=mix(mix(hash(i,j,k),hash(i+1,j,k),u),mix(hash(i,j+1,k),hash(i+1,j+1,k),u),w),b=mix(mix(hash(i,j,k+1),hash(i+1,j,k+1),u),mix(hash(i,j+1,k+1),hash(i+1,j+1,k+1),u),w);return mix(a,b,t)}
 const fb=(x,y,z=0)=>.55*noise(x,y,z)+.28*noise(x*2.12,y*2.12,z*2.12)+.12*noise(x*4.3,y*4.3,z*4.3)+.05*noise(x*9.1,y*9.1,z*9.1);
-function fallback(err){window.brandIntro?.finish(false);console.error('Origin preview:',err);world.dataset.state='error';world.dataset.error=String(err?.message||err);root.classList.remove('ready');root.classList.add('static');root.style.setProperty('--hero','1');root.style.setProperty('--mission','1');status.textContent=window.NGT_LOCALE.error}
+function fallback(err){window.brandIntro?.finish(false);console.error('Origin preview:',err);world.dataset.state='error';world.dataset.error=String(err?.message||err);root.classList.remove('ready');root.classList.add('static');root.style.setProperty('--hero','1');root.style.setProperty('--mission','1');status.textContent=window.NGT_LOCALE.error;const a=document.createElement('a');a.href='/basic/'+document.documentElement.lang.slice(0,2)+'/';a.textContent=' 2D';status.append(a);world.replaceChildren();}
 async function start(){
  // Give the compositor a painted loading state before expensive GL initialization.
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
  const loadingYield=()=>new Promise(resolve=>setTimeout(resolve,0));
  introProgress(.08);await loadingYield();
- const renderer=new T.WebGLRenderer({antialias:!mobile(),powerPreference:'high-performance'});
- const currentPixelRatio=()=>Math.min(devicePixelRatio||1,mobile()?1.0:1.25,Math.sqrt((mobile()?850000:1550000)/Math.max(1,innerWidth*innerHeight)));
+ const renderer=new T.WebGLRenderer({antialias:!mobile(),powerPreference:mobile()?'low-power':'high-performance',alpha:false});
+ const currentPixelRatio=()=>Math.min(devicePixelRatio||1,mobile()?.85:1.25,Math.sqrt((mobile()?500000:1550000)/Math.max(1,innerWidth*innerHeight)));
  introProgress(.14);renderer.setPixelRatio(currentPixelRatio());renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.94;renderer.shadowMap.enabled=!mobile();renderer.shadowMap.type=T.PCFSoftShadowMap;world.append(renderer.domElement);
+ renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();if(mobile()&&!lite){const u=new URL(location.href);u.searchParams.set('lite','1');location.replace(u.href);}else{fallback('WebGL context lost');}},{once:true});
  const scene=new T.Scene();scene.background=new T.Color(0x101626);scene.fog=new T.FogExp2(0x15152a,.0109);
  const camera=new T.PerspectiveCamera(43,innerWidth/innerHeight,.07,180);
  const pmrem=new T.PMREMGenerator(renderer);pmrem.compileEquirectangularShader();let env;try{const hdr=await new RGBELoader().loadAsync(new URL('../assets/immersive/media/spruit_sunrise_1k.hdr',import.meta.url).href);env=pmrem.fromEquirectangular(hdr);hdr.dispose();world.dataset.ibl='spruit-sunrise-hdr'}catch(e){console.warn('HDR unavailable',e);const room=new RoomEnvironment();env=pmrem.fromScene(room,.07);room.dispose();world.dataset.ibl='fallback'}scene.environment=env.texture;scene.environmentIntensity=.72;scene.environmentRotation.y=1.6;pmrem.dispose();
  introProgress(.22);await loadingYield();
- const composer=new EffectComposer(renderer);const renderPass=new RenderPass(scene,camera);composer.addPass(renderPass);const bloom=new UnrealBloomPass(new T.Vector2(innerWidth,innerHeight),.32,.52,1.25);composer.addPass(bloom);composer.addPass(new OutputPass());
+ const composer=mobile()?null:new EffectComposer(renderer);const renderPass=new RenderPass(scene,camera);if(composer){composer.addPass(renderPass);composer.addPass(new UnrealBloomPass(new T.Vector2(innerWidth,innerHeight),.32,.52,1.25));composer.addPass(new OutputPass());}const renderFrame=()=>{if(!renderer.getContext().isContextLost()){if(composer)composer.render();else renderer.render(renderPass.scene,renderPass.camera);}};
  const hemi=new T.HemisphereLight(0xc3d3ff,0x50445d,.85);scene.add(hemi);const key=new T.DirectionalLight(0xffdcab,1.55);key.position.set(3.8,12,-8.2);key.target.position.set(3,1,-4);key.castShadow=!mobile();key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-15,right:15,top:15,bottom:-15,near:.1,far:50});key.shadow.normalBias=.04;key.shadow.bias=-.0002;scene.add(key,key.target);
  const rim=new T.DirectionalLight(0x7fcaff,1.5);rim.position.set(12,5,-10);scene.add(rim);
  const fill=new T.DirectionalLight(0xcfa2ff,1.05);fill.position.set(-6,7,13);scene.add(fill); const frontFill=new T.DirectionalLight(0xffe9cf,.48);frontFill.position.set(7,5,13);scene.add(frontFill);
  const loadingManager=new T.LoadingManager();loadingManager.onProgress=(_url,loaded,total)=>introProgress(.30+.25*loaded/Math.max(1,total));const loader=new T.TextureLoader(loadingManager),gltf=new GLTFLoader(loadingManager);gltf.setMeshoptDecoder(MeshoptDecoder);const media=new URL('../assets/immersive/media/',import.meta.url);
- async function tex(name,color=false){const t=await loader.loadAsync(new URL(name,media).href);if(color)t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
+ async function tex(name,color=false){const t=await loader.loadAsync(new URL(name,media).href);if(mobile())limitTexture(t,lite?512:1024);if(color)t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
+ function limitTexture(t,max){const im=t?.image;if(!im||!im.width||!im.height||Math.max(im.width,im.height)<=max)return;const c=document.createElement('canvas'),scale=max/Math.max(im.width,im.height);c.width=Math.max(1,Math.round(im.width*scale));c.height=Math.max(1,Math.round(im.height*scale));const g=c.getContext('2d');if(!g)return;g.drawImage(im,0,0,c.width,c.height);t.image=c;t.needsUpdate=true;}
+ function compactModel(g){if(!mobile()||!g)return;const seen=new Set();g.scene.traverse(o=>{if(o.isMesh)for(const m of Array.isArray(o.material)?o.material:[o.material])for(const t of Object.values(m))if(t?.isTexture&&!seen.has(t)){seen.add(t);limitTexture(t,lite?512:1024);}});}
  introProgress(.30);
- const [col,norm,orm,wet,wetN,wetORM,scanA,scanB,paveC,paveN,paveR,mossC,mossN,mossR,glassesGLTF,heroRockGLTF,...models]=await Promise.all([tex('dark_stone_color.webp',true),tex('dark_stone_normal.webp'),tex('dark_stone_orm.webp'),tex('wet_rock_color.webp',true),tex('wet_rock_normal.webp'),tex('wet_rock_orm.webp'),gltf.loadAsync(new URL('standing_stone_broad.glb',media).href),gltf.loadAsync(new URL('standing_stone_slender.glb',media).href),...['flagstone','moss_rock'].flatMap(n=>[tex(n+'_color.webp',true),tex(n+'_normal.webp'),tex(n+'_orm.webp')]),gltf.loadAsync(new URL('gafas-desmontables.glb',media).href),gltf.loadAsync(new URL('rock_1.glb',media).href),...['rock_face_a.glb','rock_face_b.glb'].map(n=>gltf.loadAsync(new URL(n,media).href))]);
- introProgress(.55);await loadingYield();
+ const [col,norm,orm,wet,wetN,wetORM,scanA,scanB,paveC,paveN,paveR,mossC,mossN,mossR,glassesGLTF,heroRockGLTF,...models]=await Promise.all([tex('dark_stone_color.webp',true),tex('dark_stone_normal.webp'),tex('dark_stone_orm.webp'),tex('wet_rock_color.webp',true),tex('wet_rock_normal.webp'),tex('wet_rock_orm.webp'),gltf.loadAsync(new URL('standing_stone_broad.glb',media).href),gltf.loadAsync(new URL('standing_stone_slender.glb',media).href),...['flagstone','moss_rock'].flatMap(n=>[tex(n+'_color.webp',true),tex(n+'_normal.webp'),tex(n+'_orm.webp')]),Promise.resolve(null),gltf.loadAsync(new URL('rock_1.glb',media).href),...['rock_face_a.glb','rock_face_b.glb'].map(n=>gltf.loadAsync(new URL(n,media).href))]);
+ for(const g of [scanA,scanB,heroRockGLTF,...models])compactModel(g);introProgress(.55);await loadingYield();
  const stone=new T.MeshStandardMaterial({map:col,normalMap:norm,roughnessMap:orm,aoMap:orm,aoMapIntensity:.86,roughness:.92,metalness:.02,color:0xa29a9c,normalScale:new T.Vector2(1.0,1.0)});
  const wetStone=new T.MeshStandardMaterial({map:wet,normalMap:wetN,roughnessMap:wetORM,aoMap:wetORM,aoMapIntensity:.9,roughness:.64,metalness:.055,color:0x9a949c,normalScale:new T.Vector2(1.08,1.08)});
  const paving=new T.MeshPhysicalMaterial({map:col,normalMap:norm,roughnessMap:orm,aoMap:orm,aoMapIntensity:.65,roughness:.48,metalness:.08,clearcoat:.24,clearcoatRoughness:.35,normalScale:new T.Vector2(1.1,1.1),color:0x9f9299});
@@ -210,45 +213,34 @@ async function start(){
  const flare=glow(0xffcc87,X,.35,Z+.1,2.0,.10);
  const shaft=glow(0xffcc87,X,7.5,Z-1.5,3,.035);
  introProgress(.78);await loadingYield();
- const extension=await createExtension({renderer,environment:scene.environment,stoneTex:col,normalTex:norm,mobile,world,glassesScene:glassesGLTF?.scene,portalParticleMaterials:{passage:passageDust.material,dust:dust.material}});
- const endWorld=await createEndWorld({environment:scene.environment,renderer,mobile});world.dataset.version='43';world.dataset.templeMaterials=endWorld.scene.userData.templeNativeMaterials.join('|');world.dataset.templeNativeMaps=String(endWorld.scene.userData.templeNativeMaps);world.dataset.endGeometry=String(endWorld.blocks.length+endWorld.wall.children.length);
- let galleryMediaReady=false,introReleased=false;extension.mediaReady.finally(()=>{galleryMediaReady=true;introProgress(.97);});
- introProgress(.88);
+ let extension=null,endWorld=null,introReleased=false,laterStarted=false,laterFailed=false;world.dataset.version='44';introProgress(.88);
  let pointer=new T.Vector2(),ps=new T.Vector2();addEventListener('pointermove',e=>pointer.set(e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1),{passive:true});
  let last=0,time=0,progress=0,raf=0,active=true,missionY=1,layout={};
  const sectionIds=['origen','mision','umbral','gafas','catalogo','experiencia','construccion','empresas','fragmentacion','contact','que-hacemos'];
  const sectionNodes=sectionIds.map(id=>document.getElementById(id));
  function measure(){const next={H:innerHeight,limit:Math.max(0,document.documentElement.scrollHeight-innerHeight)};for(let i=0;i<sectionIds.length;i++)next[sectionIds[i]]=sectionNodes[i].offsetTop;layout=next;missionY=next.mision;}
  const styleCache=new Map();function css(name,value){const str=Number(value).toFixed(4);if(styleCache.get(name)!==str){styleCache.set(name,str);root.style.setProperty(name,str);}}
- let sizeKey='';function resize(){const ratio=currentPixelRatio(),key=`${innerWidth}:${innerHeight}:${ratio}`;if(sizeKey!==key){sizeKey=key;renderer.setPixelRatio(ratio);renderer.setSize(innerWidth,innerHeight);composer.setPixelRatio(ratio);composer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}measure();}
- await Promise.allSettled([extension.mediaReady,document.fonts?.ready]);if(window.brandIntro?.skipped){renderer.dispose();world.replaceChildren();return;}root.classList.add('ready');resize();progress=clamp(scrollY/missionY);addEventListener('resize',resize,{passive:true});if('ResizeObserver'in window)new ResizeObserver(measure).observe(document.body);
- // Warm all chapters while the loading overlay is still visible. Keep the same renderer and framebuffer.
+ let sizeKey='';function resize(){const ratio=currentPixelRatio(),key=`${innerWidth}:${innerHeight}:${ratio}`;if(sizeKey!==key){sizeKey=key;renderer.setPixelRatio(ratio);renderer.setSize(innerWidth,innerHeight);composer?.setPixelRatio(ratio);composer?.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}measure();}
+ if(window.brandIntro?.skipped){composer?.dispose();renderer.dispose();world.replaceChildren();return;}root.classList.add('ready');resize();progress=clamp(scrollY/missionY);addEventListener('resize',resize,{passive:true});if('ResizeObserver'in window)new ResizeObserver(measure).observe(document.body);
+ // Warm only the first chapter. Load the two large later GLBs after the first scene is visible.
  camera.position.set(0,3.8,18.5);camera.lookAt(-1.75,2.9,-3.5);
- const warmViews=[{scene,cam:camera},...extension.prepareViews,{scene:endWorld.scene,cam:endWorld.camera}];
- const nextPaint=()=>new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
- const warmRatio=Math.min(currentPixelRatio(),.5,Math.sqrt(230400/Math.max(1,innerWidth*innerHeight)));renderer.setPixelRatio(warmRatio);renderer.setSize(innerWidth,innerHeight);composer.setPixelRatio(warmRatio);composer.setSize(innerWidth,innerHeight);await nextPaint();
- for(let i=0;i<warmViews.length;i++){
-  const {scene:sc,cam}=warmViews[i],hidden=[],textures=new Set();
-  sc.traverse(obj=>{if(!obj.visible){hidden.push(obj);obj.visible=true;}if(obj.material){for(const m of (Array.isArray(obj.material)?obj.material:[obj.material])){for(const v of Object.values(m))if(v?.isTexture)textures.add(v);for(const u of Object.values(m.uniforms||{}))if(u.value?.isTexture)textures.add(u.value);}}});
-  try{if(renderer.compileAsync)await renderer.compileAsync(sc,cam);else renderer.compile(sc,cam);
-   // Upload textures in small batches before the first guided journey.
-   for(const texture of textures){if(renderer.initTexture)renderer.initTexture(texture);await nextPaint();}
-  }catch(e){console.warn('Chapter warmup',i,e);}finally{for(const obj of hidden)obj.visible=false;}
-  if(i===3){
-   // Exercise the actual wall, fragmentation and temple render paths (not only shader linking).
-   const endArgs={time:0,enter:layout.construccion,companies:layout.empresas,fragment:layout.fragmentacion,contact:layout.contact,what:layout['que-hacemos'],pointer:ps};
-   for(const y of [layout.empresas,(layout.fragmentacion+layout.contact)*.5,layout.contact,layout['que-hacemos']+layout.H*1.38]){
-    endWorld.update({...endArgs,y});renderPass.scene=sc;renderPass.camera=cam;composer.render();await nextPaint();
-   }
-  }
-  if(i===1){cam.position.set(0,.5,10.6);cam.lookAt(0,.5,0);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();}
-  renderPass.scene=sc;renderPass.camera=cam;composer.render();await nextPaint();
-  if(window.brandIntro?.skipped){composer.dispose();renderer.dispose();world.replaceChildren();return;}
- }
- renderPass.scene=scene;renderPass.camera=camera;sizeKey='';resize();await nextPaint();
+ try{if(renderer.compileAsync)await renderer.compileAsync(scene,camera);}catch(e){console.warn('Hero precompile',e);}
+ await loadingYield();
  const navigation=installCinematicNavigation({reduced:reduce,force,getLayout:()=>layout,onState:active=>{world.dataset.navigation=active?'guided':'manual';}});
- extension.setNavigation((target,kind)=>navigation.goTo(target,kind));
- function draw(now){if(!active)return;if(introReleased&&window.brandIntro?.phase==='forming'){last=now;raf=requestAnimationFrame(draw);return;}let wall=Math.min(1,Math.max(.001,(now-(last||now))/1000));last=now;time+=Math.min(wall,.07);const guided=navigation.active,y=navigation.step(now);let target=clamp(y/Math.max(1,missionY));progress=guided?target:mix(progress,target,1-Math.exp(-wall*6));if(Math.abs(progress-target)<.0008)progress=target;let p=progress;ps.lerp(pointer,1-Math.exp(-wall*3));let approach=smooth(p/.55),open=smooth((p-.17)/.40),cross=smooth((p-.50)/.40);
+ const locales={es:'Preparando el siguiente entorno 3D…',en:'Preparing the next 3D scene…',de:'Nächste 3D-Szene wird geladen…',fr:'Préparation de la prochaine scène 3D…'};
+ async function prepareLater(){if(laterStarted||!active)return;laterStarted=true;try{
+  const glasses=await gltf.loadAsync(new URL('gafas-desmontables.glb',media).href);compactModel(glasses);
+  const ext=await createExtension({renderer,environment:scene.environment,stoneTex:col,normalTex:norm,mobile,world,glassesScene:glasses.scene,portalParticleMaterials:{passage:passageDust.material,dust:dust.material}});
+  ext.setNavigation((target,kind)=>navigation.goTo(target,kind));
+  if(renderer.compileAsync&&!mobile())for(const {scene:sc,cam} of ext.prepareViews)await renderer.compileAsync(sc,cam).catch(()=>{});
+  extension=ext;world.dataset.extensionReady='true';await loadingYield();
+  const end=await createEndWorld({environment:scene.environment,renderer,mobile,limitTexture,compactModel});
+  if(renderer.compileAsync&&!mobile())await renderer.compileAsync(end.scene,end.camera).catch(()=>{});
+  endWorld=end;world.dataset.templeMaterials=end.scene.userData.templeNativeMaterials.join('|');world.dataset.templeNativeMaps=String(end.scene.userData.templeNativeMaps);world.dataset.endGeometry=String(end.blocks.length+end.wall.children.length);world.dataset.endReady='true';
+ }catch(e){laterFailed=true;console.warn('Later scene:',e);status.textContent=window.NGT_LOCALE.error;const a=document.createElement('a');a.href='/basic/'+document.documentElement.lang.slice(0,2)+'/';a.textContent=' 2D';status.append(a);status.classList.add('chapter-loading');}}
+ function gate(){return !extension?Math.max(0,layout.umbral-layout.H*.65-2):!endWorld?Math.max(0,layout.construccion-layout.H*.03):Infinity;}
+ window.addEventListener('ngt-intro-ready',prepareLater,{once:true});if(window.brandIntro?.phase==='done')prepareLater();
+ function draw(now){if(!active)return;if(introReleased&&window.brandIntro?.phase==='forming'){last=now;raf=requestAnimationFrame(draw);return;}let wall=Math.min(1,Math.max(.001,(now-(last||now))/1000));last=now;time+=Math.min(wall,.07);if(renderer.getContext().isContextLost()){active=false;return;}const guided=navigation.active,ceiling=gate();let y=navigation.step(now,ceiling);if(y>ceiling){y=ceiling;window.scrollTo({top:y,behavior:'instant'});}const waiting=Number.isFinite(ceiling)&&y>=ceiling-3;if(waiting&&!laterFailed){status.textContent=locales[document.documentElement.lang.slice(0,2)]||locales.en;}status.classList.toggle('chapter-loading',waiting||laterFailed);let target=clamp(y/Math.max(1,missionY));progress=guided?target:mix(progress,target,1-Math.exp(-wall*6));if(Math.abs(progress-target)<.0008)progress=target;let p=progress;ps.lerp(pointer,1-Math.exp(-wall*3));let approach=smooth(p/.55),open=smooth((p-.17)/.40),cross=smooth((p-.50)/.40);
  if(y<layout.gafas+layout.H*.08){
  const cx=mix(.0,X,approach)+ps.x*.19,cy=mix(3.8,3.05,approach)+ps.y*.10,cz=mix(18.5,1.8,approach)-cross*13.8;
  camera.position.set(cx,cy,cz);camera.lookAt(mix(-1.75,X,approach)+ps.x*.12,mix(2.9,3.05,approach),mix(-3.5,-8,approach)-cross*13);let fov=mobile()?65:43;if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix()}
@@ -263,14 +255,14 @@ async function start(){
  }
  css('--hero',1-smooth(p/.15));css('--transition-copy',smooth((p-.26)/.13)*(1-smooth((p-.66)/.13)));
  world.dataset.progress=p.toFixed(3);world.dataset.fragment=open.toFixed(3);world.dataset.cameraZ=camera.position.z.toFixed(2);world.dataset.state='ready';
- const extra=extension.update({y,time,portal,originCamera:camera,X,guided,layout});
+ const extra=extension?extension.update({y,time,portal,originCamera:camera,X,guided,layout}):{show:false,scene,cam:camera,skipRender:false};
  css('--mission',extra.show?1-smooth((y-(layout.umbral-layout.H*.65))/(layout.H*.42)):smooth((p-.83)/.15));css('--shade',extra.show?0:1-smooth(p/.38)*.78);
  const companies=layout.empresas,enter=layout.construccion;let view=extra;
- if(y>=enter){view=endWorld.update({y,time,enter,companies,fragment:layout.fragmentacion,contact:layout.contact,what:layout['que-hacemos'],pointer:ps});world.dataset.chapter=y<companies?'construccion':y<layout.contact?'empresas':y<layout['que-hacemos']?'contacto':'que-hacemos';css('--shade',0);world.dataset.wallAssembly=endWorld.scene.userData.assembly.toFixed(3);world.dataset.wallFragment=endWorld.scene.userData.fragmentation.toFixed(3);}
- if(introReleased)updateAudio(y,layout,y>=enter?endWorld.scene.userData.fragmentation:0);
+ if(y>=enter&&endWorld){view=endWorld.update({y,time,enter,companies,fragment:layout.fragmentacion,contact:layout.contact,what:layout['que-hacemos'],pointer:ps});world.dataset.chapter=y<companies?'construccion':y<layout.contact?'empresas':y<layout['que-hacemos']?'contacto':'que-hacemos';css('--shade',0);world.dataset.wallAssembly=endWorld.scene.userData.assembly.toFixed(3);world.dataset.wallFragment=endWorld.scene.userData.fragmentation.toFixed(3);}
+ if(introReleased)updateAudio(y,layout,y>=enter&&endWorld?endWorld.scene.userData.fragmentation:0);
  renderPass.scene=view.scene||scene;renderPass.camera=view.cam||camera;
- if(y>=enter||!extra.skipRender){composer.render();if(galleryMediaReady&&!introReleased){introReleased=true;introProgress(1);window.brandIntro?.finish(true);}}raf=requestAnimationFrame(draw)
+ if(y>=enter||!extra.skipRender){renderFrame();if(!introReleased){introReleased=true;introProgress(1);window.brandIntro?.finish(true);if(!window.brandIntro)prepareLater();}}raf=requestAnimationFrame(draw)
  }
- raf=requestAnimationFrame(draw);document.addEventListener('visibilitychange',()=>{if(document.hidden){active=false;cancelAnimationFrame(raf)}else if(!active){active=true;last=0;raf=requestAnimationFrame(draw)}});renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();active=false;cancelAnimationFrame(raf);fallback('WebGL context lost')});
+ raf=requestAnimationFrame(draw);document.addEventListener('visibilitychange',()=>{if(document.hidden){active=false;cancelAnimationFrame(raf)}else if(!active){active=true;last=0;raf=requestAnimationFrame(draw)}});
 }
 if(!force){window.brandIntro?.finish(false);root.classList.add('static');status.textContent=window.NGT_LOCALE.reduced;const a=document.createElement('a');a.textContent=window.NGT_LOCALE.enable;a.href='?motion=1';status.append(a);world.dataset.state='reduced-motion'}else if(!window.brandIntro?.skipped)start().catch(fallback);
