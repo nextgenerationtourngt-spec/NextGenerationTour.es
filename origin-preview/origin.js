@@ -1,7 +1,7 @@
 import {updateAudio} from './audio.js?v=43';
 import {installCinematicNavigation} from './cinematic-navigation.js?v=44';
 import {createExtension} from './journey-extension.js?v=38';
-import {createEndWorld} from './end-world.js?v=45';
+import {createEndWorld} from './end-world.js?v=46';
 import {pillarFactory} from './ritual-stone.js?v=38';
 import {makeReferenceRelic} from './relic-reference.js?v=38';
 import {RGBELoader} from '../assets/immersive/vendor/loaders/RGBELoader.js';
@@ -30,8 +30,10 @@ async function start(){
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
  const loadingYield=()=>new Promise(resolve=>setTimeout(resolve,0));
  introProgress(.08);await loadingYield();
- const renderer=new T.WebGLRenderer({antialias:!mobile(),powerPreference:mobile()?'low-power':'high-performance',alpha:false});
- const currentPixelRatio=()=>Math.min(devicePixelRatio||1,lite?.65:mobile()?.85:1.25,Math.sqrt((lite?280000:mobile()?500000:1550000)/Math.max(1,innerWidth*innerHeight)));
+ const renderer=new T.WebGLRenderer({antialias:!lite,powerPreference:lite?'low-power':'high-performance',alpha:false});
+ // Mobile high-DPI budget with gradual, hysteretic adaptation. Never resize during a guided journey.
+ let qualityScale=1;const qualityCap=()=>Math.min(devicePixelRatio||1,lite?1.15:mobile()?1.8:1.25,Math.sqrt((lite?550000:mobile()?1200000:1550000)/Math.max(1,innerWidth*innerHeight)),renderer.capabilities.maxTextureSize/Math.max(innerWidth,innerHeight));
+ const currentPixelRatio=()=>mobile()?Math.min(qualityCap(),Math.max(Math.min(1,qualityCap()),qualityCap()*qualityScale)):qualityCap();
  introProgress(.14);renderer.setPixelRatio(currentPixelRatio());renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.94;renderer.shadowMap.enabled=!mobile();renderer.shadowMap.type=T.PCFSoftShadowMap;world.append(renderer.domElement);
  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();if(mobile()&&!lite){const u=new URL(location.href);u.searchParams.set('lite','1');location.replace(u.href);}else{fallback('WebGL context lost');}},{once:true});
  const scene=new T.Scene();scene.background=new T.Color(0x101626);scene.fog=new T.FogExp2(0x15152a,.0109);
@@ -43,9 +45,9 @@ async function start(){
  const rim=new T.DirectionalLight(0x7fcaff,1.5);rim.position.set(12,5,-10);scene.add(rim);
  const fill=new T.DirectionalLight(0xcfa2ff,1.05);fill.position.set(-6,7,13);scene.add(fill); const frontFill=new T.DirectionalLight(0xffe9cf,.48);frontFill.position.set(7,5,13);scene.add(frontFill);
  const loadingManager=new T.LoadingManager();loadingManager.onProgress=(_url,loaded,total)=>introProgress(.30+.25*loaded/Math.max(1,total));const loader=new T.TextureLoader(loadingManager),gltf=new GLTFLoader(loadingManager);gltf.setMeshoptDecoder(MeshoptDecoder);const media=new URL('../assets/immersive/media/',import.meta.url);
- async function tex(name,color=false){const t=await loader.loadAsync(new URL(name,media).href);if(mobile())limitTexture(t,lite?512:1024);if(color)t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
+ async function tex(name,color=false){const t=await loader.loadAsync(new URL(name,media).href);if(mobile())limitTexture(t,lite?1024:2048);if(color)t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
  function limitTexture(t,max){const im=t?.image;if(!im||!im.width||!im.height||Math.max(im.width,im.height)<=max)return;const c=document.createElement('canvas'),scale=max/Math.max(im.width,im.height);c.width=Math.max(1,Math.round(im.width*scale));c.height=Math.max(1,Math.round(im.height*scale));const g=c.getContext('2d');if(!g)return;try{g.drawImage(im,0,0,c.width,c.height);t.image=c;t.needsUpdate=true;}catch(e){console.warn('Texture resize skipped',e);}}
- function compactModel(g){if(!mobile()||!g)return;const seen=new Set();g.scene.traverse(o=>{if(o.isMesh)for(const m of Array.isArray(o.material)?o.material:[o.material])for(const t of Object.values(m))if(t?.isTexture&&!seen.has(t)){seen.add(t);limitTexture(t,lite?512:1024);}});}
+ function compactModel(g){if(!mobile()||!g)return;const seen=new Set();g.scene.traverse(o=>{if(o.isMesh)for(const m of Array.isArray(o.material)?o.material:[o.material])for(const t of Object.values(m))if(t?.isTexture&&!seen.has(t)){seen.add(t);limitTexture(t,lite?1024:2048);}});}
  introProgress(.30);
  const [col,norm,orm,wet,wetN,wetORM,scanA,scanB,paveC,paveN,paveR,mossC,mossN,mossR,glassesGLTF,heroRockGLTF,...models]=await Promise.all([tex('dark_stone_color.webp',true),tex('dark_stone_normal.webp'),tex('dark_stone_orm.webp'),tex('wet_rock_color.webp',true),tex('wet_rock_normal.webp'),tex('wet_rock_orm.webp'),gltf.loadAsync(new URL('standing_stone_broad.glb',media).href),gltf.loadAsync(new URL('standing_stone_slender.glb',media).href),...['flagstone','moss_rock'].flatMap(n=>[tex(n+'_color.webp',true),tex(n+'_normal.webp'),tex(n+'_orm.webp')]),Promise.resolve(null),gltf.loadAsync(new URL('rock_1.glb',media).href),...['rock_face_a.glb','rock_face_b.glb'].map(n=>gltf.loadAsync(new URL(n,media).href))]);
  for(const g of [scanA,scanB,heroRockGLTF,...models])compactModel(g);introProgress(.55);await loadingYield();
@@ -213,14 +215,14 @@ async function start(){
  const flare=glow(0xffcc87,X,.35,Z+.1,2.0,.10);
  const shaft=glow(0xffcc87,X,7.5,Z-1.5,3,.035);
  introProgress(.78);await loadingYield();
- let extension=null,endWorld=null,introReleased=false,laterStarted=false,laterFailed=false;world.dataset.version='45';introProgress(.88);
+ let extension=null,endWorld=null,introReleased=false,laterStarted=false,laterFailed=false;world.dataset.version='46';introProgress(.88);
  let pointer=new T.Vector2(),ps=new T.Vector2();addEventListener('pointermove',e=>pointer.set(e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1),{passive:true});
  let last=0,time=0,progress=0,raf=0,active=true,missionY=1,layout={};
  const sectionIds=['origen','mision','umbral','gafas','catalogo','experiencia','construccion','empresas','fragmentacion','contact','que-hacemos'];
  const sectionNodes=sectionIds.map(id=>document.getElementById(id));
  function measure(){const next={H:innerHeight,limit:Math.max(0,document.documentElement.scrollHeight-innerHeight)};for(let i=0;i<sectionIds.length;i++)next[sectionIds[i]]=sectionNodes[i].offsetTop;layout=next;missionY=next.mision;}
  const styleCache=new Map();function css(name,value){const str=Number(value).toFixed(4);if(styleCache.get(name)!==str){styleCache.set(name,str);root.style.setProperty(name,str);}}
- let sizeKey='';function resize(){const ratio=currentPixelRatio(),key=`${innerWidth}:${innerHeight}:${ratio}`;if(sizeKey!==key){sizeKey=key;renderer.setPixelRatio(ratio);renderer.setSize(innerWidth,innerHeight);composer?.setPixelRatio(ratio);composer?.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}measure();}
+ let sizeKey='';function resize(){const ratio=currentPixelRatio(),key=`${innerWidth}:${innerHeight}:${ratio}`;if(sizeKey!==key){sizeKey=key;renderer.setPixelRatio(ratio);renderer.setSize(innerWidth,innerHeight);world.dataset.pixelRatio=ratio.toFixed(2);composer?.setPixelRatio(ratio);composer?.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}measure();}
  if(window.brandIntro?.skipped){composer?.dispose();renderer.dispose();world.replaceChildren();return;}root.classList.add('ready');resize();progress=clamp(scrollY/missionY);addEventListener('resize',resize,{passive:true});if('ResizeObserver'in window)new ResizeObserver(measure).observe(document.body);
  // Warm only the first chapter. Load the two large later GLBs after the first scene is visible.
  camera.position.set(0,3.8,18.5);camera.lookAt(-1.75,2.9,-3.5);
@@ -240,6 +242,13 @@ async function start(){
  }catch(e){laterFailed=true;console.warn('Later scene:',e);status.textContent=window.NGT_LOCALE.error;const a=document.createElement('a');a.href='/basic/'+document.documentElement.lang.slice(0,2)+'/';a.textContent=' 2D';status.append(a);status.classList.add('chapter-loading');}}
  function gate(){return !extension?Math.max(0,layout.umbral-layout.H*.65-2):!endWorld?Math.max(0,layout.construccion-layout.H*.03):Infinity;}
  window.addEventListener('ngt-intro-ready',prepareLater,{once:true});if(window.brandIntro?.phase==='done')prepareLater();
+ let perfSum=0,perfFrames=0,perfWindows=0,perfGood=0,lastSample=0,lastChange=0;
+ function tuneResolution(now,guided,y){const delta=lastSample?now-lastSample:0;lastSample=now;
+  if(!mobile()||!introReleased||window.brandIntro?.phase!=='done'||guided||document.hidden||Math.abs(y-window.scrollY)>1||(!endWorld&&laterStarted)||delta<=0||delta>250){perfSum=perfFrames=perfGood=perfWindows=0;return;}
+  perfSum+=delta;perfFrames++;if(perfSum<2300)return;const fps=1000*perfFrames/perfSum;perfSum=perfFrames=0;world.dataset.measuredFps=fps.toFixed(1);perfWindows=fps<28?perfWindows+1:0;perfGood=fps>50?perfGood+1:0;
+  if(now-lastChange<6500)return;let next=qualityScale;if(perfWindows>=2)next=Math.max(.56,qualityScale-.12);else if(perfGood>=3)next=Math.min(1,qualityScale+.08);
+  if(next!==qualityScale){qualityScale=next;lastChange=now;perfWindows=perfGood=0;resize();}
+ }
  function draw(now){if(!active)return;if(introReleased&&window.brandIntro?.phase==='forming'){last=now;raf=requestAnimationFrame(draw);return;}let wall=Math.min(1,Math.max(.001,(now-(last||now))/1000));last=now;time+=Math.min(wall,.07);if(renderer.getContext().isContextLost()){active=false;return;}const guided=navigation.active,ceiling=gate();let y=navigation.step(now,ceiling);if(y>ceiling){y=ceiling;window.scrollTo({top:y,behavior:'instant'});}const waiting=Number.isFinite(ceiling)&&y>=ceiling-3;if(waiting&&!laterFailed){status.textContent=locales[document.documentElement.lang.slice(0,2)]||locales.en;}status.classList.toggle('chapter-loading',waiting||laterFailed);let target=clamp(y/Math.max(1,missionY));progress=guided?target:mix(progress,target,1-Math.exp(-wall*6));if(Math.abs(progress-target)<.0008)progress=target;let p=progress;ps.lerp(pointer,1-Math.exp(-wall*3));let approach=smooth(p/.55),open=smooth((p-.17)/.40),cross=smooth((p-.50)/.40);
  if(y<layout.gafas+layout.H*.08){
  const cx=mix(.0,X,approach)+ps.x*.19,cy=mix(3.8,3.05,approach)+ps.y*.10,cz=mix(18.5,1.8,approach)-cross*13.8;
@@ -261,7 +270,7 @@ async function start(){
  if(y>=enter&&endWorld){view=endWorld.update({y,time,enter,companies,fragment:layout.fragmentacion,contact:layout.contact,what:layout['que-hacemos'],pointer:ps});world.dataset.chapter=y<companies?'construccion':y<layout.contact?'empresas':y<layout['que-hacemos']?'contacto':'que-hacemos';css('--shade',0);world.dataset.wallAssembly=endWorld.scene.userData.assembly.toFixed(3);world.dataset.wallFragment=endWorld.scene.userData.fragmentation.toFixed(3);}
  if(introReleased)updateAudio(y,layout,y>=enter&&endWorld?endWorld.scene.userData.fragmentation:0);
  renderPass.scene=view.scene||scene;renderPass.camera=view.cam||camera;
- if(y>=enter||!extra.skipRender){renderFrame();if(!introReleased){introReleased=true;introProgress(1);window.brandIntro?.finish(true);if(!window.brandIntro)prepareLater();}}raf=requestAnimationFrame(draw)
+ if(y>=enter||!extra.skipRender){renderFrame();tuneResolution(now,guided,y);if(!introReleased){introReleased=true;introProgress(1);window.brandIntro?.finish(true);if(!window.brandIntro)prepareLater();}}raf=requestAnimationFrame(draw)
  }
  raf=requestAnimationFrame(draw);document.addEventListener('visibilitychange',()=>{if(document.hidden){active=false;cancelAnimationFrame(raf)}else if(!active){active=true;last=0;raf=requestAnimationFrame(draw)}});
 }
