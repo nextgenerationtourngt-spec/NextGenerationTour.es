@@ -1,7 +1,7 @@
 /* Sigilo Vivo — a lightweight, non-intercepting pointer, desktop only. */
 (()=>{
  const fine=matchMedia('(any-pointer:fine) and (any-hover:hover)');
- if(!fine.matches||!window.PointerEvent)return;
+ if(!fine.matches||!window.PointerEvent||matchMedia('(forced-colors:active)').matches)return;
  const root=document.documentElement;
  const style=document.createElement('style');
  style.textContent=`
@@ -9,7 +9,7 @@
  #sigilo-pointer{position:fixed;left:0;top:0;width:80px;height:80px;z-index:2147483646;pointer-events:none!important;visibility:hidden;transform:translate3d(-160px,-160px,0);will-change:transform;contain:layout style;user-select:none}
  html.sigilo-active #sigilo-pointer{visibility:visible}
  #sigilo-pointer svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
- #sigilo-pointer .sig-body{transform-origin:35px 38px;transition:transform .18s ease}
+ #sigilo-pointer .sig-body{transform-origin:10px 10px;transition:transform .18s ease}
  #sigilo-pointer .sig-halo,#sigilo-pointer .sig-trail,#sigilo-pointer .sig-loading,#sigilo-pointer .sig-burst{opacity:0;transition:opacity .18s ease}
  #sigilo-pointer .sig-halo,#sigilo-pointer .sig-loading{transform-origin:38px 38px}
  #sigilo-pointer[data-state=hover] .sig-halo,#sigilo-pointer[data-state=drag] .sig-halo{opacity:.86}
