@@ -230,7 +230,7 @@ async function start(){
   sc.traverse(obj=>{if(!obj.visible){hidden.push(obj);obj.visible=true;}if(obj.material){for(const m of (Array.isArray(obj.material)?obj.material:[obj.material])){for(const v of Object.values(m))if(v?.isTexture)textures.add(v);for(const u of Object.values(m.uniforms||{}))if(u.value?.isTexture)textures.add(u.value);}}});
   try{if(renderer.compileAsync)await renderer.compileAsync(sc,cam);else renderer.compile(sc,cam);
    // Upload textures in small batches before the first guided journey.
-   let n=0;for(const texture of textures){if(renderer.initTexture)renderer.initTexture(texture);if(++n%8===0)await nextPaint();}
+   let n=0;for(const texture of textures){if(renderer.initTexture)renderer.initTexture(texture);if(++n%2===0)await nextPaint();}
   }catch(e){console.warn('Chapter warmup',i,e);}finally{for(const obj of hidden)obj.visible=false;}
   if(i===3){
    // Exercise the actual wall, fragmentation and temple render paths (not only shader linking).
