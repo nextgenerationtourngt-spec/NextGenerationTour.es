@@ -60,20 +60,28 @@
  </g>
  <g class="sig-burst" fill="none" stroke-linejoin="round"><circle cx="10" cy="10" r="19" stroke="#dd9cff" stroke-width="1.5"/><circle cx="10" cy="10" r="30" stroke="#75dfff" stroke-width=".9" stroke-dasharray="5 8"/><path d="M10 -23 l3 6 -3 6 -3 -6z M34 -8 l5 1 -1 5 -5 -1z M40 18 l4 4 -5 3 -2 -4z M18 39 l2 6 -5 -3z M-17 31 l-5 1 2 -6z M-24 2 l5 -3 1 6z M-8 -17 l-1 -6 5 4z" fill="#d88bff" stroke="#f2d6ff" stroke-width=".6"/></g>
  </svg>`;
+ // V52: native, static sigil while the intro renders; no per-frame JS positioning.
+ const introCursor=node.querySelector('svg').cloneNode(true);
+ introCursor.querySelectorAll('.sig-halo,.sig-trail,.sig-loading,.sig-burst').forEach(el=>el.remove());
+ introCursor.setAttribute('width','36');introCursor.setAttribute('height','36');
+ const cursorUrl='data:image/svg+xml,'+encodeURIComponent(new XMLSerializer().serializeToString(introCursor));
+ style.textContent+='\nhtml.intro-running,html.intro-running *{cursor:url("'+cursorUrl+'") 4 4,auto!important}html.intro-running #sigilo-pointer{visibility:hidden!important}\n';
  document.body.append(node);
  let x=0,y=0,raf=0,lastTarget=null,down=null,drag=false,shown=false,clickTimer=0;
  const status=document.getElementById('status');
  const interactive='a[href],button:not(:disabled),summary,label[for],[role="button"],[role="link"],input[type="checkbox"],input[type="radio"],input[type="range"],input,textarea,select,[contenteditable]:not([contenteditable="false"]),.xp-carousel-viewport';
  const native='iframe,video[controls],audio[controls]';
  function update(){
+  if(root.classList.contains('intro-running')){if(shown)hide();return;}
   if(!shown)return;
-  const loading=root.classList.contains('intro-running')||status?.classList.contains('chapter-loading')||!!document.querySelector('form[aria-busy="true"]');
+  const loading=status?.classList.contains('chapter-loading')||!!document.querySelector('form[aria-busy="true"]');
   const mode=drag?'drag':loading?'loading':lastTarget?.closest?.('[aria-disabled="true"]')?'loading':lastTarget?.closest?.(interactive)?'hover':'normal';
   if(node.dataset.state!==mode)node.dataset.state=mode;
  }
  function paint(){raf=0;node.style.transform='translate3d('+(x-3.58436)+'px,'+(y-3.58436)+'px,0)';update();}
  function hide(){shown=false;root.classList.remove('sigilo-active');down=null;drag=false;node.classList.remove('sig-click');if(raf){cancelAnimationFrame(raf);raf=0;}}
  function move(e){
+  if(root.classList.contains('intro-running')){if(shown)hide();return;}
   if(e.pointerType!=='mouse'||!fine.matches||e.clientX<0||e.clientY<0||e.clientX>=root.clientWidth||e.clientY>=root.clientHeight||e.target?.closest?.(native)){hide();return;}
   x=e.clientX;y=e.clientY;lastTarget=e.target;
   if(down&&!(e.buttons&1)){down=null;drag=false;}
