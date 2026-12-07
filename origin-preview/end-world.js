@@ -3,7 +3,7 @@ import {GLTFLoader} from '../assets/immersive/vendor/loaders/GLTFLoader.js';
 
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z), clamp=x=>Math.max(0,Math.min(1,x)), S=x=>{x=clamp(x);return x*x*(3-2*x)};
 
-export async function createEndWorld({environment,renderer,mobile}){
+export async function createEndWorld({environment,renderer,mobile,limitTexture=()=>{},compactModel=()=>{}}){
  const scene=new T.Scene();
  scene.background=new T.Color(0x080a1b);
  scene.fog=new T.FogExp2(0x19132e,.009);
@@ -13,7 +13,7 @@ export async function createEndWorld({environment,renderer,mobile}){
  const loader=new T.TextureLoader(), gltf=new GLTFLoader(), media=new URL('../assets/immersive/media/',import.meta.url);
  async function tex(name,color=false){
   const t=await loader.loadAsync(new URL(name,media).href);
-  if(color)t.colorSpace=T.SRGBColorSpace;
+  if(color)t.colorSpace=T.SRGBColorSpace;if(mobile())limitTexture(t,1024);
   t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
   return t;
  }
@@ -195,7 +195,7 @@ export async function createEndWorld({environment,renderer,mobile}){
  for(let i=0;i<2;i++){const radius=7.8+i*.65;const d=new T.Mesh(new T.CylinderGeometry(radius,radius+.18,.38,80),floorMaterial);d.position.y=-i*.42;contactStage.add(d);const ring=new T.Mesh(new T.TorusGeometry(radius-.14,.022,10,120),i?magenta.clone():cyan.clone());ring.rotation.x=-Math.PI/2;ring.position.y=-i*.42+.21;contactStage.add(ring);}
 
  const sanctuary=new T.Group();scene.add(sanctuary);
- const temple=templeAsset.scene;temple.updateMatrixWorld(true);
+ compactModel(templeAsset);compactModel(wallAsset);const temple=templeAsset.scene;temple.updateMatrixWorld(true);
  const bounds=new T.Box3().setFromObject(temple),size=bounds.getSize(V()),center=bounds.getCenter(V()),k=24/Math.max(size.x,size.z);
  temple.scale.multiplyScalar(k);
  temple.position.set(-center.x*k,-bounds.min.y*k,-center.z*k);
@@ -205,6 +205,21 @@ export async function createEndWorld({environment,renderer,mobile}){
  // Keep the supplied GLB's original PBR materials, embedded images and UV sets (TEXCOORD_1).
  sanctuary.updateMatrixWorld(true);
  const nativeMaterials=new Set();temple.traverse(o=>{if(!o.isMesh)return;for(const m of (Array.isArray(o.material)?o.material:[o.material]))nativeMaterials.add(m);});
+ // Preserve original UVs and emissive art. Add high-frequency relief from the existing 1K stone normal map.
+ // Repeating the detail tile eight times provides 8K-equivalent sampling across an original UV tile.
+ for(const m of nativeMaterials){
+  if(!m.isMeshStandardMaterial||!m.map)continue;
+  m.map.anisotropy=Math.min(mobile()?4:16,renderer.capabilities.getMaxAnisotropy());
+  if(!/Arena/i.test(m.name))continue;
+  const detail=darkStoneNormal.clone();detail.channel=m.map.channel??0;detail.wrapS=detail.wrapT=T.RepeatWrapping;detail.repeat.copy(m.map.repeat).multiplyScalar(mobile()?4:8);detail.offset.copy(m.map.offset);detail.rotation=m.map.rotation;detail.anisotropy=m.map.anisotropy;detail.needsUpdate=true;
+  if(!m.normalMap){m.normalMap=detail;m.normalScale.set(.30,.30);}
+  else if(!mobile()){
+   const prior=m.onBeforeCompile;
+   m.onBeforeCompile=function(shader,renderer){prior.call(this,shader,renderer);shader.uniforms.ngtDetail={value:detail};shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 ngtUv;').replace('#include <begin_vertex>','#include <begin_vertex>\nngtUv = uv1 * 8.0;');shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D ngtDetail; varying vec2 ngtUv;').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nvec3 microN=texture2D(ngtDetail,ngtUv).xyz*2.0-1.0; vec3 microT=dFdx(-vViewPosition),microB=dFdy(-vViewPosition); float microLen=max(length(microT),length(microB)); if(microLen>0.00001){ normal=normalize(normal+0.20*(normalize(microT)*microN.x+normalize(microB)*microN.y)); }');};
+   m.customProgramCacheKey=()=> 'temple-detail-v44';
+  }
+  m.needsUpdate=true;
+ }
  scene.userData.templeNativeMaterials=[...nativeMaterials].map(m=>m.name);
  scene.userData.templeNativeMaps=[...nativeMaterials].filter(m=>m.map).length;
  // Locate the actual low central pedestal surface in the supplied arena. The central roof and columns are excluded.
