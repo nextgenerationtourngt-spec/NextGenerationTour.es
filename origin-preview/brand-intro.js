@@ -5,7 +5,7 @@
  const base=document.currentScript.src,logo=new URL('./intro-logo.webp?v=35',base).href;
  const reduced=new URLSearchParams(location.search).get('motion')==='0';
  const isMobile=innerWidth<851||matchMedia('(pointer:coarse)').matches;
- let worker=null,dom=null,ready=false,done=false,phase='loading',progress=0,watchdog,healthTimer,exitTimer,domExitTimer,domStarted=0,logoLoaded=0,sampled=false,domPoints=[];
+ let worker=null,dom=null,ready=false,done=false,phase='loading',progress=0,watchdog,healthTimer,exitTimer,domExitTimer,domStarted=0,logoLoaded=0,logoUnavailable=false,sampled=false,domPoints=[];
  const dims=()=>({w:innerWidth,h:innerHeight,dpr:devicePixelRatio||1});
  root.classList.add('intro-running');
  function signal(p){
@@ -26,7 +26,7 @@
   if(!dom||done||!ready||phase==='revealing')return;
   clearTimeout(domExitTimer);
   // Allow a complete visible formation even on a cached/fast connection.
-  const minimum=reduced?200:Math.max(domStarted+2450,(logoLoaded||domStarted)+2000)-performance.now();
+  const minimum=reduced?200:Math.max(domStarted+2450,(logoLoaded||domStarted)+2000,!logoLoaded&&!logoUnavailable?domStarted+6500:0)-performance.now();
   domExitTimer=setTimeout(()=>{
    if(done)return;
    dom.classList.add('is-exiting');signal('revealing');
@@ -67,8 +67,8 @@
    }
    positionPoints();
   }
-  img.onload=()=>{logoLoaded=performance.now();createPoints();if(ready)finishDom();};
-  img.onerror=()=>{if(!usedBackup){usedBackup=true;img.src='/assets/LogoWeb.png';}else{createPoints();if(ready)finishDom();}};
+  img.onload=()=>{if(done)return;logoLoaded=performance.now();img.classList.add('is-logo-ready');createPoints();if(ready)finishDom();};
+  img.onerror=()=>{if(!usedBackup){usedBackup=true;img.src='/assets/LogoWeb.png';}else{logoUnavailable=true;img.style.display='none';const word=document.createElement('span');word.className='intro-dom-wordmark';word.textContent='NGT';dom.append(word);createPoints();if(ready)finishDom();}};
   img.src=logo;signal('started');overlay.dataset.introEngine='dom';
   if(ready)finishDom();
  }
