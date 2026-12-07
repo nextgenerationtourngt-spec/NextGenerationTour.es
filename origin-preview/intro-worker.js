@@ -1,3 +1,3 @@
-importScripts('./intro-particles.js?v=35');
+importScripts('./intro-particles.js?v=40');
 let engine;
 self.onmessage=async({data:m})=>{try{if(m.type==='init'){engine=createIntroParticles(m.canvas,phase=>self.postMessage({phase}),m.reduced);engine.resize(m.w,m.h,m.dpr);self.postMessage({phase:'started'});try{const r=await fetch(m.logo);if(!r.ok)throw Error('Logo unavailable');engine.sample(await createImageBitmap(await r.blob()));}catch{engine.fail();}}else if(m.type==='resize')engine?.resize(m.w,m.h,m.dpr);else if(m.type==='progress')engine?.progress(m.p);else if(m.type==='finish')engine?.finish();}catch(e){self.postMessage({phase:'error',message:String(e)});}};
