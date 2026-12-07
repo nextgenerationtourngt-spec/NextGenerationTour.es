@@ -1,4 +1,4 @@
-import {updateAudio} from './audio.js?v=41';
+import {updateAudio} from './audio.js?v=42';
 import {installCinematicNavigation} from './cinematic-navigation.js?v=38';
 import {createExtension} from './journey-extension.js?v=38';
 import {createEndWorld} from './end-world.js?v=38';
@@ -211,7 +211,7 @@ async function start(){
  const shaft=glow(0xffcc87,X,7.5,Z-1.5,3,.035);
  introProgress(.78);await loadingYield();
  const extension=await createExtension({renderer,environment:scene.environment,stoneTex:col,normalTex:norm,mobile,world,glassesScene:glassesGLTF?.scene,portalParticleMaterials:{passage:passageDust.material,dust:dust.material}});
- const endWorld=await createEndWorld({environment:scene.environment,renderer,mobile});world.dataset.version='41';world.dataset.templeMaterials=endWorld.scene.userData.templeNativeMaterials.join('|');world.dataset.templeNativeMaps=String(endWorld.scene.userData.templeNativeMaps);world.dataset.endGeometry=String(endWorld.blocks.length+endWorld.wall.children.length);
+ const endWorld=await createEndWorld({environment:scene.environment,renderer,mobile});world.dataset.version='42';world.dataset.templeMaterials=endWorld.scene.userData.templeNativeMaterials.join('|');world.dataset.templeNativeMaps=String(endWorld.scene.userData.templeNativeMaps);world.dataset.endGeometry=String(endWorld.blocks.length+endWorld.wall.children.length);
  let galleryMediaReady=false,introReleased=false;extension.mediaReady.finally(()=>{galleryMediaReady=true;introProgress(.97);});
  introProgress(.88);
  let pointer=new T.Vector2(),ps=new T.Vector2();addEventListener('pointermove',e=>pointer.set(e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1),{passive:true});
