@@ -1,4 +1,4 @@
-import {updateAudio} from './audio.js?v=39';
+import {updateAudio} from './audio.js?v=41';
 import {installCinematicNavigation} from './cinematic-navigation.js?v=38';
 import {createExtension} from './journey-extension.js?v=38';
 import {createEndWorld} from './end-world.js?v=38';
@@ -28,14 +28,15 @@ function fallback(err){window.brandIntro?.finish(false);console.error('Origin pr
 async function start(){
  // Give the compositor a painted loading state before expensive GL initialization.
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
- introProgress(.08);
+ const loadingYield=()=>new Promise(resolve=>setTimeout(resolve,0));
+ introProgress(.08);await loadingYield();
  const renderer=new T.WebGLRenderer({antialias:!mobile(),powerPreference:'high-performance'});
  const currentPixelRatio=()=>Math.min(devicePixelRatio||1,mobile()?1.0:1.25,Math.sqrt((mobile()?850000:1550000)/Math.max(1,innerWidth*innerHeight)));
  introProgress(.14);renderer.setPixelRatio(currentPixelRatio());renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.94;renderer.shadowMap.enabled=!mobile();renderer.shadowMap.type=T.PCFSoftShadowMap;world.append(renderer.domElement);
  const scene=new T.Scene();scene.background=new T.Color(0x101626);scene.fog=new T.FogExp2(0x15152a,.0109);
  const camera=new T.PerspectiveCamera(43,innerWidth/innerHeight,.07,180);
  const pmrem=new T.PMREMGenerator(renderer);pmrem.compileEquirectangularShader();let env;try{const hdr=await new RGBELoader().loadAsync(new URL('../assets/immersive/media/spruit_sunrise_1k.hdr',import.meta.url).href);env=pmrem.fromEquirectangular(hdr);hdr.dispose();world.dataset.ibl='spruit-sunrise-hdr'}catch(e){console.warn('HDR unavailable',e);const room=new RoomEnvironment();env=pmrem.fromScene(room,.07);room.dispose();world.dataset.ibl='fallback'}scene.environment=env.texture;scene.environmentIntensity=.72;scene.environmentRotation.y=1.6;pmrem.dispose();
- introProgress(.22);
+ introProgress(.22);await loadingYield();
  const composer=new EffectComposer(renderer);const renderPass=new RenderPass(scene,camera);composer.addPass(renderPass);const bloom=new UnrealBloomPass(new T.Vector2(innerWidth,innerHeight),.32,.52,1.25);composer.addPass(bloom);composer.addPass(new OutputPass());
  const hemi=new T.HemisphereLight(0xc3d3ff,0x50445d,.85);scene.add(hemi);const key=new T.DirectionalLight(0xffdcab,1.55);key.position.set(3.8,12,-8.2);key.target.position.set(3,1,-4);key.castShadow=!mobile();key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-15,right:15,top:15,bottom:-15,near:.1,far:50});key.shadow.normalBias=.04;key.shadow.bias=-.0002;scene.add(key,key.target);
  const rim=new T.DirectionalLight(0x7fcaff,1.5);rim.position.set(12,5,-10);scene.add(rim);
@@ -44,7 +45,7 @@ async function start(){
  async function tex(name,color=false){const t=await loader.loadAsync(new URL(name,media).href);if(color)t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
  introProgress(.30);
  const [col,norm,orm,wet,wetN,wetORM,scanA,scanB,paveC,paveN,paveR,mossC,mossN,mossR,glassesGLTF,heroRockGLTF,...models]=await Promise.all([tex('dark_stone_color.webp',true),tex('dark_stone_normal.webp'),tex('dark_stone_orm.webp'),tex('wet_rock_color.webp',true),tex('wet_rock_normal.webp'),tex('wet_rock_orm.webp'),gltf.loadAsync(new URL('standing_stone_broad.glb',media).href),gltf.loadAsync(new URL('standing_stone_slender.glb',media).href),...['flagstone','moss_rock'].flatMap(n=>[tex(n+'_color.webp',true),tex(n+'_normal.webp'),tex(n+'_orm.webp')]),gltf.loadAsync(new URL('gafas-desmontables.glb',media).href),gltf.loadAsync(new URL('rock_1.glb',media).href),...['rock_face_a.glb','rock_face_b.glb'].map(n=>gltf.loadAsync(new URL(n,media).href))]);
- introProgress(.55);
+ introProgress(.55);await loadingYield();
  const stone=new T.MeshStandardMaterial({map:col,normalMap:norm,roughnessMap:orm,aoMap:orm,aoMapIntensity:.86,roughness:.92,metalness:.02,color:0xa29a9c,normalScale:new T.Vector2(1.0,1.0)});
  const wetStone=new T.MeshStandardMaterial({map:wet,normalMap:wetN,roughnessMap:wetORM,aoMap:wetORM,aoMapIntensity:.9,roughness:.64,metalness:.055,color:0x9a949c,normalScale:new T.Vector2(1.08,1.08)});
  const paving=new T.MeshPhysicalMaterial({map:col,normalMap:norm,roughnessMap:orm,aoMap:orm,aoMapIntensity:.65,roughness:.48,metalness:.08,clearcoat:.24,clearcoatRoughness:.35,normalScale:new T.Vector2(1.1,1.1),color:0x9f9299});
@@ -102,7 +103,7 @@ async function start(){
  const scans=[extract(scanA),extract(scanB)],dummy=new T.Object3D(),X=3.15,Z=-3.5;
  const terrain=makeTerrain({scene,scans,models,stone,wetStone,mossMat,paving,masonry,bronze,cyan,purple,gold,noise,fb,rand,X,Z,mobile});
  const islands=terrain.islands;
- introProgress(.68);
+ introProgress(.68);await loadingYield();
  // Exact Rock_1 asset. Normalize its original pivot and ground its base on each stair edge.
  const rockSource=heroRockGLTF.scene;rockSource.updateMatrixWorld(true);const rockBox=new T.Box3().setFromObject(rockSource),rockSize=rockBox.getSize(v()),rockCenter=rockBox.getCenter(v());
  const stairRocks=new T.Group();stairRocks.name='Rock_1 stair edge formations';scene.add(stairRocks);
@@ -208,9 +209,9 @@ async function start(){
  for(let i=0;i<3;i++){const m=mesh(scene,new T.PlaneGeometry(2.8+i*.9,13),beamMat,X+.15,7.0,Z-1.1);m.rotation.y=i*Math.PI/3;}
  const flare=glow(0xffcc87,X,.35,Z+.1,2.0,.10);
  const shaft=glow(0xffcc87,X,7.5,Z-1.5,3,.035);
- introProgress(.78);
+ introProgress(.78);await loadingYield();
  const extension=await createExtension({renderer,environment:scene.environment,stoneTex:col,normalTex:norm,mobile,world,glassesScene:glassesGLTF?.scene,portalParticleMaterials:{passage:passageDust.material,dust:dust.material}});
- const endWorld=await createEndWorld({environment:scene.environment,renderer,mobile});world.dataset.version='38';world.dataset.templeMaterials=endWorld.scene.userData.templeNativeMaterials.join('|');world.dataset.templeNativeMaps=String(endWorld.scene.userData.templeNativeMaps);world.dataset.endGeometry=String(endWorld.blocks.length+endWorld.wall.children.length);
+ const endWorld=await createEndWorld({environment:scene.environment,renderer,mobile});world.dataset.version='41';world.dataset.templeMaterials=endWorld.scene.userData.templeNativeMaterials.join('|');world.dataset.templeNativeMaps=String(endWorld.scene.userData.templeNativeMaps);world.dataset.endGeometry=String(endWorld.blocks.length+endWorld.wall.children.length);
  let galleryMediaReady=false,introReleased=false;extension.mediaReady.finally(()=>{galleryMediaReady=true;introProgress(.97);});
  introProgress(.88);
  let pointer=new T.Vector2(),ps=new T.Vector2();addEventListener('pointermove',e=>pointer.set(e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1),{passive:true});
@@ -224,13 +225,14 @@ async function start(){
  // Warm all chapters while the loading overlay is still visible. Keep the same renderer and framebuffer.
  camera.position.set(0,3.8,18.5);camera.lookAt(-1.75,2.9,-3.5);
  const warmViews=[{scene,cam:camera},...extension.prepareViews,{scene:endWorld.scene,cam:endWorld.camera}];
- const nextPaint=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+ const nextPaint=()=>new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
+ const warmRatio=Math.min(currentPixelRatio(),.5,Math.sqrt(230400/Math.max(1,innerWidth*innerHeight)));renderer.setPixelRatio(warmRatio);renderer.setSize(innerWidth,innerHeight);composer.setPixelRatio(warmRatio);composer.setSize(innerWidth,innerHeight);await nextPaint();
  for(let i=0;i<warmViews.length;i++){
   const {scene:sc,cam}=warmViews[i],hidden=[],textures=new Set();
   sc.traverse(obj=>{if(!obj.visible){hidden.push(obj);obj.visible=true;}if(obj.material){for(const m of (Array.isArray(obj.material)?obj.material:[obj.material])){for(const v of Object.values(m))if(v?.isTexture)textures.add(v);for(const u of Object.values(m.uniforms||{}))if(u.value?.isTexture)textures.add(u.value);}}});
   try{if(renderer.compileAsync)await renderer.compileAsync(sc,cam);else renderer.compile(sc,cam);
    // Upload textures in small batches before the first guided journey.
-   let n=0;for(const texture of textures){if(renderer.initTexture)renderer.initTexture(texture);if(++n%2===0)await nextPaint();}
+   for(const texture of textures){if(renderer.initTexture)renderer.initTexture(texture);await nextPaint();}
   }catch(e){console.warn('Chapter warmup',i,e);}finally{for(const obj of hidden)obj.visible=false;}
   if(i===3){
    // Exercise the actual wall, fragmentation and temple render paths (not only shader linking).
@@ -243,7 +245,7 @@ async function start(){
   renderPass.scene=sc;renderPass.camera=cam;composer.render();await nextPaint();
   if(window.brandIntro?.skipped){composer.dispose();renderer.dispose();world.replaceChildren();return;}
  }
- renderPass.scene=scene;renderPass.camera=camera;
+ renderPass.scene=scene;renderPass.camera=camera;sizeKey='';resize();await nextPaint();
  const navigation=installCinematicNavigation({reduced:reduce,force,getLayout:()=>layout,onState:active=>{world.dataset.navigation=active?'guided':'manual';}});
  extension.setNavigation((target,kind)=>navigation.goTo(target,kind));
  function draw(now){if(!active)return;if(introReleased&&window.brandIntro?.phase==='forming'){last=now;raf=requestAnimationFrame(draw);return;}let wall=Math.min(1,Math.max(.001,(now-(last||now))/1000));last=now;time+=Math.min(wall,.07);const guided=navigation.active,y=navigation.step(now);let target=clamp(y/Math.max(1,missionY));progress=guided?target:mix(progress,target,1-Math.exp(-wall*6));if(Math.abs(progress-target)<.0008)progress=target;let p=progress;ps.lerp(pointer,1-Math.exp(-wall*3));let approach=smooth(p/.55),open=smooth((p-.17)/.40),cross=smooth((p-.50)/.40);
@@ -265,7 +267,7 @@ async function start(){
  css('--mission',extra.show?1-smooth((y-(layout.umbral-layout.H*.65))/(layout.H*.42)):smooth((p-.83)/.15));css('--shade',extra.show?0:1-smooth(p/.38)*.78);
  const companies=layout.empresas,enter=layout.construccion;let view=extra;
  if(y>=enter){view=endWorld.update({y,time,enter,companies,fragment:layout.fragmentacion,contact:layout.contact,what:layout['que-hacemos'],pointer:ps});world.dataset.chapter=y<companies?'construccion':y<layout.contact?'empresas':y<layout['que-hacemos']?'contacto':'que-hacemos';css('--shade',0);world.dataset.wallAssembly=endWorld.scene.userData.assembly.toFixed(3);world.dataset.wallFragment=endWorld.scene.userData.fragmentation.toFixed(3);}
- if(introReleased)updateAudio(y,layout);
+ if(introReleased)updateAudio(y,layout,y>=enter?endWorld.scene.userData.fragmentation:0);
  renderPass.scene=view.scene||scene;renderPass.camera=view.cam||camera;
  if(y>=enter||!extra.skipRender){composer.render();if(galleryMediaReady&&!introReleased){introReleased=true;introProgress(1);window.brandIntro?.finish(true);}}raf=requestAnimationFrame(draw)
  }
