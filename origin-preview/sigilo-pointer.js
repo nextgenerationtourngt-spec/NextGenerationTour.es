@@ -88,5 +88,5 @@
  document.addEventListener('pointerout',e=>{if(!e.relatedTarget)hide();},{passive:true});
  window.addEventListener('blur',hide);document.addEventListener('visibilitychange',()=>{if(document.hidden)hide();});
  fine.addEventListener?.('change',()=>{if(!fine.matches)hide();});
- const observer=new MutationObserver(update);const form=document.getElementById('ngt-form');if(form)observer.observe(form,{attributes:true,attributeFilter:['aria-busy']});observer.observe(root,{attributes:true,attributeFilter:['class']});if(status)observer.observe(status,{attributes:true,attributeFilter:['class']});
+ const observer=new MutationObserver(update);const form=document.getElementById('ngt-form');if(form)observer.observe(form,{attributes:true,attributeFilter:['aria-busy']});observer.observe(root,{attributes:true,attributeFilter:['class']});document.querySelectorAll('[data-chapter-lock]').forEach(a=>observer.observe(a,{attributes:true,attributeFilter:['aria-disabled']}));if(status)observer.observe(status,{attributes:true,attributeFilter:['class']});
 })();
