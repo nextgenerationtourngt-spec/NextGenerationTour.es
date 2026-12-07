@@ -31,7 +31,7 @@ async function start(){
  const loadingYield=()=>new Promise(resolve=>setTimeout(resolve,0));
  introProgress(.08);await loadingYield();
  const renderer=new T.WebGLRenderer({antialias:!mobile(),powerPreference:mobile()?'low-power':'high-performance',alpha:false});
- const currentPixelRatio=()=>Math.min(devicePixelRatio||1,mobile()?.85:1.25,Math.sqrt((mobile()?500000:1550000)/Math.max(1,innerWidth*innerHeight)));
+ const currentPixelRatio=()=>Math.min(devicePixelRatio||1,lite?.65:mobile()?.85:1.25,Math.sqrt((lite?280000:mobile()?500000:1550000)/Math.max(1,innerWidth*innerHeight)));
  introProgress(.14);renderer.setPixelRatio(currentPixelRatio());renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.94;renderer.shadowMap.enabled=!mobile();renderer.shadowMap.type=T.PCFSoftShadowMap;world.append(renderer.domElement);
  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();if(mobile()&&!lite){const u=new URL(location.href);u.searchParams.set('lite','1');location.replace(u.href);}else{fallback('WebGL context lost');}},{once:true});
  const scene=new T.Scene();scene.background=new T.Color(0x101626);scene.fog=new T.FogExp2(0x15152a,.0109);
@@ -44,7 +44,7 @@ async function start(){
  const fill=new T.DirectionalLight(0xcfa2ff,1.05);fill.position.set(-6,7,13);scene.add(fill); const frontFill=new T.DirectionalLight(0xffe9cf,.48);frontFill.position.set(7,5,13);scene.add(frontFill);
  const loadingManager=new T.LoadingManager();loadingManager.onProgress=(_url,loaded,total)=>introProgress(.30+.25*loaded/Math.max(1,total));const loader=new T.TextureLoader(loadingManager),gltf=new GLTFLoader(loadingManager);gltf.setMeshoptDecoder(MeshoptDecoder);const media=new URL('../assets/immersive/media/',import.meta.url);
  async function tex(name,color=false){const t=await loader.loadAsync(new URL(name,media).href);if(mobile())limitTexture(t,lite?512:1024);if(color)t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
- function limitTexture(t,max){const im=t?.image;if(!im||!im.width||!im.height||Math.max(im.width,im.height)<=max)return;const c=document.createElement('canvas'),scale=max/Math.max(im.width,im.height);c.width=Math.max(1,Math.round(im.width*scale));c.height=Math.max(1,Math.round(im.height*scale));const g=c.getContext('2d');if(!g)return;g.drawImage(im,0,0,c.width,c.height);t.image=c;t.needsUpdate=true;}
+ function limitTexture(t,max){const im=t?.image;if(!im||!im.width||!im.height||Math.max(im.width,im.height)<=max)return;const c=document.createElement('canvas'),scale=max/Math.max(im.width,im.height);c.width=Math.max(1,Math.round(im.width*scale));c.height=Math.max(1,Math.round(im.height*scale));const g=c.getContext('2d');if(!g)return;try{g.drawImage(im,0,0,c.width,c.height);t.image=c;t.needsUpdate=true;}catch(e){console.warn('Texture resize skipped',e);}}
  function compactModel(g){if(!mobile()||!g)return;const seen=new Set();g.scene.traverse(o=>{if(o.isMesh)for(const m of Array.isArray(o.material)?o.material:[o.material])for(const t of Object.values(m))if(t?.isTexture&&!seen.has(t)){seen.add(t);limitTexture(t,lite?512:1024);}});}
  introProgress(.30);
  const [col,norm,orm,wet,wetN,wetORM,scanA,scanB,paveC,paveN,paveR,mossC,mossN,mossR,glassesGLTF,heroRockGLTF,...models]=await Promise.all([tex('dark_stone_color.webp',true),tex('dark_stone_normal.webp'),tex('dark_stone_orm.webp'),tex('wet_rock_color.webp',true),tex('wet_rock_normal.webp'),tex('wet_rock_orm.webp'),gltf.loadAsync(new URL('standing_stone_broad.glb',media).href),gltf.loadAsync(new URL('standing_stone_slender.glb',media).href),...['flagstone','moss_rock'].flatMap(n=>[tex(n+'_color.webp',true),tex(n+'_normal.webp'),tex(n+'_orm.webp')]),Promise.resolve(null),gltf.loadAsync(new URL('rock_1.glb',media).href),...['rock_face_a.glb','rock_face_b.glb'].map(n=>gltf.loadAsync(new URL(n,media).href))]);
@@ -228,8 +228,8 @@ async function start(){
  await loadingYield();
  const navigation=installCinematicNavigation({reduced:reduce,force,getLayout:()=>layout,onState:active=>{world.dataset.navigation=active?'guided':'manual';}});
  const locales={es:'Preparando el siguiente entorno 3D…',en:'Preparing the next 3D scene…',de:'Nächste 3D-Szene wird geladen…',fr:'Préparation de la prochaine scène 3D…'};
- async function prepareLater(){if(laterStarted||!active)return;laterStarted=true;try{
-  const glasses=await gltf.loadAsync(new URL('gafas-desmontables.glb',media).href);compactModel(glasses);
+ async function prepareLater(){if(laterStarted||renderer.getContext().isContextLost())return;laterStarted=true;try{
+  const glassesURL=new URL('gafas-desmontables.glb',media).href;const glasses=await gltf.loadAsync(glassesURL).catch(()=>gltf.loadAsync(glassesURL));compactModel(glasses);
   const ext=await createExtension({renderer,environment:scene.environment,stoneTex:col,normalTex:norm,mobile,world,glassesScene:glasses.scene,portalParticleMaterials:{passage:passageDust.material,dust:dust.material}});
   ext.setNavigation((target,kind)=>navigation.goTo(target,kind));
   if(renderer.compileAsync&&!mobile())for(const {scene:sc,cam} of ext.prepareViews)await renderer.compileAsync(sc,cam).catch(()=>{});
@@ -265,4 +265,4 @@ async function start(){
  }
  raf=requestAnimationFrame(draw);document.addEventListener('visibilitychange',()=>{if(document.hidden){active=false;cancelAnimationFrame(raf)}else if(!active){active=true;last=0;raf=requestAnimationFrame(draw)}});
 }
-if(!force){window.brandIntro?.finish(false);root.classList.add('static');status.textContent=window.NGT_LOCALE.reduced;const a=document.createElement('a');a.textContent=window.NGT_LOCALE.enable;a.href='?motion=1';status.append(a);world.dataset.state='reduced-motion'}else if(!window.brandIntro?.skipped)start().catch(fallback);
+if(!force){window.brandIntro?.finish(false);root.classList.add('static');status.textContent=window.NGT_LOCALE.reduced;const a=document.createElement('a');a.textContent=window.NGT_LOCALE.enable;a.href='?motion=1';status.append(a);world.dataset.state='reduced-motion'}else if(!window.brandIntro?.skipped)start().catch(e=>{if(mobile()&&!lite&&!window.brandIntro?.skipped){const u=new URL(location.href);u.searchParams.set('lite','1');location.replace(u.href);}else fallback(e);});
