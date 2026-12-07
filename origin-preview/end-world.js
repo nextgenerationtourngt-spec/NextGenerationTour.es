@@ -3,14 +3,14 @@ import {GLTFLoader} from '../assets/immersive/vendor/loaders/GLTFLoader.js';
 
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z), clamp=x=>Math.max(0,Math.min(1,x)), S=x=>{x=clamp(x);return x*x*(3-2*x)};
 
-export async function createEndWorld({environment,renderer,mobile,limitTexture=()=>{},compactModel=()=>{}}){
+export async function createEndWorld({environment,renderer,mobile,limitTexture=()=>{},compactModel=()=>{},onProgress=()=>{}}){
  const scene=new T.Scene();
  scene.background=new T.Color(0x080a1b);
  scene.fog=new T.FogExp2(0x19132e,.009);
  scene.environment=environment;
  scene.environmentIntensity=.65;
  const camera=new T.PerspectiveCamera(49,innerWidth/innerHeight,.1,190);
- const loader=new T.TextureLoader(), gltf=new GLTFLoader(), media=new URL('../assets/immersive/media/',import.meta.url);
+ const manager=new T.LoadingManager();manager.onProgress=(_url,loaded,total)=>onProgress(loaded/Math.max(1,total));const loader=new T.TextureLoader(manager), gltf=new GLTFLoader(manager), media=new URL('../assets/immersive/media/',import.meta.url);
  async function tex(name,color=false){
   const t=await loader.loadAsync(new URL(name,media).href);
   if(color)t.colorSpace=T.SRGBColorSpace;if(mobile())limitTexture(t,new URLSearchParams(location.search).get('lite')==='1'?1024:color?2048:1536);
