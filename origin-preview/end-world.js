@@ -212,10 +212,10 @@ export async function createEndWorld({environment,renderer,mobile,limitTexture=(
   m.map.anisotropy=Math.min(mobile()?4:16,renderer.capabilities.getMaxAnisotropy());
   if(!/Arena/i.test(m.name))continue;
   const detail=darkStoneNormal.clone();detail.channel=m.map.channel??0;detail.wrapS=detail.wrapT=T.RepeatWrapping;detail.repeat.copy(m.map.repeat).multiplyScalar(mobile()?4:8);detail.offset.copy(m.map.offset);detail.rotation=m.map.rotation;detail.anisotropy=m.map.anisotropy;detail.needsUpdate=true;
-  if(!m.normalMap){m.normalMap=detail;m.normalScale.set(.30,.30);}
+  if(!m.normalMap){m.normalMap=detail;m.normalScale.set(/Bronce/i.test(m.name)?.14:.30,/Bronce/i.test(m.name)?.14:.30);}
   else if(!mobile()){
    const prior=m.onBeforeCompile;
-   m.onBeforeCompile=function(shader,renderer){prior.call(this,shader,renderer);shader.uniforms.ngtDetail={value:detail};shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 ngtUv;').replace('#include <begin_vertex>','#include <begin_vertex>\nngtUv = uv1 * 8.0;');shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D ngtDetail; varying vec2 ngtUv;').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nvec3 microN=texture2D(ngtDetail,ngtUv).xyz*2.0-1.0; vec3 microT=dFdx(-vViewPosition),microB=dFdy(-vViewPosition); float microLen=max(length(microT),length(microB)); if(microLen>0.00001){ normal=normalize(normal+0.20*(normalize(microT)*microN.x+normalize(microB)*microN.y)); }');};
+   m.onBeforeCompile=function(shader,renderer){prior.call(this,shader,renderer);shader.uniforms.ngtDetail={value:detail};shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 ngtUv;').replace('#include <begin_vertex>','#include <begin_vertex>\nngtUv = uv1 * 8.0;');shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D ngtDetail; varying vec2 ngtUv;').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nvec3 microN=texture2D(ngtDetail,ngtUv).xyz*2.0-1.0; vec3 microT=dFdx(-vViewPosition),microB=dFdy(-vViewPosition); float microLen=max(length(microT),length(microB)); if(microLen>0.00001){ normal=normalize(normal+0.20*(microT/max(length(microT),0.00001)*microN.x+microB/max(length(microB),0.00001)*microN.y)); }');};
    m.customProgramCacheKey=()=> 'temple-detail-v44';
   }
   m.needsUpdate=true;
