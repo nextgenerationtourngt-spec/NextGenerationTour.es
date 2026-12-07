@@ -245,6 +245,7 @@ export async function createEndWorld({environment,renderer,mobile,limitTexture=(
  const templeMagenta=new T.PointLight(0xa952aa,44,54,1.5);templeMagenta.position.set(10,5,-45.5);scene.add(templeMagenta);
 
  let previousTime=null;
+ const finalStyleCache=new Map();function setFinalStyle(node,key,value){if(finalStyleCache.get(key)!==value){node.style.setProperty(key,value);finalStyleCache.set(key,value);}}
  function update({y,time,enter,companies,fragment,contact,what,pointer}){
   const H=innerHeight;
   const assembly=S((y-enter)/(companies-enter)), broken=S((y-fragment)/((contact-fragment)*.67));
@@ -252,7 +253,8 @@ export async function createEndWorld({environment,renderer,mobile,limitTexture=(
   const whatMix=S((y-what+H*.12)/(H*.55)), contactMix=S((y-(contact-H*.24))/(H*.24))*(1-whatMix);
   const finalCopy=typeof document!=='undefined'?document.getElementById('final-copy'):null;
   const textFade=S((templeTravel-.60)/.35);
-  const px=pointer?.x||0, py=pointer?.y||0;
+  // Fade mouse parallax out before Contact; both final chapters are scroll-only.
+  const parallax=1-S((y-(contact-H*.35))/(H*.35));const px=(pointer?.x||0)*parallax, py=(pointer?.y||0)*parallax;
   let pos,look;
   if(y<fragment){pos=V(0,.35,T.MathUtils.lerp(17,9.4,assembly));look=V(.3,.65,-9);}
   else if(y<contact){const q=S((y-fragment)/(contact-fragment));pos=V(T.MathUtils.lerp(0,6,q),T.MathUtils.lerp(.35,4.0,q),T.MathUtils.lerp(9.4,-15.4,q));look=V(T.MathUtils.lerp(.3,6,q),T.MathUtils.lerp(.65,1.5,q),T.MathUtils.lerp(-9,-44.5,q));}
@@ -264,7 +266,7 @@ export async function createEndWorld({environment,renderer,mobile,limitTexture=(
    look=V(6,T.MathUtils.lerp(1.5,-1.70,approach),-48.5);
   }
   const dt=previousTime===null?.016:Math.max(.001,Math.min(.08,time-previousTime)); previousTime=time;
-  camera.position.copy(pos).add(V(px*.09,py*.06,0));camera.lookAt(look);camera.aspect=innerWidth/innerHeight;camera.fov=mobile()?T.MathUtils.lerp(70,66,templeTravel):T.MathUtils.lerp(49,65,templeTravel);camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
+  camera.position.copy(pos).add(V(px*.09,py*.06,0));camera.lookAt(look);const aspect=innerWidth/innerHeight,fov=mobile()?T.MathUtils.lerp(70,66,templeTravel):T.MathUtils.lerp(49,65,templeTravel);if(camera.aspect!==aspect||camera.fov!==fov){camera.aspect=aspect;camera.fov=fov;camera.updateProjectionMatrix();}camera.updateMatrixWorld(true);
   if(finalCopy){
    sanctuary.updateMatrixWorld(true);altarAnchor.getWorldPosition(anchorWorld);
    projected.copy(anchorWorld).project(camera);
@@ -273,11 +275,11 @@ export async function createEndWorld({environment,renderer,mobile,limitTexture=(
    const width=Math.max(1,Math.min(innerWidth*.88,Math.abs(rightEdge.x-leftEdge.x)*innerWidth*.5));
    const inView=projected.z>=-1&&projected.z<=1&&Math.abs(projected.x)<1.2&&Math.abs(projected.y)<1.2;
    const visible=y>=what&&inView?textFade:0;
-   finalCopy.style.setProperty('--final-reveal',String(visible));
-   finalCopy.style.setProperty('--anchor-x',`${(projected.x*.5+.5)*innerWidth}px`);
-   finalCopy.style.setProperty('--anchor-y',`${(.5-projected.y*.5)*innerHeight}px`);
-   finalCopy.style.setProperty('--anchor-width',`${width}px`);
-   finalCopy.inert=visible<.85;
+   setFinalStyle(finalCopy,'--final-reveal',visible.toFixed(4));
+   setFinalStyle(finalCopy,'--anchor-x',`${Math.round((projected.x*.5+.5)*innerWidth*4)/4}px`);
+   setFinalStyle(finalCopy,'--anchor-y',`${Math.round((.5-projected.y*.5)*innerHeight*4)/4}px`);
+   setFinalStyle(finalCopy,'--anchor-width',`${Math.round(width*4)/4}px`);
+   if(finalCopy.inert!==(visible<.85))finalCopy.inert=visible<.85;
    scene.userData.finalAnchor=anchorWorld.toArray();scene.userData.finalProjection=projected.toArray();
   }
 
