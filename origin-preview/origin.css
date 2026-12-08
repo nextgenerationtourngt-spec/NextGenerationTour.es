@@ -416,3 +416,12 @@ html body #view-mode-toggle{font-family:Arial,Helvetica,sans-serif!important;fon
  #que-hacemos .end-footer nav{justify-content:center;flex-wrap:wrap}
  #quick-return-origin{padding:10px 19px;font-size:11px}
 }
+
+/* V54: two small static SVG layers, animated by the compositor without a JS frame loop. */
+#brand-intro .intro-ambient-v54{position:absolute;inset:0;pointer-events:none;overflow:hidden;opacity:.78}
+#brand-intro .intro-v54-stars{position:absolute;inset:-12%;width:124%;height:124%;will-change:transform;pointer-events:none}
+#brand-intro .intro-v54-stars-0{animation:intro-v54-drift-a 8s linear infinite alternate}
+#brand-intro .intro-v54-stars-1{animation:intro-v54-drift-b 11s linear infinite alternate}
+@keyframes intro-v54-drift-a{from{transform:translate3d(-3%,-2%,0)}to{transform:translate3d(5%,3%,0)}}
+@keyframes intro-v54-drift-b{from{transform:translate3d(4%,-3%,0)}to{transform:translate3d(-4%,4%,0)}}
+@media(prefers-reduced-motion:reduce){#brand-intro .intro-ambient-v54{display:none}}
