@@ -91,5 +91,17 @@
  addEventListener('resize',resize,{passive:true});
  skip.addEventListener('click',()=>{window.brandIntro.skipped=true;window.brandIntro.finish(false);});
  watchdog=setTimeout(()=>{if(!ready)skip.hidden=false;},45000);
+ // Independent compositor layers keep ambient motion alive even when a loading task stalls the canvas.
+ if(!reduced&&!isMobile){
+  const ambient=document.createElement('div');ambient.className='intro-ambient-v54';ambient.setAttribute('aria-hidden','true');
+  let seed=1947;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+  for(let k=0;k<2;k++){
+   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+   svg.setAttribute('viewBox','0 0 1000 650');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('class','intro-v54-stars intro-v54-stars-'+k);
+   for(let i=0;i<32;i++){const dot=document.createElementNS(svg.namespaceURI,'circle');dot.setAttribute('cx',(random()*1000).toFixed(1));dot.setAttribute('cy',(random()*650).toFixed(1));dot.setAttribute('r',(.6+random()*.8).toFixed(2));dot.setAttribute('fill',['#93dded','#bd8de2','#efd29b'][i%3]);dot.setAttribute('opacity',(.35+random()*.45).toFixed(2));svg.append(dot);}
+   ambient.append(svg);
+  }
+  overlay.insertBefore(ambient,canvas);
+ }
  if(isMobile)domFallback();else startWorker();
 })();
