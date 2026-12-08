@@ -17,7 +17,7 @@ export async function createEndWorld({environment,renderer,mobile,limitTexture=(
   t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
   return t;
  }
- const [map,normal,rough,emission,enterpriseArt,wallArt,floorArt,wallColor,wallEmission,wallHeight,templeAsset,wallAsset,pillarColor,pillarNormal,pillarEmission,darkStoneColor,darkStoneNormal,darkStoneOrm]=await Promise.all([
+ const [map,normal,rough,emission,enterpriseArt,wallArt,floorArt,wallColor,wallEmission,wallHeight,templeAsset,darkStoneColor,darkStoneNormal,darkStoneOrm]=await Promise.all([
   tex('monolith-color.webp',true),
   tex('monolith-normal.webp'),
   tex('monolith-roughness.webp'),
@@ -29,10 +29,6 @@ export async function createEndWorld({environment,renderer,mobile,limitTexture=(
   tex('creation-wall-emission.webp',true),
   tex('creation-wall-height.webp'),
   gltf.loadAsync(new URL('Temple_Arena_Texturizada.glb?v=26',media).href),
-  gltf.loadAsync(new URL('wall.glb?v=20',media).href),
-  tex('pillar-reference-color.webp',true),
-  tex('pillar-reference-normal.webp'),
-  tex('pillar-reference-emission.webp',true),
   tex('dark_stone_color.webp',true),
   tex('dark_stone_normal.webp'),
   tex('dark_stone_orm.webp')
@@ -199,7 +195,7 @@ export async function createEndWorld({environment,renderer,mobile,limitTexture=(
  for(let i=0;i<2;i++){const radius=7.8+i*.65;const d=new T.Mesh(new T.CylinderGeometry(radius,radius+.18,.38,80),floorMaterial);d.position.y=-i*.42;contactStage.add(d);const ring=new T.Mesh(new T.TorusGeometry(radius-.14,.022,10,120),i?magenta.clone():cyan.clone());ring.rotation.x=-Math.PI/2;ring.position.y=-i*.42+.21;contactStage.add(ring);}
 
  const sanctuary=new T.Group();scene.add(sanctuary);
- compactModel(templeAsset);compactModel(wallAsset);const temple=templeAsset.scene;temple.updateMatrixWorld(true);
+ compactModel(templeAsset);const temple=templeAsset.scene;temple.updateMatrixWorld(true);
  const bounds=new T.Box3().setFromObject(temple),size=bounds.getSize(V()),center=bounds.getCenter(V()),k=24/Math.max(size.x,size.z);
  temple.scale.multiplyScalar(k);
  temple.position.set(-center.x*k,-bounds.min.y*k,-center.z*k);
