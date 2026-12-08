@@ -171,18 +171,22 @@ export async function createEndWorld({environment,renderer,mobile,limitTexture=(
  const ground=floorMaterial.clone(); ground.map=map.clone();ground.map.wrapS=ground.map.wrapT=T.RepeatWrapping;ground.map.repeat.set(6,10);ground.map.needsUpdate=true;ground.emissiveIntensity=.2;
  const groundMesh=new T.Mesh(new T.PlaneGeometry(30,58),ground);groundMesh.rotation.x=-Math.PI/2;groundMesh.position.set(3,-4.25,-4);scene.add(groundMesh);
 
+ // V56: shared low-poly holograms, no transmission pass or per-shard material.
  const debris=new T.Group();wall.add(debris);const shards=[];
- for(let i=0;i<(mobile()?82:180);i++){
-  const neon=i%3===0?magenta.clone():i%3===1?cyan.clone():new T.MeshPhysicalMaterial({color:0xe9deff,emissive:i%7?0xa952aa:0x1cb4ef,emissiveIntensity:1.7,metalness:.12,roughness:.28,clearcoat:.55,clearcoatRoughness:.2});
-  const o=new T.Mesh(new T.OctahedronGeometry(.05+rnd()*.14,0),neon);o.position.copy(V((rnd()-.5)*8.5,(rnd()-.5)*5.7,.35));debris.add(o);
-  const h=o.position.clone(), dir=V(h.x*.85+(rnd()-.5)*4.6,h.y*.75+(rnd()-.5)*4.6,1.2+rnd()*12.2);
-  shards.push({o,h,dir,spin:V(rnd()*8,rnd()*8,rnd()*8)});
+ const holoGeo=new T.OctahedronGeometry(1,0);
+ const holoMat=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,uniforms:{time:{value:0}},vertexShader:`varying vec3 vN;varying vec3 vP;void main(){vec4 p=modelViewMatrix*vec4(position,1.);vP=p.xyz;vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*p;}`,fragmentShader:`varying vec3 vN;varying vec3 vP;uniform float time;void main(){float f=pow(1.-abs(dot(normalize(vN),normalize(-vP))),2.2);float phase=.5+.5*sin(5.*vN.y+3.*vN.x+time*.7);vec3 c=mix(vec3(.10,.52,.78),vec3(.65,.23,.78),phase);float scan=.75+.25*sin(vP.y*70.+time*3.);gl_FragColor=vec4(c*(.45+.55*f),(.18+.40*f)*scan);#include <colorspace_fragment>
+ }`.replace(';#include',';\n#include')});
+ for(let i=0;i<(mobile()?42:76);i++){
+  const radius=.025+rnd()*.045;const o=new T.Mesh(holoGeo,holoMat);o.position.copy(V((rnd()-.5)*8.5,(rnd()-.5)*5.7,.35));debris.add(o);
+  const h=o.position.clone(),dir=V(h.x*.85+(rnd()-.5)*4.6,h.y*.75+(rnd()-.5)*4.6,1.2+rnd()*12.2);
+  shards.push({o,h,dir,spin:V(rnd()*8,rnd()*8,rnd()*8),radius});
  }
  const shock=new T.Mesh(new T.TorusGeometry(1,.015,10,160),magenta.clone());shock.material.transparent=true;shock.material.depthWrite=false;shock.position.z=.72;wall.add(shock);
- const sparkleGeo=new T.BufferGeometry(), sparkleCount=mobile()?120:260, sparklePos=new Float32Array(sparkleCount*3), sparkleCol=new Float32Array(sparkleCount*3);
+ const sparkleGeo=new T.BufferGeometry(), sparkleCount=mobile()?64:140, sparklePos=new Float32Array(sparkleCount*3), sparkleCol=new Float32Array(sparkleCount*3);
  for(let i=0;i<sparkleCount;i++){sparklePos[i*3]=(rnd()-.5)*7.8;sparklePos[i*3+1]=(rnd()-.5)*5.6;sparklePos[i*3+2]=.5+rnd()*1.2;const c=(i%2)?new T.Color(0xc56aff):new T.Color(0x7ddcff);c.multiplyScalar(.8+rnd()*.4);sparkleCol[i*3]=c.r;sparkleCol[i*3+1]=c.g;sparkleCol[i*3+2]=c.b;}
  sparkleGeo.setAttribute('position',new T.BufferAttribute(sparklePos,3));sparkleGeo.setAttribute('color',new T.BufferAttribute(sparkleCol,3));
- const sparkles=new T.Points(sparkleGeo,new T.PointsMaterial({size:.07,vertexColors:true,transparent:true,opacity:.92,depthWrite:false,blending:T.AdditiveBlending,sizeAttenuation:true}));
+ const dotCanvas=document.createElement('canvas');dotCanvas.width=dotCanvas.height=32;const dotCtx=dotCanvas.getContext('2d');const grad=dotCtx.createRadialGradient(16,16,0,16,16,15);grad.addColorStop(0,'rgba(255,255,255,1)');grad.addColorStop(.3,'rgba(255,255,255,.8)');grad.addColorStop(1,'rgba(255,255,255,0)');dotCtx.fillStyle=grad;dotCtx.fillRect(0,0,32,32);const dotMap=new T.CanvasTexture(dotCanvas);
+ const sparkles=new T.Points(sparkleGeo,new T.PointsMaterial({size:.035,map:dotMap,vertexColors:true,transparent:true,opacity:.58,depthWrite:false,blending:T.AdditiveBlending,sizeAttenuation:true}));
  debris.add(sparkles);
 
  const fogU={time:{value:0},opacity:{value:1}};
@@ -213,11 +217,8 @@ export async function createEndWorld({environment,renderer,mobile,limitTexture=(
   if(!/Arena/i.test(m.name))continue;
   const detail=darkStoneNormal.clone();detail.channel=m.map.channel??0;detail.wrapS=detail.wrapT=T.RepeatWrapping;detail.repeat.copy(m.map.repeat).multiplyScalar(mobile()?4:8);detail.offset.copy(m.map.offset);detail.rotation=m.map.rotation;detail.anisotropy=m.map.anisotropy;detail.needsUpdate=true;
   if(!m.normalMap){m.normalMap=detail;m.normalScale.set(/Bronce/i.test(m.name)?.14:.30,/Bronce/i.test(m.name)?.14:.30);}
-  else if(!mobile()){
-   const prior=m.onBeforeCompile;
-   m.onBeforeCompile=function(shader,renderer){prior.call(this,shader,renderer);shader.uniforms.ngtDetail={value:detail};shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 ngtUv;').replace('#include <begin_vertex>','#include <begin_vertex>\nngtUv = uv1 * 8.0;');shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D ngtDetail; varying vec2 ngtUv;').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nvec3 microN=texture2D(ngtDetail,ngtUv).xyz*2.0-1.0; vec3 microT=dFdx(-vViewPosition),microB=dFdy(-vViewPosition); float microLen=max(length(microT),length(microB)); if(microLen>0.00001){ normal=normalize(normal+0.20*(microT/max(length(microT),0.00001)*microN.x+microB/max(length(microB),0.00001)*microN.y)); }');};
-   m.customProgramCacheKey=()=> 'temple-detail-v44';
-  }
+  else {detail.dispose();} // Existing GLB normal map: avoid unstable derivative-based secondary normals.
+
   m.needsUpdate=true;
  }
  scene.userData.templeNativeMaterials=[...nativeMaterials].map(m=>m.name);
@@ -284,18 +285,18 @@ export async function createEndWorld({environment,renderer,mobile,limitTexture=(
   }
 
   if(broken<.999)for(const {o,home,spread,blast,rot,delay,breakDelay} of wallParts){const a=S((assembly-delay)/(1-delay));const b=S((broken-breakDelay)/(1-breakDelay));o.position.copy(home).addScaledVector(spread,1-a).addScaledVector(blast,b);o.rotation.set(rot.x*(1-a+b),rot.y*(1-a+b),rot.z*(1-a+b));}
-  wall.visible=broken<.999; platforms.visible=broken<.995; groundMesh.visible=y<contact+H*.28;
+  wall.visible=y<contact&&broken<.999; platforms.visible=y<contact&&broken<.995; groundMesh.visible=y<contact+H*.28;
   debris.visible=broken>.025&&broken<.995;
   sparkles.visible=debris.visible;
-  if(debris.visible)for(const {o,h,dir,spin} of shards){o.position.copy(h).addScaledVector(dir,broken);o.rotation.set(spin.x*broken,spin.y*broken,spin.z*broken);o.scale.setScalar(Math.sin(Math.PI*Math.min(.995,broken))*.9+.12);}
+  holoMat.uniforms.time.value=time;if(debris.visible)for(const {o,h,dir,spin,radius} of shards){o.position.copy(h).addScaledVector(dir,broken);o.rotation.set(spin.x*broken+time*.12,spin.y*broken+time*.18,spin.z*broken);o.scale.setScalar(radius*(Math.sin(Math.PI*Math.min(.995,broken))*.9+.12));}
   shock.visible=broken>.03&&broken<.88; shock.scale.setScalar(.45+broken*8.6); shock.material.opacity=Math.sin(Math.PI*broken)*.92;
-  sparkles.material.opacity=.15+Math.sin(Math.PI*Math.min(.999,broken))*.95; sparkles.rotation.z=time*.6;
+  sparkles.material.opacity=.10+Math.sin(Math.PI*Math.min(.999,broken))*.52; sparkles.rotation.z=time*.6;
   contactStage.visible=y>=fragment&&y<contact;
   sanctuary.visible=y>=contact-H*.56;
   sanctuary.position.y=-4.9;
   for(const beam of filaments){beam.material.uniforms.time.value=time;beam.material.uniforms.visibility.value=1-S((templeTravel-.3)/.45);}
   scene.userData.assembly=assembly;scene.userData.fragmentation=broken;scene.userData.templeTravel=templeTravel;
-  fogU.time.value=time;fogU.opacity.value=1-whatMix*.72;artU.blend.value=whatMix;artU.aspect.value=camera.aspect;artU.travel.value=assembly+broken;artU.pointer.value.set(px,py);artU.clock.value=time;
+  haze.visible=y<what;fogU.time.value=time;fogU.opacity.value=1-whatMix*.72;artU.blend.value=whatMix;artU.aspect.value=camera.aspect;artU.travel.value=assembly+broken;artU.pointer.value.set(px,py);artU.clock.value=time;
   const half=Math.tan(T.MathUtils.degToRad(camera.fov*.5));
   for(const {o,baseScale,u,v,depth,rot,phase,rate} of blocks){
    const x=T.MathUtils.lerp(u,.85,whatMix*.32), yy=v+Math.sin(time*rate+phase)*.012, d=depth+Math.sin((assembly+broken)*4+phase)*.55;
