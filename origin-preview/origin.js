@@ -7,7 +7,7 @@ import {makeReferenceRelic} from './relic-reference.js?v=38';
 import {RGBELoader} from '../assets/immersive/vendor/loaders/RGBELoader.js';
 import {makeAtmosphere} from './cinematic-art.js?v=38';
 import {engravedSector} from './engraved-stone.js';
-import {makeTerrain} from './terrain-art.js?v=38';
+import {makeTerrain} from './terrain-art.js?v=55';
 import {EffectComposer} from '../assets/immersive/vendor/postprocessing/EffectComposer.js';
 import {RenderPass} from '../assets/immersive/vendor/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from '../assets/immersive/vendor/postprocessing/UnrealBloomPass.js';
@@ -113,7 +113,7 @@ async function start(){
  // Optional exact user-selected asset, exported to GLB and supplied locally.
  try{if(new URLSearchParams(location.search).get('cliff')==='1'){models.push(await gltf.loadAsync(new URL('rocky-coastal-cliff.glb',media).href));world.dataset.islandAsset='rocky-coastal-cliff';}else world.dataset.islandAsset='local-photogrammetry';}catch(e){console.warn('Optional coastal cliff unavailable',e);world.dataset.islandAsset='local-photogrammetry';}
  const scans=[extract(scanA),extract(scanB)],dummy=new T.Object3D(),X=3.15,Z=-3.5;
- introMark('terrain-start');const terrain=makeTerrain({scene,scans,models,stone,wetStone,mossMat,paving,masonry,bronze,cyan,purple,gold,noise,fb,rand,X,Z,mobile});
+ introMark('terrain-start');const terrain=await makeTerrain({scene,scans,models,stone,wetStone,mossMat,paving,masonry,bronze,cyan,purple,gold,noise,fb,rand,X,Z,mobile});
  const islands=terrain.islands;introMark('terrain-end');
  introProgress(.68);await loadingYield();
  // Exact Rock_1 asset. Normalize its original pivot and ground its base on each stair edge.
@@ -223,7 +223,7 @@ async function start(){
  const flare=glow(0xffcc87,X,.35,Z+.1,2.0,.10);
  const shaft=glow(0xffcc87,X,7.5,Z-1.5,3,.035);
  introProgress(.78);await loadingYield();
- let extension=null,endWorld=null,introReleased=false,laterStarted=false,laterFailed=false,catalogueFailed=false,endStarted=false;world.dataset.version='54';introProgress(.88);
+ let extension=null,endWorld=null,introReleased=false,laterStarted=false,laterFailed=false,catalogueFailed=false,endStarted=false;world.dataset.version='55';introProgress(.88);
  let pointer=new T.Vector2(),ps=new T.Vector2();addEventListener('pointermove',e=>pointer.set(e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1),{passive:true});
  let last=0,time=0,progress=0,raf=0,active=true,missionY=1,layout={};
  const sectionIds=['origen','mision','umbral','gafas','catalogo','experiencia','construccion','empresas','fragmentacion','contact','que-hacemos'];
@@ -235,6 +235,14 @@ async function start(){
  // Compile the first chapter while the critical glasses download is already in flight.
  camera.position.set(0,3.8,18.5);camera.lookAt(-1.75,2.9,-3.5);
  introMark('hero-compile-start');try{if(renderer.compileAsync)await renderer.compileAsync(scene,camera);}catch(e){console.warn('Hero precompile',e);}introMark('hero-compile-end');
+ // Warm up actual scene textures and program metadata in separate tasks instead of the first visible frame.
+ introMark('hero-upload-start');
+ const warmTextures=new Set();scene.traverse(o=>{if(!o.material)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){if(!m)continue;for(const value of Object.values(m))if(value?.isTexture&&!value.isRenderTargetTexture)warmTextures.add(value);for(const uniform of Object.values(m.uniforms||{}))if(uniform?.value?.isTexture&&!uniform.value.isRenderTargetTexture)warmTextures.add(uniform.value);}});
+ let warmStart=performance.now();const warmYield=async()=>{if(globalThis.scheduler?.yield)await globalThis.scheduler.yield();else await loadingYield();warmStart=performance.now();};
+ await warmYield();for(const texture of warmTextures){if(window.brandIntro?.skipped)break;try{renderer.initTexture(texture);}catch(e){console.warn('Texture warmup skipped',e);}if(performance.now()-warmStart>8)await warmYield();}
+ for(const program of renderer.info.programs||[]){if(window.brandIntro?.skipped)break;try{program.getUniforms?.();program.getAttributes?.();}catch(e){console.warn('Shader metadata warmup skipped',e);}if(performance.now()-warmStart>8)await warmYield();}
+ introMark('hero-upload-end');
+ if(window.brandIntro?.skipped){composer?.dispose();renderer.dispose();world.replaceChildren();return;}
  await loadingYield();
  heroReady=true;
  const navigation=installCinematicNavigation({reduced:reduce,force,getLayout:()=>layout,onState:active=>{world.dataset.navigation=active?'guided':'manual';},canNavigate:id=>id==='origen'||id==='mision'?heroReady:id==='catalogo'?!!extension:!!endWorld&&!!extension});
