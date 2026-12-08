@@ -30,7 +30,8 @@ async function start(){
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
  const loadingYield=()=>new Promise(resolve=>setTimeout(resolve,0));
  introProgress(.08);await loadingYield();
- const introStart=window.brandIntro?.startedAt??performance.now();
+ const introMark=(name)=>performance.mark('ngt-intro:'+name);
+ introMark('hero-load-start');
  // Begin network transfer immediately; decoding is deferred until the hero assets are built.
  const glassesURL=new URL('../assets/immersive/media/gafas-desmontables.glb',import.meta.url).href;
  let galleryProgress=0,endProgress=0,heroReady=false;
@@ -112,8 +113,8 @@ async function start(){
  // Optional exact user-selected asset, exported to GLB and supplied locally.
  try{if(new URLSearchParams(location.search).get('cliff')==='1'){models.push(await gltf.loadAsync(new URL('rocky-coastal-cliff.glb',media).href));world.dataset.islandAsset='rocky-coastal-cliff';}else world.dataset.islandAsset='local-photogrammetry';}catch(e){console.warn('Optional coastal cliff unavailable',e);world.dataset.islandAsset='local-photogrammetry';}
  const scans=[extract(scanA),extract(scanB)],dummy=new T.Object3D(),X=3.15,Z=-3.5;
- const terrain=makeTerrain({scene,scans,models,stone,wetStone,mossMat,paving,masonry,bronze,cyan,purple,gold,noise,fb,rand,X,Z,mobile});
- const islands=terrain.islands;
+ introMark('terrain-start');const terrain=makeTerrain({scene,scans,models,stone,wetStone,mossMat,paving,masonry,bronze,cyan,purple,gold,noise,fb,rand,X,Z,mobile});
+ const islands=terrain.islands;introMark('terrain-end');
  introProgress(.68);await loadingYield();
  // Exact Rock_1 asset. Normalize its original pivot and ground its base on each stair edge.
  const rockSource=heroRockGLTF.scene;rockSource.updateMatrixWorld(true);const rockBox=new T.Box3().setFromObject(rockSource),rockSize=rockBox.getSize(v()),rockCenter=rockBox.getCenter(v());
@@ -161,7 +162,7 @@ async function start(){
  const aura=glow(0x7653cb,X,3,Z-1,9,.20),flash=glow(0x93dded,X,3,Z-.5,6,0);
  // Soft turbulent cloud sprites are distributed in depth under and beyond the floating land.
  const cc=document.createElement('canvas');cc.width=cc.height=256;const ccx=cc.getContext('2d'),cd=ccx.createImageData(256,256);
- for(let y=0;y<256;y++)for(let x=0;x<256;x++){const u=(x/255-.5)*2,w=(y/255-.5)*2,r=Math.hypot(u,w),n=fb(u*3.6+15,w*3.6+7,12),fade=Math.max(0,1-r*r),alpha=smooth(clamp((n-.24)*2.5))*fade*fade;let i=(y*256+x)*4;cd.data[i]=167+Math.round(n*67);cd.data[i+1]=178+Math.round(n*55);cd.data[i+2]=194+Math.round(n*47);cd.data[i+3]=Math.round(alpha*255)}ccx.putImageData(cd,0,0);const cloudTexture=new T.CanvasTexture(cc);cloudTexture.colorSpace=T.SRGBColorSpace;
+ for(let y=0;y<256;y++){if(y&&y%32===0)await loadingYield();for(let x=0;x<256;x++){const u=(x/255-.5)*2,w=(y/255-.5)*2,r=Math.hypot(u,w),n=fb(u*3.6+15,w*3.6+7,12),fade=Math.max(0,1-r*r),alpha=smooth(clamp((n-.24)*2.5))*fade*fade;let i=(y*256+x)*4;cd.data[i]=167+Math.round(n*67);cd.data[i+1]=178+Math.round(n*55);cd.data[i+2]=194+Math.round(n*47);cd.data[i+3]=Math.round(alpha*255)}}ccx.putImageData(cd,0,0);const cloudTexture=new T.CanvasTexture(cc);cloudTexture.colorSpace=T.SRGBColorSpace;
  const clouds=[];for(let i=0;i<42;i++){let s=new T.Sprite(new T.SpriteMaterial({map:cloudTexture,color:0x8795b4,transparent:true,opacity:.16+rand()*.10,depthWrite:false}));s.position.set((rand()-.5)*43,-6.3+rand()*3.9,-33+rand()*48);s.scale.set(8+rand()*17,4+rand()*4,1);scene.add(s);clouds.push({s,x:s.position.x,phase:rand()*6.28})}
  for(const x of [X-5.75,X+5.75]){let s=new T.Sprite(new T.SpriteMaterial({map:cloudTexture,color:0xc2d8ef,transparent:true,opacity:.30,depthWrite:false}));s.position.set(x,-8.35,Z+1.65);s.scale.set(6.4,3.7,1);scene.add(s);clouds.push({s,x,phase:rand()*6.28})}
  for(let i=0;i<16;i++){let s=new T.Sprite(new T.SpriteMaterial({map:cloudTexture,color:i%2?0xbfd5f2:0xd9d3ff,transparent:true,opacity:.28+rand()*.12,depthWrite:false}));const px=(rand()-.5)*22,pz=-2-rand()*26,py=-6.1+rand()*2.8;s.position.set(px,py,pz);s.scale.set(8+rand()*16,3.8+rand()*3.8,1);scene.add(s);clouds.push({s,x:px,phase:rand()*6.28});}
@@ -185,6 +186,7 @@ async function start(){
   portal.add(piece);
   portalArc(portal,inner+.045,a+.035,b-.035,.29,bronze,.025);
   portalArc(portal,outer-.09,a+.035,b-.035,.27,bronze,.018);
+  if(i%2===1)await loadingYield();
  }
  torus(portal,0,0,.28,2.50,.023,bronze);torus(portal,0,0,.36,2.46,.008,portalWhite);
  // A moving deep-space membrane, with radial filaments and fine star fields. No background photograph.
@@ -207,7 +209,7 @@ async function start(){
  floorMat.onBeforeCompile=sh=>{sh.vertexShader='attribute vec3 ringLight; varying vec3 vRingLight;\n'+sh.vertexShader;sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvRingLight=ringLight;');sh.fragmentShader='varying vec3 vRingLight;\n'+sh.fragmentShader;sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance += vRingLight;');};floorMat.customProgramCacheKey=()=> 'recessed-floor-v3';
  const radial=[0,...Array.from({length:128},(_,i)=>(i+1)*floorRadius/128)];for(const [rr] of ringSpec)for(const off of [-.085,-.061,-.043,-.026,0,.026,.043,.061,.085])radial.push(rr+off);radial.sort((a,b)=>a-b);
  const radii=radial.filter((x,i)=>!i||x-radial[i-1]>.0001),A=mobile()?128:200,fp=[],fu=[],fc=[],fe=[],fi=[];
- for(let j=0;j<radii.length;j++)for(let k=0;k<=A;k++){const r=radii[j],a=k/A*Math.PI*2,x=r*Math.cos(a),z=r*Math.sin(a);let d=1e3,col=0;for(const [rr,c] of ringSpec){if(Math.abs(r-rr)<d){d=Math.abs(r-rr);col=c;}}const cut=1-smooth((d-.032)/.042),glow=1-smooth((d-.014)/.021),rough=(noise(x*9,z*9,27)-.5)*.018*(1-cut);fp.push(x,-cut*.072+rough,z);fu.push(x*.46,z*.46);const tone=1-cut*.46;fc.push(tone,tone,tone);const c=new T.Color(col).multiplyScalar(glow*.82);fe.push(c.r,c.g,c.b);if(j<radii.length-1&&k<A){const n=j*(A+1)+k;fi.push(n,n+1,n+A+1,n+1,n+A+2,n+A+1);}}
+ for(let j=0;j<radii.length;j++){if(j&&j%24===0)await loadingYield();for(let k=0;k<=A;k++){const r=radii[j],a=k/A*Math.PI*2,x=r*Math.cos(a),z=r*Math.sin(a);let d=1e3,col=0;for(const [rr,c] of ringSpec){if(Math.abs(r-rr)<d){d=Math.abs(r-rr);col=c;}}const cut=1-smooth((d-.032)/.042),glow=1-smooth((d-.014)/.021),rough=(noise(x*9,z*9,27)-.5)*.018*(1-cut);fp.push(x,-cut*.072+rough,z);fu.push(x*.46,z*.46);const tone=1-cut*.46;fc.push(tone,tone,tone);const c=new T.Color(col).multiplyScalar(glow*.82);fe.push(c.r,c.g,c.b);if(j<radii.length-1&&k<A){const n=j*(A+1)+k;fi.push(n,n+1,n+A+1,n+1,n+A+2,n+A+1);}}}
  const fg=new T.BufferGeometry();fg.setAttribute('position',new T.Float32BufferAttribute(fp,3));fg.setAttribute('uv',new T.Float32BufferAttribute(fu,2));fg.setAttribute('color',new T.Float32BufferAttribute(fc,3));fg.setAttribute('ringLight',new T.Float32BufferAttribute(fe,3));fg.setIndex(fi);fg.computeVertexNormals();const floor=mesh(scene,fg,floorMat,X,floorY,floorZ);floor.receiveShadow=true;floor.name='Four physically recessed floor channels';
  const anchorsM=[];for(const s of [-1,1]){for(let i=0;i<4;i++){const m=mesh(scene,scans[i%2],darkCarved,X+s*(3.25+i*.40),.10,-18.8+i*.4);m.scale.set(1.0+i*.13,1.8-i*.16,.95);m.rotation.set(.11,s*.45,s*(.25+i*.08));m.receiveShadow=true}
  }
@@ -221,7 +223,7 @@ async function start(){
  const flare=glow(0xffcc87,X,.35,Z+.1,2.0,.10);
  const shaft=glow(0xffcc87,X,7.5,Z-1.5,3,.035);
  introProgress(.78);await loadingYield();
- let extension=null,endWorld=null,introReleased=false,laterStarted=false,laterFailed=false,catalogueFailed=false,endStarted=false;world.dataset.version='49';introProgress(.88);
+ let extension=null,endWorld=null,introReleased=false,laterStarted=false,laterFailed=false,catalogueFailed=false,endStarted=false;world.dataset.version='54';introProgress(.88);
  let pointer=new T.Vector2(),ps=new T.Vector2();addEventListener('pointermove',e=>pointer.set(e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1),{passive:true});
  let last=0,time=0,progress=0,raf=0,active=true,missionY=1,layout={};
  const sectionIds=['origen','mision','umbral','gafas','catalogo','experiencia','construccion','empresas','fragmentacion','contact','que-hacemos'];
@@ -232,7 +234,7 @@ async function start(){
  if(window.brandIntro?.skipped){composer?.dispose();renderer.dispose();world.replaceChildren();return;}root.classList.add('ready');resize();progress=clamp(scrollY/missionY);addEventListener('resize',resize,{passive:true});if('ResizeObserver'in window)new ResizeObserver(measure).observe(document.body);
  // Compile the first chapter while the critical glasses download is already in flight.
  camera.position.set(0,3.8,18.5);camera.lookAt(-1.75,2.9,-3.5);
- try{if(renderer.compileAsync)await renderer.compileAsync(scene,camera);}catch(e){console.warn('Hero precompile',e);}
+ introMark('hero-compile-start');try{if(renderer.compileAsync)await renderer.compileAsync(scene,camera);}catch(e){console.warn('Hero precompile',e);}introMark('hero-compile-end');
  await loadingYield();
  heroReady=true;
  const navigation=installCinematicNavigation({reduced:reduce,force,getLayout:()=>layout,onState:active=>{world.dataset.navigation=active?'guided':'manual';},canNavigate:id=>id==='origen'||id==='mision'?heroReady:id==='catalogo'?!!extension:!!endWorld&&!!extension});
@@ -266,8 +268,9 @@ async function start(){
  }
  // Never gate inside the black-hole fade. Keep the preceding scene visible.
  function gate(){return !extension?Math.max(0,layout.umbral-layout.H*.65-2):!endWorld?Math.max(0,layout.construccion-layout.H*1.45-4):Infinity;}
- // Begin assembling the catalogue before the intro ends, and finish the final chapter afterwards.
- prepareLater();
+ // Download bytes during startup, but do not decode models or compile other scenes while the logo forms.
+ function afterIntro(){introMark('intro-finished');setTimeout(()=>{if(!window.brandIntro?.skipped){introMark('catalogue-build-start');prepareLater();}},0);}
+ if(!window.brandIntro||window.brandIntro.phase==='done')afterIntro();else window.addEventListener('ngt-intro-ready',afterIntro,{once:true});
  let perfSum=0,perfFrames=0,perfWindows=0,perfGood=0,lastSample=0,lastChange=0;
  function tuneResolution(now,guided,y){const delta=lastSample?now-lastSample:0;lastSample=now;
   if(!mobile()||!introReleased||window.brandIntro?.phase!=='done'||guided||document.hidden||Math.abs(y-window.scrollY)>1||(!endWorld&&laterStarted)||delta<=0||delta>250){perfSum=perfFrames=perfGood=perfWindows=0;return;}
@@ -275,7 +278,7 @@ async function start(){
   if(now-lastChange<6500)return;let next=qualityScale;if(perfWindows>=2)next=Math.max(.56,qualityScale-.12);else if(perfGood>=3)next=Math.min(1,qualityScale+.08);
   if(next!==qualityScale){qualityScale=next;lastChange=now;perfWindows=perfGood=0;resize();}
  }
- function draw(now){if(!active)return;if(introReleased&&window.brandIntro?.phase==='forming'){last=now;raf=requestAnimationFrame(draw);return;}let wall=Math.min(1,Math.max(.001,(now-(last||now))/1000));last=now;time+=Math.min(wall,.07);if(renderer.getContext().isContextLost()){active=false;return;}updateNavProgress();const fastReturn=navigation.snapPending,guided=navigation.active||fastReturn,ceiling=gate();let y=navigation.step(now,ceiling);if(y>ceiling){y=ceiling;window.scrollTo({top:y,behavior:'instant'});}const waiting=Number.isFinite(ceiling)&&y>=ceiling-3;if(waiting&&!laterFailed){status.textContent=locales[document.documentElement.lang.slice(0,2)]||locales.en;}status.classList.toggle('chapter-loading',waiting||laterFailed);let target=clamp(y/Math.max(1,missionY));progress=guided?target:mix(progress,target,1-Math.exp(-wall*6));if(Math.abs(progress-target)<.0008)progress=target;let p=progress;ps.lerp(pointer,1-Math.exp(-wall*3));let approach=smooth(p/.55),open=smooth((p-.17)/.40),cross=smooth((p-.50)/.40);
+ function draw(now){if(!active)return;if(introReleased&&['forming','revealing'].includes(window.brandIntro?.phase)){last=now;raf=requestAnimationFrame(draw);return;}let wall=Math.min(1,Math.max(.001,(now-(last||now))/1000));last=now;time+=Math.min(wall,.07);if(renderer.getContext().isContextLost()){active=false;return;}updateNavProgress();const fastReturn=navigation.snapPending,guided=navigation.active||fastReturn,ceiling=gate();let y=navigation.step(now,ceiling);if(y>ceiling){y=ceiling;window.scrollTo({top:y,behavior:'instant'});}const waiting=Number.isFinite(ceiling)&&y>=ceiling-3;if(waiting&&!laterFailed){status.textContent=locales[document.documentElement.lang.slice(0,2)]||locales.en;}status.classList.toggle('chapter-loading',waiting||laterFailed);let target=clamp(y/Math.max(1,missionY));progress=guided?target:mix(progress,target,1-Math.exp(-wall*6));if(Math.abs(progress-target)<.0008)progress=target;let p=progress;ps.lerp(pointer,1-Math.exp(-wall*3));let approach=smooth(p/.55),open=smooth((p-.17)/.40),cross=smooth((p-.50)/.40);
  if(y<layout.gafas+layout.H*.08){
  const cx=mix(.0,X,approach)+ps.x*.19,cy=mix(3.8,3.05,approach)+ps.y*.10,cz=mix(18.5,1.8,approach)-cross*13.8;
  camera.position.set(cx,cy,cz);camera.lookAt(mix(-1.75,X,approach)+ps.x*.12,mix(2.9,3.05,approach),mix(-3.5,-8,approach)-cross*13);let fov=mobile()?65:43;if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix()}
@@ -297,8 +300,9 @@ async function start(){
  if(introReleased)updateAudio(y,layout,y>=enter&&endWorld?endWorld.scene.userData.fragmentation:0,fastReturn);
  renderPass.scene=view.scene||scene;renderPass.camera=view.cam||camera;
  if(y>=enter||!extra.skipRender){renderFrame();tuneResolution(now,guided,y);}
- if(!introReleased&&(extension||catalogueFailed||performance.now()-introStart>=3500)){
-  introReleased=true;introProgress(1);window.brandIntro?.finish(true);
+ if(!introReleased){
+  // The first hero frame is submitted; keep it visible behind the logo without rendering more frames until the intro exits.
+  introMark('hero-first-frame');introReleased=true;introProgress(1);window.brandIntro?.finish(true);
  }raf=requestAnimationFrame(draw)
  }
  raf=requestAnimationFrame(draw);document.addEventListener('visibilitychange',()=>{if(document.hidden){active=false;cancelAnimationFrame(raf)}else if(!active){active=true;last=0;raf=requestAnimationFrame(draw)}});
