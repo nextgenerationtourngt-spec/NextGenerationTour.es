@@ -101,6 +101,12 @@ export async function createExtension({environment,mobile,world,glassesScene,ren
   c+=mix(cyan,violet,.55)*exp(-pow((r-.151)/.047,2.))*edge*(.14+.62*cloud);
   float stars=star(p,115.,.972)+.7*star(p+3.,237.,.975);c+=vec3(.62,.78,1.)*stars*(.22+.58*density)*smoothstep(.15,.22,r);
   c*=smoothstep(.115,.151,r);c=c/(1.+c*.42);
+  // V56: sparse, gently rising holographic dust visible even inside the dark core.
+  vec2 dustUV=screen*vec2(1.,.92)+vec2(time*.009,-time*.065-t*.30);
+  float dustA=star(dustUV+vec2(7.2,3.8),61.,.968);
+  float dustB=star(dustUV*1.7+vec2(-time*.018,-time*.04),79.,.981);
+  float core=1.-smoothstep(.095,.19,r);
+  c+=mix(vec3(.37,.16,.52),vec3(.24,.62,.76),smoothstep(-.45,.45,screen.x))*(dustA*.58+dustB*.40)*mix(.40,1.,core);
   float fade=1.-smoothstep(.94,1.,t);
   gl_FragColor=vec4(c*fade,1.);
   #include <colorspace_fragment>
