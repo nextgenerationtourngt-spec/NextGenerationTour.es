@@ -430,3 +430,13 @@ html body #view-mode-toggle{font-family:Arial,Helvetica,sans-serif!important;fon
 #brand-intro .intro-dom:not(.is-exiting) .intro-dom-particle{animation:intro-dom-gather var(--duration) var(--delay) cubic-bezier(.15,.72,.25,1) both,intro-v55-float var(--float-duration,2.8s) var(--gather-end,2.3s) ease-in-out infinite}
 @keyframes intro-v55-float{0%,100%{transform:translate3d(0,0,0);opacity:.65}50%{transform:translate3d(var(--float-x,3px),var(--float-y,-3px),0);opacity:.87}}
 @media(prefers-reduced-motion:reduce){#brand-intro .intro-dom:not(.is-exiting) .intro-dom-particle{animation:none}}
+
+/* V56: copyright sits at the left edge, legal links at the right. */
+#que-hacemos .end-footer>span{grid-column:1;grid-row:2;justify-self:start;text-align:left;display:block;margin:0}
+#que-hacemos .end-footer>nav{grid-column:2;grid-row:2;justify-self:end;margin:0}
+@media(max-width:600px){
+ #que-hacemos .end-footer>span{grid-column:1;grid-row:2;justify-self:start}
+ #que-hacemos .end-footer>nav{grid-column:1;grid-row:3;justify-self:start}
+}
+/* Stabilize final canvas compositing: same layer throughout the whole journey. */
+#world[data-chapter="contacto"] canvas,#world[data-chapter="que-hacemos"] canvas{contain:strict!important;animation:none!important;transform:none!important}
