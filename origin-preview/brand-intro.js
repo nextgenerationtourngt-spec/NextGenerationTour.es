@@ -4,7 +4,7 @@
  const canvas=document.getElementById('brand-intro-canvas');
  const base=document.currentScript.src,logo=new URL('./intro-logo.webp?v=35',base).href;
  const reduced=new URLSearchParams(location.search).get('motion')==='0';
- const isMobile=innerWidth<851||matchMedia('(pointer:coarse)').matches;
+ const isMobile=matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches;
  let worker=null,dom=null,ready=false,done=false,phase='loading',progress=0,watchdog,healthTimer,exitTimer,domExitTimer,domStarted=0,logoLoaded=0,logoUnavailable=false,sampled=false,domPoints=[];
  const startedAt=performance.now();
  const dims=()=>({w:innerWidth,h:innerHeight,dpr:devicePixelRatio||1});
@@ -63,7 +63,7 @@
    for(const p of points.slice(0,112)){
     const el=document.createElement('i');el.className='intro-dom-particle';
     const a=rand()*Math.PI*2,r=spread*(.24+rand()*.64);
-    el.style.setProperty('--dx',Math.round(Math.cos(a)*r)+'px');el.style.setProperty('--dy',Math.round(Math.sin(a)*r)+'px');el.style.setProperty('--tint',colors[Math.floor(rand()*3)]);el.style.setProperty('--duration',(1.45+rand()*.55)+'s');el.style.setProperty('--delay',(rand()*.28)+'s');
+    el.style.setProperty('--dx',Math.round(Math.cos(a)*r)+'px');el.style.setProperty('--dy',Math.round(Math.sin(a)*r)+'px');el.style.setProperty('--tint',colors[Math.floor(rand()*3)]);const duration=1.45+rand()*.55,delay=rand()*.28;el.style.setProperty('--duration',duration+'s');el.style.setProperty('--delay',delay+'s');el.style.setProperty('--gather-end',(duration+delay)+'s');el.style.setProperty('--float-x',Math.round(Math.cos(a)*5)+'px');el.style.setProperty('--float-y',Math.round(Math.sin(a)*5)+'px');el.style.setProperty('--float-duration',(2.1+p.x*1.3)+'s');
     layer.append(el);domPoints.push({el,x:p.x,y:p.y});
    }
    positionPoints();
