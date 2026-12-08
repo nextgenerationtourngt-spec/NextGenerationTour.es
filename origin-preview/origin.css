@@ -425,3 +425,8 @@ html body #view-mode-toggle{font-family:Arial,Helvetica,sans-serif!important;fon
 @keyframes intro-v54-drift-a{from{transform:translate3d(-3%,-2%,0)}to{transform:translate3d(5%,3%,0)}}
 @keyframes intro-v54-drift-b{from{transform:translate3d(4%,-3%,0)}to{transform:translate3d(-4%,4%,0)}}
 @media(prefers-reduced-motion:reduce){#brand-intro .intro-ambient-v54{display:none}}
+
+/* V55: the gathered DOM particles keep floating until the real scene is ready. */
+#brand-intro .intro-dom:not(.is-exiting) .intro-dom-particle{animation:intro-dom-gather var(--duration) var(--delay) cubic-bezier(.15,.72,.25,1) both,intro-v55-float var(--float-duration,2.8s) var(--gather-end,2.3s) ease-in-out infinite}
+@keyframes intro-v55-float{0%,100%{transform:translate3d(0,0,0);opacity:.65}50%{transform:translate3d(var(--float-x,3px),var(--float-y,-3px),0);opacity:.87}}
+@media(prefers-reduced-motion:reduce){#brand-intro .intro-dom:not(.is-exiting) .intro-dom-particle{animation:none}}
