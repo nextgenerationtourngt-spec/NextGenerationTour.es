@@ -1,7 +1,7 @@
-import {updateAudio} from './audio.js?v=53';
+import {updateAudio} from './audio.js?v=56';
 import {installCinematicNavigation} from './cinematic-navigation.js?v=53';
-import {createExtension} from './journey-extension.js?v=53';
-import {createEndWorld} from './end-world.js?v=49';
+import {createExtension} from './journey-extension.js?v=56';
+import {createEndWorld} from './end-world.js?v=56';
 import {pillarFactory} from './ritual-stone.js?v=38';
 import {makeReferenceRelic} from './relic-reference.js?v=38';
 import {RGBELoader} from '../assets/immersive/vendor/loaders/RGBELoader.js';
@@ -28,35 +28,38 @@ function fallback(err){document.querySelectorAll('[data-chapter-lock]').forEach(
 async function start(){
  // Give the compositor a painted loading state before expensive GL initialization.
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
- const loadingYield=()=>new Promise(resolve=>setTimeout(resolve,0));
+ const loadingYield=()=>globalThis.scheduler?.yield?globalThis.scheduler.yield():new Promise(resolve=>setTimeout(resolve,0));
  introProgress(.08);await loadingYield();
  const introMark=(name)=>performance.mark('ngt-intro:'+name);
  introMark('hero-load-start');
  // Begin network transfer immediately; decoding is deferred until the hero assets are built.
  const glassesURL=new URL('../assets/immersive/media/gafas-desmontables.glb',import.meta.url).href;
  let galleryProgress=0,endProgress=0,heroReady=false;
- const glassesBytes=fetch(glassesURL,{priority:'high'}).then(async r=>{if(!r.ok)throw Error('Glasses HTTP '+r.status);const total=Number(r.headers.get('content-length'))||23150000;if(!r.body?.getReader)return r.arrayBuffer();const reader=r.body.getReader(),chunks=[];let n=0;for(;;){const {done,value}=await reader.read();if(done)break;chunks.push(value);n+=value.byteLength;galleryProgress=Math.max(galleryProgress,Math.min(.65,.65*n/total));}const bytes=new Uint8Array(n);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.byteLength;}return bytes.buffer;}).catch(()=>null);
- const museumBase=new Image();museumBase.fetchPriority='high';museumBase.src=new URL('../assets/immersive/media/museum-scenes/optimized/base.webp?v=38',import.meta.url).href;
+ const loadGlassesBytes=()=>fetch(glassesURL,{priority:'low'}).then(async r=>{if(!r.ok)throw Error('Glasses HTTP '+r.status);const total=Number(r.headers.get('content-length'))||23150000;if(!r.body?.getReader)return r.arrayBuffer();const reader=r.body.getReader(),chunks=[];let n=0;for(;;){const {done,value}=await reader.read();if(done)break;chunks.push(value);n+=value.byteLength;galleryProgress=Math.max(galleryProgress,Math.min(.65,.65*n/total));}const bytes=new Uint8Array(n);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.byteLength;}return bytes.buffer;}).catch(()=>null);
+ // V56: museum and glasses downloads wait until the hero is visible.
  const renderer=new T.WebGLRenderer({antialias:!lite,powerPreference:lite?'low-power':'high-performance',alpha:false});
  // Mobile high-DPI budget with gradual, hysteretic adaptation. Never resize during a guided journey.
  let qualityScale=1;const qualityCap=()=>Math.min(devicePixelRatio||1,lite?1.15:mobile()?1.8:1.25,Math.sqrt((lite?550000:mobile()?1200000:1550000)/Math.max(1,innerWidth*innerHeight)),renderer.capabilities.maxTextureSize/Math.max(innerWidth,innerHeight));
- const currentPixelRatio=()=>mobile()?Math.min(qualityCap(),Math.max(Math.min(1,qualityCap()),qualityCap()*qualityScale)):qualityCap();
+ const currentPixelRatio=()=>Math.min(qualityCap(),Math.max(Math.min(mobile()?.75:.85,qualityCap()),qualityCap()*qualityScale));
  introProgress(.14);renderer.setPixelRatio(currentPixelRatio());renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.94;renderer.shadowMap.enabled=!mobile();renderer.shadowMap.type=T.PCFSoftShadowMap;world.append(renderer.domElement);
  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();if(mobile()&&!lite){const u=new URL(location.href);u.searchParams.set('lite','1');location.replace(u.href);}else{fallback('WebGL context lost');}},{once:true});
  const scene=new T.Scene();scene.background=new T.Color(0x101626);scene.fog=new T.FogExp2(0x15152a,.0109);
  const camera=new T.PerspectiveCamera(43,innerWidth/innerHeight,.07,180);
- const pmrem=new T.PMREMGenerator(renderer);pmrem.compileEquirectangularShader();let env;try{const hdr=await new RGBELoader().loadAsync(new URL('../assets/immersive/media/spruit_sunrise_1k.hdr',import.meta.url).href);env=pmrem.fromEquirectangular(hdr);hdr.dispose();world.dataset.ibl='spruit-sunrise-hdr'}catch(e){console.warn('HDR unavailable',e);const room=new RoomEnvironment();env=pmrem.fromScene(room,.07);room.dispose();world.dataset.ibl='fallback'}scene.environment=env.texture;scene.environmentIntensity=.72;scene.environmentRotation.y=1.6;pmrem.dispose();
+ const pmrem=new T.PMREMGenerator(renderer);const hdrPromise=new RGBELoader().loadAsync(new URL('../assets/immersive/media/spruit_sunrise_1k.hdr',import.meta.url).href).catch(e=>{console.warn('HDR download:',e);return null;});
+ async function prepareEnvironment(){pmrem.compileEquirectangularShader();let env;try{const hdr=await hdrPromise;if(!hdr)throw Error('HDR unavailable');env=pmrem.fromEquirectangular(hdr);hdr.dispose();world.dataset.ibl='spruit-sunrise-hdr'}catch(e){console.warn('HDR unavailable',e);const room=new RoomEnvironment();env=pmrem.fromScene(room,.07);room.dispose();world.dataset.ibl='fallback'}scene.environment=env.texture;scene.environmentIntensity=.72;scene.environmentRotation.y=1.6;pmrem.dispose();}
  introProgress(.22);await loadingYield();
- const composer=mobile()?null:new EffectComposer(renderer);const renderPass=new RenderPass(scene,camera);if(composer){composer.addPass(renderPass);composer.addPass(new UnrealBloomPass(new T.Vector2(innerWidth,innerHeight),.32,.52,1.25));composer.addPass(new OutputPass());}const renderFrame=()=>{if(!renderer.getContext().isContextLost()){if(composer)composer.render();else renderer.render(renderPass.scene,renderPass.camera);}};
+ const composer=mobile()?null:new EffectComposer(renderer);const renderPass=new RenderPass(scene,camera);if(composer){composer.addPass(renderPass);composer.addPass(new UnrealBloomPass(new T.Vector2(innerWidth,innerHeight),.32,.52,1.25));composer.addPass(new OutputPass());}const renderFrame=(stable=false)=>{if(!renderer.getContext().isContextLost()){if(composer&&!stable)composer.render();else renderer.render(renderPass.scene,renderPass.camera);}};
  const hemi=new T.HemisphereLight(0xc3d3ff,0x50445d,.85);scene.add(hemi);const key=new T.DirectionalLight(0xffdcab,1.55);key.position.set(3.8,12,-8.2);key.target.position.set(3,1,-4);key.castShadow=!mobile();key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-15,right:15,top:15,bottom:-15,near:.1,far:50});key.shadow.normalBias=.04;key.shadow.bias=-.0002;scene.add(key,key.target);
  const rim=new T.DirectionalLight(0x7fcaff,1.5);rim.position.set(12,5,-10);scene.add(rim);
  const fill=new T.DirectionalLight(0xcfa2ff,1.05);fill.position.set(-6,7,13);scene.add(fill); const frontFill=new T.DirectionalLight(0xffe9cf,.48);frontFill.position.set(7,5,13);scene.add(frontFill);
  const loadingManager=new T.LoadingManager();loadingManager.onProgress=(_url,loaded,total)=>introProgress(.30+.25*loaded/Math.max(1,total));const loader=new T.TextureLoader(loadingManager),gltf=new GLTFLoader(loadingManager);gltf.setMeshoptDecoder(MeshoptDecoder);const media=new URL('../assets/immersive/media/',import.meta.url);
- async function tex(name,color=false){const t=await loader.loadAsync(new URL(name,media).href);if(mobile())limitTexture(t,lite?1024:color?2048:1536);if(color)t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
+ const textureRequests=new Map();async function tex(name,color=false){const key=name+'|'+color;if(textureRequests.has(key))return textureRequests.get(key);const request=(async()=>{const t=await loader.loadAsync(new URL(name,media).href);if(mobile())limitTexture(t,lite?1024:color?2048:1536);if(color)t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t})();textureRequests.set(key,request);return request;}
  function limitTexture(t,max){const im=t?.image;if(!im||!im.width||!im.height||Math.max(im.width,im.height)<=max)return;const c=document.createElement('canvas'),scale=max/Math.max(im.width,im.height);c.width=Math.max(1,Math.round(im.width*scale));c.height=Math.max(1,Math.round(im.height*scale));const g=c.getContext('2d');if(!g)return;try{g.drawImage(im,0,0,c.width,c.height);t.image=c;t.needsUpdate=true;}catch(e){console.warn('Texture resize skipped',e);}}
  function compactModel(g){if(!mobile()||!g)return;const seen=new Set();g.scene.traverse(o=>{if(o.isMesh)for(const m of Array.isArray(o.material)?o.material:[o.material])for(const t of Object.values(m))if(t?.isTexture&&!seen.has(t)){seen.add(t);limitTexture(t,lite?1024:t===m.map||t===m.emissiveMap?2048:1024);}});}
  introProgress(.30);
- const [col,norm,orm,wet,wetN,wetORM,scanA,scanB,paveC,paveN,paveR,mossC,mossN,mossR,glassesGLTF,heroRockGLTF,...models]=await Promise.all([tex('dark_stone_color.webp',true),tex('dark_stone_normal.webp'),tex('dark_stone_orm.webp'),tex('wet_rock_color.webp',true),tex('wet_rock_normal.webp'),tex('wet_rock_orm.webp'),gltf.loadAsync(new URL('standing_stone_broad.glb',media).href),gltf.loadAsync(new URL('standing_stone_slender.glb',media).href),...['flagstone','moss_rock'].flatMap(n=>[tex(n+'_color.webp',true),tex(n+'_normal.webp'),tex(n+'_orm.webp')]),Promise.resolve(null),gltf.loadAsync(new URL('rock_1.glb',media).href),...['rock_face_a.glb','rock_face_b.glb'].map(n=>gltf.loadAsync(new URL(n,media).href))]);
+ const heroAssets=Promise.all([tex('dark_stone_color.webp',true),tex('dark_stone_normal.webp'),tex('dark_stone_orm.webp'),tex('wet_rock_color.webp',true),tex('wet_rock_normal.webp'),tex('wet_rock_orm.webp'),gltf.loadAsync(new URL('standing_stone_broad.glb',media).href),gltf.loadAsync(new URL('standing_stone_slender.glb',media).href),...['flagstone','moss_rock'].flatMap(n=>[tex(n+'_color.webp',true),tex(n+'_normal.webp'),tex(n+'_orm.webp')]),Promise.resolve(null),gltf.loadAsync(new URL('rock_1.glb',media).href),...['rock_face_a.glb','rock_face_b.glb'].map(n=>gltf.loadAsync(new URL(n,media).href))]);
+ const extraHeroMaps=Promise.allSettled([tex('pillar-reference-column.webp',true),tex('relic-ancient-color.webp',true),tex('relic-ancient-emission.webp',true),tex('relic-ancient-normal.webp')]);
+ const [[col,norm,orm,wet,wetN,wetORM,scanA,scanB,paveC,paveN,paveR,mossC,mossN,mossR,glassesGLTF,heroRockGLTF,...models]]=await Promise.all([heroAssets,prepareEnvironment()]);
  for(const g of [scanA,scanB,heroRockGLTF,...models])compactModel(g);introProgress(.55);await loadingYield();
  const stone=new T.MeshStandardMaterial({map:col,normalMap:norm,roughnessMap:orm,aoMap:orm,aoMapIntensity:.86,roughness:.92,metalness:.02,color:0xa29a9c,normalScale:new T.Vector2(1.0,1.0)});
  const wetStone=new T.MeshStandardMaterial({map:wet,normalMap:wetN,roughnessMap:wetORM,aoMap:wetORM,aoMapIntensity:.9,roughness:.64,metalness:.055,color:0x9a949c,normalScale:new T.Vector2(1.08,1.08)});
@@ -223,7 +226,7 @@ async function start(){
  const flare=glow(0xffcc87,X,.35,Z+.1,2.0,.10);
  const shaft=glow(0xffcc87,X,7.5,Z-1.5,3,.035);
  introProgress(.78);await loadingYield();
- let extension=null,endWorld=null,introReleased=false,laterStarted=false,laterFailed=false,catalogueFailed=false,endStarted=false;world.dataset.version='55';introProgress(.88);
+ let extension=null,endWorld=null,introReleased=false,laterStarted=false,laterFailed=false,catalogueFailed=false,endStarted=false;world.dataset.version='56';introProgress(.88);
  let pointer=new T.Vector2(),ps=new T.Vector2();addEventListener('pointermove',e=>pointer.set(e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1),{passive:true});
  let last=0,time=0,progress=0,raf=0,active=true,missionY=1,layout={};
  const sectionIds=['origen','mision','umbral','gafas','catalogo','experiencia','construccion','empresas','fragmentacion','contact','que-hacemos'];
@@ -262,7 +265,8 @@ async function start(){
  async function prepareLater(){
   if(laterStarted||renderer.getContext().isContextLost()||window.brandIntro?.skipped)return;laterStarted=true;
   try{
-   const bytes=await glassesBytes;const glasses=bytes?await gltf.parseAsync(bytes,media.href):await gltf.loadAsync(glassesURL);
+   const museumBase=new Image();museumBase.fetchPriority='low';museumBase.src=new URL('../assets/immersive/media/museum-scenes/optimized/base.webp?v=38',import.meta.url).href;
+   const bytes=await loadGlassesBytes();const glasses=bytes?await gltf.parseAsync(bytes,media.href):await gltf.loadAsync(glassesURL);
    galleryProgress=.72;compactModel(glasses);await loadingYield();
    const ext=await createExtension({renderer,environment:scene.environment,stoneTex:col,normalTex:norm,mobile,world,glassesScene:glasses.scene,portalParticleMaterials:{passage:passageDust.material,dust:dust.material}});
    galleryProgress=.83;ext.setNavigation((target,kind)=>navigation.goTo(target,kind));
@@ -281,7 +285,7 @@ async function start(){
  if(!window.brandIntro||window.brandIntro.phase==='done')afterIntro();else window.addEventListener('ngt-intro-ready',afterIntro,{once:true});
  let perfSum=0,perfFrames=0,perfWindows=0,perfGood=0,lastSample=0,lastChange=0;
  function tuneResolution(now,guided,y){const delta=lastSample?now-lastSample:0;lastSample=now;
-  if(!mobile()||!introReleased||window.brandIntro?.phase!=='done'||guided||document.hidden||Math.abs(y-window.scrollY)>1||(!endWorld&&laterStarted)||delta<=0||delta>250){perfSum=perfFrames=perfGood=perfWindows=0;return;}
+  if(!introReleased||window.brandIntro?.phase!=='done'||guided||document.hidden||Math.abs(y-window.scrollY)>1||(!endWorld&&laterStarted)||delta<=0||delta>250){perfSum=perfFrames=perfGood=perfWindows=0;return;}
   perfSum+=delta;perfFrames++;if(perfSum<2300)return;const fps=1000*perfFrames/perfSum;perfSum=perfFrames=0;world.dataset.measuredFps=fps.toFixed(1);perfWindows=fps<28?perfWindows+1:0;perfGood=fps>50?perfGood+1:0;
   if(now-lastChange<6500)return;let next=qualityScale;if(perfWindows>=2)next=Math.max(.56,qualityScale-.12);else if(perfGood>=3)next=Math.min(1,qualityScale+.08);
   if(next!==qualityScale){qualityScale=next;lastChange=now;perfWindows=perfGood=0;resize();}
@@ -307,7 +311,7 @@ async function start(){
  if(y>=enter&&endWorld){view=endWorld.update({y,time,enter,companies,fragment:layout.fragmentacion,contact:layout.contact,what:layout['que-hacemos'],pointer:ps});world.dataset.chapter=y<companies?'construccion':y<layout.contact?'empresas':y<layout['que-hacemos']?'contacto':'que-hacemos';css('--shade',0);world.dataset.wallAssembly=endWorld.scene.userData.assembly.toFixed(3);world.dataset.wallFragment=endWorld.scene.userData.fragmentation.toFixed(3);}
  if(introReleased)updateAudio(y,layout,y>=enter&&endWorld?endWorld.scene.userData.fragmentation:0,fastReturn);
  renderPass.scene=view.scene||scene;renderPass.camera=view.cam||camera;
- if(y>=enter||!extra.skipRender){renderFrame();tuneResolution(now,guided,y);}
+ if(y>=enter||!extra.skipRender){renderFrame(!!endWorld&&y>=layout['que-hacemos']);tuneResolution(now,guided,y);}
  if(!introReleased){
   // The first hero frame is submitted; keep it visible behind the logo without rendering more frames until the intro exits.
   introMark('hero-first-frame');introReleased=true;introProgress(1);window.brandIntro?.finish(true);
