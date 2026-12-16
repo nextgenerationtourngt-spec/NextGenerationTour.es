@@ -260,7 +260,7 @@ async function start(){
  let navFinalized=false;function updateNavProgress(){if(navFinalized)return;for(const a of navLinks){const id=(a.hash||'').slice(1);if(!['origen','mision','catalogo','empresas','contact','que-hacemos'].includes(id))continue;const early=id==='origen'||id==='mision',gallery=id==='catalogo',ready=early?heroReady:gallery?!!extension:!!endWorld&&!!extension;const p=ready?1:early?0:gallery?galleryProgress:extension? .5+.5*endProgress : .5*galleryProgress;const value=Math.floor(Math.min(1,p)*100);if(a.dataset.loadPercent!==String(value)){a.dataset.loadPercent=String(value);a.style.setProperty('--nav-load',value+'%');}if(a.getAttribute('aria-disabled')!==String(!ready))a.setAttribute('aria-disabled',String(!ready));}navFinalized=heroReady&&!!extension&&!!endWorld;}
  updateNavProgress();
  let warmQueue=Promise.resolve();
- function prewarmViews(views){const job=async()=>{const target=new T.WebGLRenderTarget(128,128,{depthBuffer:true});try{const textures=new Set();for(const v of views)for(const t of collectTextures(v.scene))textures.add(t);for(const t of textures){if(window.brandIntro?.skipped||renderer.getContext().isContextLost())throw Error('Warmup interrupted');renderer.initTexture(t);await loadingYield();}for(const v of views){v.prepare?.();v.cam.updateMatrixWorld(true);if(renderer.compileAsync)await renderer.compileAsync(v.scene,v.cam);await loadingYield();const previous=renderer.getRenderTarget();try{renderer.setRenderTarget(target);renderer.render(v.scene,v.cam);}finally{renderer.setRenderTarget(previous);}await loadingYield();}}finally{target.dispose();}};const result=warmQueue.then(job);warmQueue=result.catch(()=>{});return result;}
+ function prewarmViews(views){const job=async()=>{const target=new T.WebGLRenderTarget(128,128,{depthBuffer:true});try{const textures=new Set();for(const v of views)for(const t of collectTextures(v.scene))textures.add(t);for(const t of textures){if(window.brandIntro?.skipped||renderer.getContext().isContextLost())throw Error('Warmup interrupted');try{renderer.initTexture(t);}catch(e){console.warn('Chapter texture warmup',e);}await loadingYield();}for(const v of views){v.prepare?.();v.cam.updateMatrixWorld(true);if(renderer.compileAsync)await renderer.compileAsync(v.scene,v.cam).catch(e=>console.warn('Chapter precompile',e));await loadingYield();const previous=renderer.getRenderTarget();try{renderer.setRenderTarget(target);renderer.render(v.scene,v.cam);}finally{renderer.setRenderTarget(previous);}await loadingYield();}}finally{target.dispose();}};const result=warmQueue.then(job);warmQueue=result.catch(()=>{});return result;}
  const locales={es:'Preparando el siguiente entorno 3D…',en:'Preparing the next 3D scene…',de:'Nächste 3D-Szene wird geladen…',fr:'Préparation de la prochaine scène 3D…'};
  async function prepareEnd(){
   if(endStarted||renderer.getContext().isContextLost()||window.brandIntro?.skipped)return;endStarted=true;
@@ -289,7 +289,7 @@ async function start(){
  // Never gate inside the black-hole fade. Keep the preceding scene visible.
  function gate(){return !extension?Math.max(0,layout.umbral-layout.H*.65-2):!endWorld?Math.max(0,layout.construccion-layout.H*.95-4):Infinity;}
  // Download bytes during startup, but do not decode models or compile other scenes while the logo forms.
- function afterIntro(){introMark('intro-finished');setTimeout(()=>{if(!window.brandIntro?.skipped){introMark('catalogue-build-start');glassesPrefetch=loadGlassesBytes();prepareLater();prepareEnd();}},0);}
+ function afterIntro(){introMark('intro-finished');setTimeout(()=>{if(!window.brandIntro?.skipped){introMark('catalogue-build-start');glassesPrefetch=glassesPrefetch||loadGlassesBytes();prepareLater();prepareEnd();}},0);}
  if(!window.brandIntro||window.brandIntro.phase==='done')afterIntro();else window.addEventListener('ngt-intro-ready',afterIntro,{once:true});
  let perfSum=0,perfFrames=0,perfWindows=0,perfGood=0,lastSample=0,lastChange=0;
  function tuneResolution(now,guided,y){const delta=lastSample?now-lastSample:0;lastSample=now;
@@ -327,7 +327,7 @@ async function start(){
  if(y>=enter||!extra.skipRender){renderFrame(!!endWorld&&y>=layout['que-hacemos']);tuneResolution(now,guided,y);}
  if(!introReleased){
   // The first hero frame is submitted; keep it visible behind the logo without rendering more frames until the intro exits.
-  introMark('hero-first-frame');introReleased=true;introProgress(1);window.brandIntro?.finish(true);
+  introMark('hero-first-frame');introReleased=true;glassesPrefetch=loadGlassesBytes();introProgress(1);window.brandIntro?.finish(true);
  }raf=requestAnimationFrame(draw)
  }
  raf=requestAnimationFrame(draw);document.addEventListener('visibilitychange',()=>{if(document.hidden){active=false;cancelAnimationFrame(raf)}else if(!active){active=true;last=0;raf=requestAnimationFrame(draw)}});
