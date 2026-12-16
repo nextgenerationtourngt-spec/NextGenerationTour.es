@@ -13,8 +13,8 @@ export async function createEndWorld({environment,renderer,mobile,limitTexture=(
  const manager=new T.LoadingManager();manager.onProgress=(_url,loaded,total)=>onProgress(loaded/Math.max(1,total));const loader=new T.TextureLoader(manager), gltf=new GLTFLoader(manager), media=new URL('../assets/immersive/media/',import.meta.url);
  async function tex(name,color=false){
   const t=await loader.loadAsync(new URL(name,media).href);
-  if(color)t.colorSpace=T.SRGBColorSpace;if(mobile())limitTexture(t,new URLSearchParams(location.search).get('lite')==='1'?1024:color?2048:1536);
-  t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  if(color)t.colorSpace=T.SRGBColorSpace;if(mobile())limitTexture(t,new URLSearchParams(location.search).get('lite')==='1'?768:color?1280:896);
+  t.anisotropy=Math.min(mobile()?2:8,renderer.capabilities.getMaxAnisotropy());
   return t;
  }
  const [map,normal,rough,emission,enterpriseArt,wallArt,floorArt,wallColor,wallEmission,wallHeight,templeAsset,darkStoneColor,darkStoneNormal,darkStoneOrm]=await Promise.all([
@@ -66,7 +66,7 @@ export async function createEndWorld({environment,renderer,mobile,limitTexture=(
  art.frustumCulled=false;art.renderOrder=-10000;scene.add(art);
 
  const starGeo=new T.BufferGeometry(),starPos=[],starColors=[];
- for(let i=0;i<(mobile()?100:220);i++){starPos.push((rnd()-.5)*46,(rnd()-.5)*25,-8-rnd()*48);const c=new T.Color(i%3?0x9ecaff:0xdab5ff).multiplyScalar(.55+rnd()*.45);starColors.push(c.r,c.g,c.b)}
+ for(let i=0;i<(mobile()?64:220);i++){starPos.push((rnd()-.5)*46,(rnd()-.5)*25,-8-rnd()*48);const c=new T.Color(i%3?0x9ecaff:0xdab5ff).multiplyScalar(.55+rnd()*.45);starColors.push(c.r,c.g,c.b)}
  starGeo.setAttribute('position',new T.Float32BufferAttribute(starPos,3));
  starGeo.setAttribute('color',new T.Float32BufferAttribute(starColors,3));
  scene.add(new T.Points(starGeo,new T.PointsMaterial({size:.037,vertexColors:true,transparent:true,opacity:.55,depthWrite:false,sizeAttenuation:true})));
@@ -172,13 +172,13 @@ export async function createEndWorld({environment,renderer,mobile,limitTexture=(
  const holoGeo=new T.OctahedronGeometry(1,0);
  const holoMat=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,uniforms:{time:{value:0}},vertexShader:`varying vec3 vN;varying vec3 vP;void main(){vec4 p=modelViewMatrix*vec4(position,1.);vP=p.xyz;vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*p;}`,fragmentShader:`varying vec3 vN;varying vec3 vP;uniform float time;void main(){float f=pow(1.-abs(dot(normalize(vN),normalize(-vP))),2.2);float phase=.5+.5*sin(5.*vN.y+3.*vN.x+time*.7);vec3 c=mix(vec3(.10,.52,.78),vec3(.65,.23,.78),phase);float scan=.75+.25*sin(vP.y*70.+time*3.);gl_FragColor=vec4(c*(.45+.55*f),(.18+.40*f)*scan);#include <colorspace_fragment>
  }`.replace(';#include',';\n#include')});
- for(let i=0;i<(mobile()?42:76);i++){
+ for(let i=0;i<(mobile()?26:76);i++){
   const radius=.025+rnd()*.045;const o=new T.Mesh(holoGeo,holoMat);o.position.copy(V((rnd()-.5)*8.5,(rnd()-.5)*5.7,.35));debris.add(o);
   const h=o.position.clone(),dir=V(h.x*.85+(rnd()-.5)*4.6,h.y*.75+(rnd()-.5)*4.6,1.2+rnd()*12.2);
   shards.push({o,h,dir,spin:V(rnd()*8,rnd()*8,rnd()*8),radius});
  }
  const shock=new T.Mesh(new T.TorusGeometry(1,.015,10,160),magenta.clone());shock.material.transparent=true;shock.material.depthWrite=false;shock.position.z=.72;wall.add(shock);
- const sparkleGeo=new T.BufferGeometry(), sparkleCount=mobile()?64:140, sparklePos=new Float32Array(sparkleCount*3), sparkleCol=new Float32Array(sparkleCount*3);
+ const sparkleGeo=new T.BufferGeometry(), sparkleCount=mobile()?36:140, sparklePos=new Float32Array(sparkleCount*3), sparkleCol=new Float32Array(sparkleCount*3);
  for(let i=0;i<sparkleCount;i++){sparklePos[i*3]=(rnd()-.5)*7.8;sparklePos[i*3+1]=(rnd()-.5)*5.6;sparklePos[i*3+2]=.5+rnd()*1.2;const c=(i%2)?new T.Color(0xc56aff):new T.Color(0x7ddcff);c.multiplyScalar(.8+rnd()*.4);sparkleCol[i*3]=c.r;sparkleCol[i*3+1]=c.g;sparkleCol[i*3+2]=c.b;}
  sparkleGeo.setAttribute('position',new T.BufferAttribute(sparklePos,3));sparkleGeo.setAttribute('color',new T.BufferAttribute(sparkleCol,3));
  const dotCanvas=document.createElement('canvas');dotCanvas.width=dotCanvas.height=32;const dotCtx=dotCanvas.getContext('2d');const grad=dotCtx.createRadialGradient(16,16,0,16,16,15);grad.addColorStop(0,'rgba(255,255,255,1)');grad.addColorStop(.3,'rgba(255,255,255,.8)');grad.addColorStop(1,'rgba(255,255,255,0)');dotCtx.fillStyle=grad;dotCtx.fillRect(0,0,32,32);const dotMap=new T.CanvasTexture(dotCanvas);
@@ -209,7 +209,7 @@ export async function createEndWorld({environment,renderer,mobile,limitTexture=(
  // Repeating the detail tile eight times provides 8K-equivalent sampling across an original UV tile.
  for(const m of nativeMaterials){
   if(!m.isMeshStandardMaterial||!m.map)continue;
-  m.map.anisotropy=Math.min(mobile()?8:16,renderer.capabilities.getMaxAnisotropy());
+  m.map.anisotropy=Math.min(mobile()?2:16,renderer.capabilities.getMaxAnisotropy());
   if(!/Arena/i.test(m.name))continue;
   const detail=darkStoneNormal.clone();detail.channel=m.map.channel??0;detail.wrapS=detail.wrapT=T.RepeatWrapping;detail.repeat.copy(m.map.repeat).multiplyScalar(mobile()?4:8);detail.offset.copy(m.map.offset);detail.rotation=m.map.rotation;detail.anisotropy=m.map.anisotropy;detail.needsUpdate=true;
   if(!m.normalMap){m.normalMap=detail;m.normalScale.set(/Bronce/i.test(m.name)?.14:.30,/Bronce/i.test(m.name)?.14:.30);}
@@ -230,12 +230,12 @@ export async function createEndWorld({environment,renderer,mobile,limitTexture=(
  const streamVert='varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
  const streamFrag=`varying vec2 vUv;uniform float time,phase,speed,visibility;uniform vec3 tint;
  void main(){float path=vUv.x;float across=abs(vUv.y-.5)*2.;float core=pow(max(0.,1.-across),2.8);float pulse=fract(path-time*speed+phase);float head=exp(-pow((pulse-.78)/.036,2.));float tail=exp(-max(0.,.78-pulse)*8.5)*smoothstep(.08,.78,pulse);float base=.055*core;float a=(base+(head*.78+tail*.16)*core)*visibility;vec3 col=tint*(.45+head*1.55);gl_FragColor=vec4(col,a);}`;
- for(let i=0;i<(mobile()?6:9);i++){
+ for(let i=0;i<(mobile()?4:9);i++){
   const pts=[],angle=i*2.399963,rad=11.6+(i%3)*1.45;
   for(let j=0;j<=56;j++){const t=j/56,a=angle+.16*Math.sin(t*2.3+i*.7)+t*.26;const r=rad+Math.sin(t*3.2+i*.6)*.42;pts.push(V(Math.sin(a)*r,.55+t*13.8,Math.cos(a)*r));}
   const curve=new T.CatmullRomCurve3(pts);
   const m=new T.ShaderMaterial({vertexShader:streamVert,fragmentShader:streamFrag,uniforms:{time:{value:0},phase:{value:rnd()},speed:{value:.14+rnd()*.10},visibility:{value:1},tint:{value:new T.Color(i%2===0?0x93dded:0xa952aa)}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide});
-  const o=new T.Mesh(new T.TubeGeometry(curve,96,.018+(i%2)*.006,6,false),m);sanctuary.add(o);filaments.push(o);
+  const o=new T.Mesh(new T.TubeGeometry(curve,mobile()?48:96,.018+(i%2)*.006,mobile()?4:6,false),m);sanctuary.add(o);filaments.push(o);
  }
  const templeLight=new T.PointLight(0x70caff,82,68,1.2);templeLight.position.set(6,8,-47.5);scene.add(templeLight);
  const templeWarm=new T.PointLight(0xf4d39a,48,60,1.3);templeWarm.position.set(0,4,-41.5);scene.add(templeWarm);
