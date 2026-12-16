@@ -440,3 +440,68 @@ html body #view-mode-toggle{font-family:Arial,Helvetica,sans-serif!important;fon
 }
 /* Stabilize final canvas compositing: same layer throughout the whole journey. */
 #world[data-chapter="contacto"] canvas,#world[data-chapter="que-hacemos"] canvas{contain:strict!important;animation:none!important;transform:none!important}
+
+
+/* V57 — stable editorial anchors, immediate reveal and a distinct MR dwell.
+   Desktop hero composition and the existing contact form remain intact. */
+html.ready #experiencia{height:240svh}
+html.ready .mission-copy{
+ position:fixed;z-index:3;left:50%;top:50%;width:min(780px,90vw);
+ max-width:min(780px,90vw);margin:0;text-align:center;
+ transform:translate(-50%,calc(-50% + 26px));transition:transform .32s cubic-bezier(.2,.8,.2,1);
+}
+html.ready .mission-copy[data-entered="true"]{transform:translate(-50%,-50%)}
+html.ready .mission-copy[inert]{pointer-events:none}
+html.ready #journey-stage .chapter-copy{
+ transform:translate(-50%,24px);transition:transform .32s cubic-bezier(.2,.8,.2,1);
+}
+html.ready #journey-stage .chapter-copy[data-entered="true"]{transform:translate(-50%,0)}
+html.ready #empresas .end-copy{
+ position:fixed;top:50%;left:clamp(30px,7.3vw,124px);margin:0;
+ width:min(775px,48vw);max-width:min(775px,48vw);padding:0;
+ text-align:center;opacity:var(--enterprise-reveal,0);
+ transform:translateY(calc(-50% + 28px));transition:transform .32s cubic-bezier(.2,.8,.2,1);
+}
+html.ready #empresas .end-copy[data-entered="true"]{transform:translateY(-50%)}
+html.ready #empresas .end-copy[inert]{pointer-events:none}
+html.ready #empresas .end-copy .eyebrow{justify-content:center}
+html.ready #empresas .end-copy>p:not(.eyebrow){margin-inline:auto}
+html.ready #contact .contact-left{
+ transform:translateY(24px);transition:transform .32s cubic-bezier(.2,.8,.2,1);
+}
+html.ready #contact .contact-left[data-entered="true"]{transform:translateY(0)}
+html.ready #contact .contact-title{text-align:center}
+html.ready #contact .contact-left .section-label{justify-content:center}
+html.ready #que-hacemos #final-copy{
+ left:50%;top:50%;width:min(620px,86vw);max-width:86vw;
+ transform:translate(-50%,calc(-50% + 26px));transition:transform .32s cubic-bezier(.2,.8,.2,1);
+}
+html.ready #que-hacemos #final-copy[data-entered="true"]{transform:translate(-50%,-50%)}
+#audio-toggle[data-audio-state="waiting"]{border-color:#93ddedb0}
+@media(max-width:850px){
+ html.ready #experiencia{height:230svh}
+ html.ready .mission-copy{width:94vw;max-width:94vw}
+ html.ready #empresas .end-copy{left:50%;width:calc(100% - 50px);max-width:calc(100% - 50px);transform:translate(-50%,calc(-50% + 24px))}
+ html.ready #empresas .end-copy[data-entered="true"]{transform:translate(-50%,-50%)}
+ html.ready #empresas .end-copy::before,
+ html.ready #contact .contact-left::before,
+ html.ready #que-hacemos #final-copy::before{
+   inset:-20px -14px;border-radius:24px;
+   background:radial-gradient(ellipse at center,rgba(5,8,19,.96) 0%,rgba(5,8,19,.91) 42%,rgba(5,8,19,.68) 69%,rgba(5,8,19,.22) 90%,transparent 100%);
+   filter:none;
+ }
+ html.ready #contact .contact-right{background:linear-gradient(145deg,#101529fa,#0b0d19f7)}
+ html.ready #que-hacemos #final-copy{width:min(480px,86vw)}
+}
+/* Landscape/short viewports keep the company copy inside its section, scrollable. */
+@media(max-height:500px){
+ html.ready #empresas .end-copy{position:relative;top:auto;left:auto;width:100%;max-width:100%;transform:translateY(18px)}
+ html.ready #empresas .end-copy[data-entered="true"]{transform:translateY(0)}
+ html.ready .mission-copy{position:relative;top:auto;left:auto;transform:translateY(18px)}
+ html.ready .mission-copy[data-entered="true"]{transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){
+ html.ready .mission-copy,html.ready #journey-stage .chapter-copy,
+ html.ready #empresas .end-copy,html.ready #contact .contact-left,
+ html.ready #que-hacemos #final-copy{transition:none}
+}
