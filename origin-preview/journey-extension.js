@@ -188,6 +188,6 @@ export async function createExtension({environment,mobile,world,glassesScene,ren
  }
  const decode=async img=>{if(typeof img.decode==='function'){await img.decode();return;}if(img.complete&&img.naturalWidth)return;await new Promise((resolve,reject)=>{img.addEventListener('load',resolve,{once:true});img.addEventListener('error',reject,{once:true});});};
  // Keep strong references to all decoded experience backgrounds before permitting entry.
- const mediaReady=Promise.all([decode(baseImage),...preload.slice(1).map(decode),...experienceImages.map(decode)]);
+ const mediaReady=Promise.all([decode(baseImage),...preload.slice(1).map(img=>decode(img).catch(e=>console.warn('Catalogue card unavailable',e))),...experienceImages.map(img=>decode(img).catch(e=>{console.warn('Experience background unavailable',e);img.src=baseImage.src;return decode(baseImage);}))]);
  return {update,pieces,catalogue,lenses,root,wearCam,mediaReady,prepareViews:[{scene:wear,cam:wearCam,prepare(){wearCam.aspect=innerWidth/innerHeight;wearCam.fov=mobile()?58:43;wearCam.position.set(0,.5,mobile()?13.8:10.6);wearCam.lookAt(0,.5,0);wearCam.updateProjectionMatrix();}},{scene:galaxyScene,cam:galaxyCam,prepare(){galaxyUniforms.aspect.value=innerWidth/innerHeight;galaxyUniforms.travel.value=.5;}}],setNavigation(fn){navigate=fn;}};
 }
