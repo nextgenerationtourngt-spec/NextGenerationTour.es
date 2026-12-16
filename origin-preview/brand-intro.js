@@ -1,107 +1,83 @@
-/* V46: desktop worker, reliable mobile DOM particles, real logo in every path. */
+/* V58: compositor-only loading animation on all devices. No canvas frame loop.
+   Logo samples are calculated once, then static SVG layers animate transform/opacity. */
 (()=>{
  const overlay=document.getElementById('brand-intro'),skip=document.getElementById('intro-continue'),root=document.documentElement;
- const canvas=document.getElementById('brand-intro-canvas');
- const base=document.currentScript.src,logo=new URL('./intro-logo.webp?v=35',base).href;
- const reduced=new URLSearchParams(location.search).get('motion')==='0';
- const isMobile=matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches;
- let worker=null,dom=null,ready=false,done=false,phase='loading',progress=0,watchdog,healthTimer,exitTimer,domExitTimer,domStarted=0,logoLoaded=0,logoUnavailable=false,sampled=false,domPoints=[];
- const startedAt=performance.now();
- const dims=()=>({w:innerWidth,h:innerHeight,dpr:devicePixelRatio||1});
+ const canvas=document.getElementById('brand-intro-canvas'),base=document.currentScript.src;
+ if(!overlay||!skip)return;
+ const reduced=new URLSearchParams(location.search).get('motion')==='0'||matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const startedAt=performance.now(),ns='http://www.w3.org/2000/svg';
+ let phase='loading',progress=0,ready=false,done=false,watchdog,exitTimer,completeTimer,logoSettled=false,logoAt=0,paintResolve,painted=false;
+ const whenPainted=new Promise(resolve=>{paintResolve=resolve;});
+ const releasePaint=()=>{if(painted)return;painted=true;paintResolve();};
  root.classList.add('intro-running');
- function signal(p){
-  if(done)return;
-  if(p==='started'){overlay.classList.add('intro-particles-started');}
-  else if(p==='revealing'){if(phase==='revealing')return;phase='revealing';root.classList.add('intro-reveal');overlay.classList.add('intro-dissolving');}
-  else if(p==='done'){done=true;phase='done';overlay.hidden=true;root.classList.remove('intro-running');clearTimeout(watchdog);clearTimeout(healthTimer);clearTimeout(exitTimer);clearTimeout(domExitTimer);removeEventListener('resize',resize);worker?.terminate();worker=null;window.dispatchEvent(new Event('ngt-intro-ready'));}
+ overlay.dataset.introEngine='compositor-v58';
+ if(canvas)canvas.style.display='none';
+ let seed=88421;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ const colors=['#93dded','#d389f6','#efd29b'];
+ const node=(tag,cls,parent)=>{const el=document.createElement(tag);el.className=cls;parent.append(el);return el;};
+ const svg=(parent,cls,view)=>{const el=document.createElementNS(ns,'svg');el.setAttribute('class',cls);el.setAttribute('viewBox',view);el.setAttribute('aria-hidden','true');parent.append(el);return el;};
+ const dot=(parent,x,y,r,color,alpha)=>{const el=document.createElementNS(ns,'circle');el.setAttribute('cx',x.toFixed(2));el.setAttribute('cy',y.toFixed(2));el.setAttribute('r',r.toFixed(2));el.setAttribute('fill',color);el.setAttribute('opacity',alpha.toFixed(2));parent.append(el);};
+ const stage=document.createElement('div');stage.className='intro58';stage.setAttribute('aria-hidden','true');overlay.insertBefore(stage,skip);
+ const ambient=node('div','intro58-ambient',stage);
+ if(!reduced)for(let k=0;k<3;k++){const layer=svg(ambient,'intro58-star intro58-star-'+k,'0 0 1000 650');layer.setAttribute('preserveAspectRatio','none');for(let i=0;i<45;i++)dot(layer,rand()*1000,rand()*650,.45+rand()*1.2,colors[i%3],.22+rand()*.65);}
+ const mark=node('div','intro58-mark',stage);
+ const image=node('img','intro58-logo',mark);image.alt='';image.decoding='async';image.fetchPriority='high';
+ const parts=node('div','intro58-parts',mark);
+ function settle(){
+  if(logoSettled)return;logoSettled=true;logoAt=performance.now();
+  overlay.classList.add('intro-particles-started');
+  // Two frames allow the compositor to promote the static layers before Three.js starts.
+  requestAnimationFrame(()=>requestAnimationFrame(releasePaint));
+  if(ready)complete();
  }
- function resize(){
-  if(worker)worker.postMessage({type:'resize',...dims()});
-  if(dom)positionPoints();
- }
- function positionPoints(){
-  const img=dom.querySelector('img'),w=Math.min(innerWidth*.78,720,innerHeight*1.65),h=w*((img.naturalHeight||332)/(img.naturalWidth||838));
-  for(const p of domPoints){p.el.style.left=((innerWidth-w)/2+p.x*w)+'px';p.el.style.top=((innerHeight-h)/2+p.y*h)+'px';}
- }
- function finishDom(){
-  if(!dom||done||!ready||phase==='revealing')return;
-  clearTimeout(domExitTimer);
-  // Allow a complete visible formation even on a cached/fast connection.
-  const minimum=reduced?200:Math.max(domStarted+2450,(logoLoaded||domStarted)+2000,!logoLoaded&&!logoUnavailable?domStarted+6500:0)-performance.now();
-  domExitTimer=setTimeout(()=>{
-   if(done)return;
-   dom.classList.add('is-exiting');signal('revealing');
-   exitTimer=setTimeout(()=>signal('done'),reduced?350:1250);
-  },Math.max(0,minimum));
- }
- function domFallback(){
-  if(done||dom)return;
-  clearTimeout(healthTimer);clearTimeout(exitTimer);
-  worker?.terminate();worker=null;canvas.style.display='none';
-  if(phase==='revealing'){signal('done');return;}
-  domStarted=performance.now();
-  dom=document.createElement('div');dom.className='intro-dom';dom.setAttribute('aria-hidden','true');overlay.insertBefore(dom,skip);
-  const layer=document.createElement('div');layer.className='intro-dom-particles';dom.append(layer);
-  let seed=88421;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
-  const colors=['#93dded','#d389f6','#efd29b'];
-  function star(){const el=document.createElement('i');el.className='intro-dom-star';el.style.left=(rand()*100)+'%';el.style.top=(rand()*100)+'%';el.style.setProperty('--tint',colors[Math.floor(rand()*3)]);el.style.setProperty('--duration',(1.8+rand()*2.9)+'s');el.style.setProperty('--delay',(-rand()*3)+'s');layer.append(el);}
-  if(!reduced)for(let i=0;i<28;i++)star();
-  const img=document.createElement('img');img.className='intro-dom-logo';img.alt='';img.decoding='async';dom.append(img);
-  let usedBackup=false;
-  function createPoints(){
-   if(done||sampled||reduced)return;sampled=true;
-   let points=[];
-   try{
-    const c=document.createElement('canvas');c.width=96;c.height=Math.max(1,Math.round(96*img.naturalHeight/img.naturalWidth));const g=c.getContext('2d',{willReadFrequently:true});
-    if(!g)throw Error('Canvas sample unavailable');
-    g.drawImage(img,0,0,c.width,c.height);const d=g.getImageData(0,0,c.width,c.height).data;
-    for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){let i=(y*c.width+x)*4;if(d[i+3]>100&&Math.max(d[i],d[i+1],d[i+2])>55)points.push({x:(x+.5)/c.width,y:(y+.5)/c.height});}
-   }catch{}
-   if(!points.length)for(let i=0;i<96;i++){const a=rand()*Math.PI*2;points.push({x:.5+.42*Math.cos(a),y:.5+.43*Math.sin(a)});}
-   for(let i=points.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[points[i],points[j]]=[points[j],points[i]];}
-   const spread=Math.min(innerWidth,innerHeight);
-   for(const p of points.slice(0,112)){
-    const el=document.createElement('i');el.className='intro-dom-particle';
-    const a=rand()*Math.PI*2,r=spread*(.24+rand()*.64);
-    el.style.setProperty('--dx',Math.round(Math.cos(a)*r)+'px');el.style.setProperty('--dy',Math.round(Math.sin(a)*r)+'px');el.style.setProperty('--tint',colors[Math.floor(rand()*3)]);const duration=1.45+rand()*.55,delay=rand()*.28;el.style.setProperty('--duration',duration+'s');el.style.setProperty('--delay',delay+'s');el.style.setProperty('--gather-end',(duration+delay)+'s');el.style.setProperty('--float-x',Math.round(Math.cos(a)*5)+'px');el.style.setProperty('--float-y',Math.round(Math.sin(a)*5)+'px');el.style.setProperty('--float-duration',(2.1+p.x*1.3)+'s');
-    layer.append(el);domPoints.push({el,x:p.x,y:p.y});
+ function sample(){
+  let points=[],aspect=image.naturalHeight/image.naturalWidth;
+  if(!Number.isFinite(aspect)||aspect<=0)aspect=332/838;
+  mark.style.aspectRatio=String(1/aspect);
+  if(!reduced)try{
+   const c=document.createElement('canvas');c.width=144;c.height=Math.max(1,Math.round(144*aspect));
+   const ctx=c.getContext('2d',{willReadFrequently:true});if(!ctx)throw Error('sample unavailable');
+   ctx.drawImage(image,0,0,c.width,c.height);const d=ctx.getImageData(0,0,c.width,c.height).data;
+   for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){
+    const j=(y*c.width+x)*4;if(d[j+3]<100||Math.max(d[j],d[j+1],d[j+2])<55)continue;
+    points.push({x:(x+.5)/c.width*1000,y:(y+.5)/c.height*1000*aspect,color:'rgb('+d[j]+','+d[j+1]+','+d[j+2]+')'});
    }
-   positionPoints();
+  }catch(e){console.warn('NGT intro logo sample',e);}
+  for(let i=points.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[points[i],points[j]]=[points[j],points[i]];}
+  const count=Math.min(points.length,matchMedia('(pointer:coarse)').matches?520:900);
+  if(count)for(let k=0;k<6;k++){
+   const holder=node('div','intro58-gather',parts),layer=svg(holder,'intro58-drift','0 0 1000 '+(1000*aspect));
+   const a=k*Math.PI/3+.22,r=45+rand()*34;
+   holder.style.setProperty('--dx',(Math.cos(a)*r).toFixed(1)+'vw');holder.style.setProperty('--dy',(Math.sin(a)*r).toFixed(1)+'vh');holder.style.setProperty('--delay',(k*.19).toFixed(2)+'s');holder.style.setProperty('--duration',(3.6+k*.27).toFixed(2)+'s');
+   layer.style.setProperty('--drift',(2.8+k*.37).toFixed(2)+'s');layer.style.setProperty('--phase',(-k*.4).toFixed(2)+'s');
+   for(let i=k;i<count;i+=6){const p=points[i];dot(layer,p.x,p.y,.75+rand()*1.25,p.color,.46+rand()*.51);}
   }
-  img.onload=()=>{if(done)return;logoLoaded=performance.now();img.classList.add('is-logo-ready');createPoints();if(ready)finishDom();};
-  img.onerror=()=>{if(!usedBackup){usedBackup=true;img.src='/assets/LogoWeb.png';}else{logoUnavailable=true;img.style.display='none';const word=document.createElement('span');word.className='intro-dom-wordmark';word.textContent='NGT';dom.append(word);createPoints();if(ready)finishDom();}};
-  img.src=logo;signal('started');overlay.dataset.introEngine='dom';
-  if(ready)finishDom();
+  mark.classList.add('has-logo');settle();
  }
- function startWorker(){
-  try{
-   if(!window.Worker||!canvas.transferControlToOffscreen)throw Error('Worker canvas unavailable');
-   worker=new Worker(new URL('./intro-worker.js?v=46',base));worker.onmessage=({data})=>{if(!worker||done)return;if(data.phase==='error'){domFallback();return;}if(data.phase==='sampled'){clearTimeout(healthTimer);return;}signal(data.phase);};
-   worker.onerror=domFallback;
-   const off=canvas.transferControlToOffscreen();worker.postMessage({type:'init',canvas:off,logo,reduced,...dims()},[off]);
-   overlay.dataset.introEngine='worker';healthTimer=setTimeout(domFallback,4500);
-  }catch{domFallback();}
+ let backup=false;
+ image.onload=()=>{if(done)return;sample();};
+ image.onerror=()=>{if(done)return;if(!backup){backup=true;image.src='/assets/LogoWeb.png';return;}image.hidden=true;const word=node('span','intro58-word',mark);word.textContent='NGT';mark.classList.add('has-logo');settle();};
+ image.src=new URL('./intro-logo.webp?v=35',base).href;
+ function end(){
+  if(done)return;done=true;phase='done';overlay.hidden=true;root.classList.remove('intro-running','intro-reveal');clearTimeout(watchdog);clearTimeout(exitTimer);clearTimeout(completeTimer);releasePaint();window.dispatchEvent(new Event('ngt-intro-ready'));
  }
- window.brandIntro={skipped:false,startedAt,get phase(){return phase;},setProgress(p){progress=Math.max(progress,Math.min(1,p));worker?.postMessage({type:'progress',p:progress});},progress(){return progress;},finish(ok){
-  if(ready)return;ready=true;phase='forming';progress=1;
+ function reveal(){
+  if(done||phase==='revealing')return;phase='revealing';root.classList.add('intro-reveal');overlay.classList.add('intro-dissolving');stage.classList.add('intro58-exit');
+  exitTimer=setTimeout(end,reduced?280:1250);
+ }
+ function complete(){
+  if(!ready||!logoSettled||done||phase==='revealing'||completeTimer)return;
+  // The logo remains incomplete until a real first frame has been submitted.
+  const wait=reduced?0:Math.max(0,logoAt+1800-performance.now());
+  completeTimer=setTimeout(()=>{if(done)return;mark.classList.add('intro58-complete');exitTimer=setTimeout(reveal,reduced?50:920);},wait);
+ }
+ window.brandIntro={skipped:false,startedAt,whenPainted,get phase(){return phase;},setProgress(p){if(Number.isFinite(p))progress=Math.max(progress,Math.min(1,p));},progress(){return progress;},finish(ok){
+  if(ready)return;ready=true;phase='forming';progress=1;clearTimeout(watchdog);skip.hidden=true;overlay.dataset.result=ok?'rendered':'fallback';
   if(!ok){root.classList.add('static');root.classList.remove('ready');root.style.setProperty('--hero','1');root.style.setProperty('--mission','1');}
-  overlay.dataset.result=ok?'rendered':'fallback';clearTimeout(watchdog);skip.hidden=true;
-  if(dom)finishDom();else if(worker){worker.postMessage({type:'finish'});exitTimer=setTimeout(()=>{if(!done){if(phase==='revealing')signal('done');else domFallback();}},6500);}else domFallback();
+  if(logoSettled)complete();else{setTimeout(()=>{if(!logoSettled&&!done){image.hidden=true;const word=node('span','intro58-word',mark);word.textContent='NGT';mark.classList.add('has-logo');settle();}},1800);}
  }};
- addEventListener('resize',resize,{passive:true});
  skip.addEventListener('click',()=>{window.brandIntro.skipped=true;window.brandIntro.finish(false);});
  watchdog=setTimeout(()=>{if(!ready)skip.hidden=false;},45000);
- // Independent compositor layers keep ambient motion alive even when a loading task stalls the canvas.
- if(!reduced&&!isMobile){
-  const ambient=document.createElement('div');ambient.className='intro-ambient-v54';ambient.setAttribute('aria-hidden','true');
-  let seed=1947;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
-  for(let k=0;k<2;k++){
-   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-   svg.setAttribute('viewBox','0 0 1000 650');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('class','intro-v54-stars intro-v54-stars-'+k);
-   for(let i=0;i<32;i++){const dot=document.createElementNS(svg.namespaceURI,'circle');dot.setAttribute('cx',(random()*1000).toFixed(1));dot.setAttribute('cy',(random()*650).toFixed(1));dot.setAttribute('r',(.6+random()*.8).toFixed(2));dot.setAttribute('fill',['#93dded','#bd8de2','#efd29b'][i%3]);dot.setAttribute('opacity',(.35+random()*.45).toFixed(2));svg.append(dot);}
-   ambient.append(svg);
-  }
-  overlay.insertBefore(ambient,canvas);
- }
- if(isMobile)domFallback();else startWorker();
+ // A slow logo request must not block the site or prevent the ambient motion.
+ setTimeout(releasePaint,1400);
 })();
