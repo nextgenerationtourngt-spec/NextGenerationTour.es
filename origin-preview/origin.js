@@ -259,7 +259,7 @@ async function start(){
  const navLinks=[...document.querySelectorAll('.hero-orbit-link, #discover-experiences, #business-contact')];
  let navFinalized=false;function updateNavProgress(){if(navFinalized)return;for(const a of navLinks){const id=(a.hash||'').slice(1);if(!['origen','mision','catalogo','empresas','contact','que-hacemos'].includes(id))continue;const early=id==='origen'||id==='mision',gallery=id==='catalogo',ready=early?heroReady:gallery?!!extension:!!endWorld&&!!extension;const p=ready?1:early?0:gallery?galleryProgress:extension? .5+.5*endProgress : .5*galleryProgress;const value=Math.floor(Math.min(1,p)*100);if(a.dataset.loadPercent!==String(value)){a.dataset.loadPercent=String(value);a.style.setProperty('--nav-load',value+'%');}if(a.getAttribute('aria-disabled')!==String(!ready))a.setAttribute('aria-disabled',String(!ready));}navFinalized=heroReady&&!!extension&&!!endWorld;}
  updateNavProgress();
- let warmQueue=Promise.resolve();
+ let warmQueue=Promise.resolve(),releaseExtensionWarm;const extensionWarmDone=new Promise(resolve=>releaseExtensionWarm=resolve);
  function prewarmViews(views){const job=async()=>{const target=new T.WebGLRenderTarget(128,128,{depthBuffer:true});try{const textures=new Set();for(const v of views)for(const t of collectTextures(v.scene))textures.add(t);for(const t of textures){if(window.brandIntro?.skipped||renderer.getContext().isContextLost())throw Error('Warmup interrupted');try{renderer.initTexture(t);}catch(e){console.warn('Chapter texture warmup',e);}await loadingYield();}for(const v of views){v.prepare?.();v.cam.updateMatrixWorld(true);if(renderer.compileAsync)await renderer.compileAsync(v.scene,v.cam).catch(e=>console.warn('Chapter precompile',e));await loadingYield();const previous=renderer.getRenderTarget();try{renderer.setRenderTarget(target);renderer.render(v.scene,v.cam);}finally{renderer.setRenderTarget(previous);}await loadingYield();}}finally{target.dispose();}};const result=warmQueue.then(job);warmQueue=result.catch(()=>{});return result;}
  const locales={es:'Preparando el siguiente entorno 3D…',en:'Preparing the next 3D scene…',de:'Nächste 3D-Szene wird geladen…',fr:'Préparation de la prochaine scène 3D…'};
  async function prepareEnd(){
@@ -267,7 +267,7 @@ async function start(){
   try{
    const end=await createEndWorld({environment:scene.environment,renderer,mobile,limitTexture,compactModel,onProgress:p=>{endProgress=Math.max(endProgress,.85*p);}});endProgress=.90;
    const snapshots=mobile()?[layout.construccion,layout.fragmentacion+(layout.contact-layout.fragmentacion)*.35,layout.contact,layout['que-hacemos']+layout.H*1.1]:[layout.construccion,layout.construccion+(layout.empresas-layout.construccion)*.55,layout.empresas,layout.fragmentacion+(layout.contact-layout.fragmentacion)*.35,layout.contact,layout['que-hacemos']+layout.H*1.1];
-   await prewarmViews(snapshots.map(y=>({scene:end.scene,cam:end.camera,prepare:()=>end.update({y,time:0,enter:layout.construccion,companies:layout.empresas,fragment:layout.fragmentacion,contact:layout.contact,what:layout['que-hacemos'],pointer:null,warmup:true})})));
+   await extensionWarmDone;await prewarmViews(snapshots.map(y=>({scene:end.scene,cam:end.camera,prepare:()=>end.update({y,time:0,enter:layout.construccion,companies:layout.empresas,fragment:layout.fragmentacion,contact:layout.contact,what:layout['que-hacemos'],pointer:null,warmup:true})})));
    endWorld=end;endProgress=1;updateNavProgress();world.dataset.templeMaterials=end.scene.userData.templeNativeMaterials.join('|');world.dataset.templeNativeMaps=String(end.scene.userData.templeNativeMaps);world.dataset.endGeometry=String(end.blocks.length+end.wall.children.length);world.dataset.endReady='true';
   }catch(e){laterFailed=true;console.warn('End scene:',e);showChapterFailure();}
  }
@@ -284,7 +284,7 @@ async function start(){
    await Promise.all([ext.mediaReady,prewarmViews(ext.prepareViews)]);
    extension=ext;galleryProgress=1;updateNavProgress();world.dataset.extensionReady='true';introProgress(.96);
    // Both extension views are warmed before publishing the ready flag.
-  }catch(e){catalogueFailed=true;laterFailed=true;console.warn('Catalogue scene:',e);showChapterFailure();}
+  }catch(e){catalogueFailed=true;laterFailed=true;console.warn('Catalogue scene:',e);showChapterFailure();}finally{releaseExtensionWarm();}
  }
  // Never gate inside the black-hole fade. Keep the preceding scene visible.
  function gate(){if(!extension)return Math.max(0,layout.umbral-layout.H*.65-2);if(!extension.experienceReady)return Math.max(0,layout.construccion-layout.H*.78);return !endWorld?Math.max(0,layout.construccion-layout.H*.18):Infinity;}
