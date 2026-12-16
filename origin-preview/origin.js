@@ -28,8 +28,10 @@ const fb=(x,y,z=0)=>.55*noise(x,y,z)+.28*noise(x*2.12,y*2.12,z*2.12)+.12*noise(x
 function fallback(err){document.querySelectorAll('[data-chapter-lock]').forEach(a=>a.removeAttribute('aria-disabled'));window.brandIntro?.finish(false);console.error('Origin preview:',err);world.dataset.state='error';world.dataset.error=String(err?.message||err);root.classList.remove('ready');root.classList.add('static');root.style.setProperty('--hero','1');root.style.setProperty('--mission','1');status.textContent=window.NGT_LOCALE.error;const a=document.createElement('a');a.href='/basic/'+document.documentElement.lang.slice(0,2)+'/';a.textContent=' 2D';status.append(a);world.replaceChildren();}
 async function start(){
  // Give the compositor a painted loading state before expensive GL initialization.
+ if(window.brandIntro?.whenPainted)await window.brandIntro.whenPainted;
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
- const loadingYield=()=>globalThis.scheduler?.yield?globalThis.scheduler.yield():new Promise(resolve=>setTimeout(resolve,0));
+ if(window.brandIntro?.skipped)return;
+ const loadingYield=()=>new Promise(resolve=>setTimeout(resolve,0));
  introProgress(.08);await loadingYield();
  const introMark=(name)=>performance.mark('ngt-intro:'+name);
  introMark('hero-load-start');
@@ -227,7 +229,7 @@ async function start(){
  const flare=glow(0xffcc87,X,.35,Z+.1,2.0,.10);
  const shaft=glow(0xffcc87,X,7.5,Z-1.5,3,.035);
  introProgress(.78);await loadingYield();
- let glassesPrefetch=null;let extension=null,endWorld=null,introReleased=false,laterStarted=false,laterFailed=false,catalogueFailed=false,endStarted=false;world.dataset.version='57.1';introProgress(.88);
+ let glassesPrefetch=null;let extension=null,endWorld=null,introReleased=false,laterStarted=false,laterFailed=false,catalogueFailed=false,endStarted=false;world.dataset.version='58';introProgress(.88);
  let pointer=new T.Vector2(),ps=new T.Vector2();addEventListener('pointermove',e=>pointer.set(e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1),{passive:true});
  let last=0,time=0,progress=0,raf=0,active=true,missionY=1,layout={};
  const portalLight=createPortalLightCorridor({world,mobile});
@@ -285,7 +287,7 @@ async function start(){
  // Never gate inside the black-hole fade. Keep the preceding scene visible.
  function gate(){return !extension?Math.max(0,layout.umbral-layout.H*.65-2):!endWorld?Math.max(0,layout.construccion-layout.H*.95-4):Infinity;}
  // Download bytes during startup, but do not decode models or compile other scenes while the logo forms.
- function afterIntro(){introMark('intro-finished');setTimeout(()=>{if(!window.brandIntro?.skipped){introMark('catalogue-build-start');prepareLater();}},0);}
+ function afterIntro(){introMark('intro-finished');setTimeout(()=>{if(!window.brandIntro?.skipped){introMark('catalogue-build-start');glassesPrefetch=loadGlassesBytes();prepareLater();}},0);}
  if(!window.brandIntro||window.brandIntro.phase==='done')afterIntro();else window.addEventListener('ngt-intro-ready',afterIntro,{once:true});
  let perfSum=0,perfFrames=0,perfWindows=0,perfGood=0,lastSample=0,lastChange=0;
  function tuneResolution(now,guided,y){const delta=lastSample?now-lastSample:0;lastSample=now;
@@ -323,7 +325,7 @@ async function start(){
  if(y>=enter||!extra.skipRender){renderFrame(!!endWorld&&y>=layout['que-hacemos']);tuneResolution(now,guided,y);}
  if(!introReleased){
   // The first hero frame is submitted; keep it visible behind the logo without rendering more frames until the intro exits.
-  introMark('hero-first-frame');introReleased=true;glassesPrefetch=loadGlassesBytes();introProgress(1);window.brandIntro?.finish(true);
+  introMark('hero-first-frame');introReleased=true;introProgress(1);window.brandIntro?.finish(true);
  }raf=requestAnimationFrame(draw)
  }
  raf=requestAnimationFrame(draw);document.addEventListener('visibilitychange',()=>{if(document.hidden){active=false;cancelAnimationFrame(raf)}else if(!active){active=true;last=0;raf=requestAnimationFrame(draw)}});
