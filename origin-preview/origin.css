@@ -558,3 +558,17 @@ html.ready #que-hacemos #final-copy[data-entered="true"]{transform:translate(-50
  #brand-intro .intro-dom-logo.is-logo-ready,#brand-intro .intro-dom-wordmark{animation:none;opacity:0}
  #brand-intro .intro-dom.is-complete:not(.is-exiting) .intro-dom-logo,#brand-intro .intro-dom.is-complete:not(.is-exiting) .intro-dom-wordmark{animation:none;opacity:1}
 }
+
+
+/* V60: keep the original ambient particles visible immediately, independently
+   of WebGL/worker preparation. Stronger fallback particles retain the logo paths. */
+#brand-intro.intro-motion-on .intro-ambient-v54{display:block;opacity:1;z-index:0}
+#brand-intro.intro-motion-on .intro-v54-stars-0{animation:intro-v54-drift-a 8s linear infinite alternate}
+#brand-intro.intro-motion-on .intro-v54-stars-1{animation:intro-v54-drift-b 11s linear infinite alternate}
+#brand-intro.intro-motion-on .intro-dom{z-index:1}
+#brand-intro.intro-motion-on .intro-dom-star{width:3px;height:3px;opacity:.85;animation:intro-dom-drift var(--duration) var(--delay) ease-in-out infinite alternate}
+#brand-intro.intro-motion-on .intro-dom-particle{width:3px;height:3px;box-shadow:none;will-change:transform,opacity}
+#brand-intro.intro-motion-on .intro-dom:not(.is-exiting) .intro-dom-particle{animation:intro-dom-gather var(--duration) var(--delay) cubic-bezier(.15,.72,.25,1) both,intro-v55-float var(--float-duration,2.8s) var(--gather-end,2.3s) ease-in-out infinite}
+#brand-intro.intro-motion-on .intro-dom-logo.is-logo-ready{animation:none;opacity:0}
+#brand-intro.intro-motion-on .intro-dom.is-complete:not(.is-exiting) .intro-dom-logo{animation:intro59-logo-ready .72s ease-out both}
+#brand-intro.intro-motion-on .intro-dom.is-exiting .intro-dom-logo{animation:intro-dom-logo-out .7s ease-out both}
