@@ -3,7 +3,7 @@ export function planNavigation(from,to,H,stops={},kind='menu'){
  const distance=Math.abs(to-from);if(distance<=1)return [];
  const reference=Math.max(H,stops.catalogue+H*.35 || H*7);
  const pace=6600/reference;
- const ms=kind==='discover'?6600:kind==='select'?Math.min(1450,Math.max(750,distance/H*650)):Math.max(kind==='return'?1250:1000,distance*pace);
+ const ms=kind==='discover'?6600:kind==='select'?Math.min(1950,Math.max(1250,distance/H*950)):Math.max(kind==='return'?1250:1000,distance*pace);
  return [{start:from,end:to,ms,hold:0}];
 }
 export function routePosition(s,elapsed){const t=Math.max(0,Math.min(1,elapsed/s.ms)),r=.13;
@@ -12,7 +12,7 @@ export function routePosition(s,elapsed){const t=Math.max(0,Math.min(1,elapsed/s
  const area=t<r?integral(t/r):t>1-r?1-r-integral((1-t)/r):t-r*.5;
  return s.start+(s.end-s.start)*area/(1-r);
 }
-export function installCinematicNavigation({reduced,force,onState=()=>{},getLayout,canNavigate=()=>true}){
+export function installCinematicNavigation({reduced,force,onState=()=>{},getLayout,canNavigate=()=>true,nativeMobile=()=>false}){
  let route=null,active=false,last=null,elapsed=0,manualY=null,manualTarget=null,manualWritten=null,manualTime=null,snapPending=false;
  function cancel(){route=null;last=null;if(active){active=false;onState(false);}}
  for(const e of ['wheel','touchstart','pointerdown'])window.addEventListener(e,cancel,{passive:true});
@@ -27,6 +27,8 @@ export function installCinematicNavigation({reduced,force,onState=()=>{},getLayo
  function go(id,kind){if(!canNavigate(id))return;const l=getLayout();if(Number.isFinite(l[id]))goTo(l[id]+(id==='catalogo'?l.H*.35:0),kind);}
  function step(now,ceiling=Infinity){if(snapPending){snapPending=false;manualY=manualTarget=manualWritten=0;manualTime=now;window.scrollTo({top:0,behavior:'instant'});return 0;}if(!route){
  const l=getLayout(),actual=window.scrollY,dt=manualTime===null?16:Math.min(40,Math.max(1,now-manualTime));manualTime=now;
+ // Keep native touch inertia; only intervene when an unloaded chapter is reached.
+ if(nativeMobile()){const y=Math.min(actual,ceiling);if(actual>y+1)window.scrollTo({top:y,behavior:'instant'});manualY=manualTarget=manualWritten=y;return y;}
  if(manualY===null){manualY=actual;manualTarget=actual;manualWritten=actual;}
  if(Math.abs(actual-manualWritten)>1)manualTarget=Math.max(0,Math.min(l.limit,manualTarget+actual-manualWritten));
  const reachable=Math.min(ceiling,manualTarget);
@@ -43,7 +45,7 @@ export function installCinematicNavigation({reduced,force,onState=()=>{},getLayo
  manualWritten=window.scrollY;return manualY;
  }
   // Bound recovery after a long missed frame so the camera never teleports.
-  const dt=last===null?0:Math.min(40,Math.max(0,now-last));last=now;const l=getLayout(),pos=routePosition(route,elapsed),slow=pos>=l.construccion-l.H*.95&&pos<l.construccion? .82 : pos>=l.construccion?.88:1;const next=elapsed+dt*slow;const candidate=routePosition(route,next);if(route.end>route.start&&candidate>ceiling){window.scrollTo({top:ceiling,behavior:'instant'});return ceiling;}elapsed=next;
+  const dt=last===null?0:Math.min(40,Math.max(0,now-last));last=now;const l=getLayout(),pos=routePosition(route,elapsed),slow=pos>=l.construccion-l.H*.80&&pos<l.construccion?.95:pos>=l.construccion?.95:1;const next=elapsed+dt*slow;const candidate=routePosition(route,next);if(route.end>route.start&&candidate>ceiling){window.scrollTo({top:ceiling,behavior:'instant'});return ceiling;}elapsed=next;
   const y=routePosition(route,elapsed);window.scrollTo({top:y,behavior:'instant'});
   manualY=manualTarget=manualWritten=y;manualTime=now;if(elapsed>=route.ms){cancel();}return y;
  }
