@@ -3,7 +3,7 @@ import {mergeGeometries} from '../assets/immersive/vendor/utils/BufferGeometryUt
 
 export async function makeTerrain({scene,scans,models,stone,wetStone,mossMat,paving,masonry,bronze,cyan,purple,gold,noise,fb,rand,X,Z,mobile}){
  // V55: cooperative startup slices; preserve the deterministic generation order.
- let sliceStart=performance.now();const shouldYield=()=>performance.now()-sliceStart>9;const yieldSlice=async()=>{if(globalThis.scheduler?.yield)await scheduler.yield();else await new Promise(r=>setTimeout(r,0));sliceStart=performance.now();};
+ let sliceStart=performance.now();const shouldYield=()=>performance.now()-sliceStart>5;const yieldSlice=async()=>{if(window.brandIntro&&window.brandIntro.phase!=='done'&&!document.hidden)await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));else if(globalThis.scheduler?.yield)await scheduler.yield();else await new Promise(r=>setTimeout(r,0));sliceStart=performance.now();};
  const low=mobile(),mix=T.MathUtils.lerp,clamp=T.MathUtils.clamp,TAU=Math.PI*2;
  let seed=618731;const rng=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
  const centre=z=>{const u=clamp((17.4-z)/19.8,0,1);return mix(-.12,X,u*u*(3-2*u));};
