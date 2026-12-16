@@ -1,7 +1,7 @@
-import {updateAudio} from './audio.js?v=56';
-import {installCinematicNavigation} from './cinematic-navigation.js?v=53';
-import {createExtension} from './journey-extension.js?v=56';
-import {createEndWorld} from './end-world.js?v=56';
+import {updateAudio} from './audio.js?v=57';
+import {installCinematicNavigation} from './cinematic-navigation.js?v=57';
+import {createExtension} from './journey-extension.js?v=57';
+import {createEndWorld} from './end-world.js?v=57';
 import {pillarFactory} from './ritual-stone.js?v=38';
 import {makeReferenceRelic} from './relic-reference.js?v=38';
 import {RGBELoader} from '../assets/immersive/vendor/loaders/RGBELoader.js';
@@ -198,7 +198,7 @@ async function start(){
  float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
  float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
  float fb(vec2 p){return n(p)*.53+n(p*2.1)*.27+n(p*4.3)*.13+n(p*8.7)*.07;}
- void main(){vec2 p=(u-.5)*2.;float r=length(p);if(r>1.)discard;float a=atan(p.y,p.x);float t=time*.055;float f=fb(vec2(a*2.4+r*5.+t,r*12.-t));float g=fb(p*9.+vec2(f*3.,t));float rim=exp(-pow((r-.9)*8.,2.));float threads=pow(max(0.,sin(a*3.+r*25.+f*8.-t*3.)),8.)*rim;float edge=exp(-pow((r-.985)*48.,2.));vec3 color=mix(vec3(.40,.025,.64),vec3(.015,.38,.78),smoothstep(-.35,.35,p.x));vec3 c=vec3(.006,.010,.037)+color*(rim*(.07+f*f*.82)+threads*.31+edge*.22);c+=color*g*g*rim*.35;vec2 q=p*190.;float star=step(.994,h(floor(q)))*(1.-smoothstep(.025,.26,length(fract(q)-.5)));c+=vec3(.45,.65,1.)*star*(.15+.85*rim);gl_FragColor=vec4(c,1.);
+ void main(){vec2 p=(u-.5)*2.;float r=length(p);if(r>1.)discard;float a=atan(p.y,p.x);float t=time*.055;float f=fb(vec2(a*2.4+r*5.+t,r*12.-t));float g=fb(p*9.+vec2(f*3.,t));float rim=exp(-pow((r-.9)*8.,2.));float threads=pow(max(0.,sin(a*3.+r*25.+f*8.-t*3.)),8.)*rim;float edge=exp(-pow((r-.985)*48.,2.));vec3 color=mix(vec3(.40,.025,.64),vec3(.015,.38,.78),smoothstep(-.35,.35,p.x));vec3 c=vec3(.006,.010,.037)+color*(rim*(.07+f*f*.82)+threads*.31+edge*.22);c+=color*g*g*rim*.35;vec2 q=p*115.;float st=h(floor(q));float star=step(.972,st)*exp(-dot(fract(q)-.5,fract(q)-.5)*55.);vec2 q2=p*237.+3.;float st2=h(floor(q2));float fine=step(.975,st2)*exp(-dot(fract(q2)-.5,fract(q2)-.5)*75.);c+=mix(vec3(.60,.80,1.),vec3(1.,.83,.96),h(floor(q)+8.))*(star*1.35+fine*.65)*(.68+.55*rim);gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`});
@@ -226,11 +226,13 @@ async function start(){
  const flare=glow(0xffcc87,X,.35,Z+.1,2.0,.10);
  const shaft=glow(0xffcc87,X,7.5,Z-1.5,3,.035);
  introProgress(.78);await loadingYield();
- let extension=null,endWorld=null,introReleased=false,laterStarted=false,laterFailed=false,catalogueFailed=false,endStarted=false;world.dataset.version='56';introProgress(.88);
+ let glassesPrefetch=null;let extension=null,endWorld=null,introReleased=false,laterStarted=false,laterFailed=false,catalogueFailed=false,endStarted=false;world.dataset.version='57';introProgress(.88);
  let pointer=new T.Vector2(),ps=new T.Vector2();addEventListener('pointermove',e=>pointer.set(e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1),{passive:true});
  let last=0,time=0,progress=0,raf=0,active=true,missionY=1,layout={};
  const sectionIds=['origen','mision','umbral','gafas','catalogo','experiencia','construccion','empresas','fragmentacion','contact','que-hacemos'];
  const sectionNodes=sectionIds.map(id=>document.getElementById(id));
+ const missionCopy=document.querySelector('#mision .mission-copy'),enterpriseCopy=document.querySelector('#empresas .end-copy'),contactLeft=document.querySelector('#contact .contact-left');
+ function entered(node,show){if(!node)return;const value=String(show);if(node.dataset.entered!==value)node.dataset.entered=value;}
  function measure(){const next={H:innerHeight,limit:Math.max(0,document.documentElement.scrollHeight-innerHeight)};for(let i=0;i<sectionIds.length;i++)next[sectionIds[i]]=sectionNodes[i].offsetTop;layout=next;missionY=next.mision;}
  const styleCache=new Map();function css(name,value){const str=Number(value).toFixed(4);if(styleCache.get(name)!==str){styleCache.set(name,str);root.style.setProperty(name,str);}}
  let sizeKey='';function resize(){const ratio=currentPixelRatio(),key=`${innerWidth}:${innerHeight}:${ratio}`;if(sizeKey!==key){sizeKey=key;renderer.setPixelRatio(ratio);renderer.setSize(innerWidth,innerHeight);world.dataset.pixelRatio=ratio.toFixed(2);composer?.setPixelRatio(ratio);composer?.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}measure();}
@@ -266,7 +268,7 @@ async function start(){
   if(laterStarted||renderer.getContext().isContextLost()||window.brandIntro?.skipped)return;laterStarted=true;
   try{
    const museumBase=new Image();museumBase.fetchPriority='low';museumBase.src=new URL('../assets/immersive/media/museum-scenes/optimized/base.webp?v=38',import.meta.url).href;
-   const bytes=await loadGlassesBytes();const glasses=bytes?await gltf.parseAsync(bytes,media.href):await gltf.loadAsync(glassesURL);
+   const bytes=await (glassesPrefetch||loadGlassesBytes());const glasses=bytes?await gltf.parseAsync(bytes,media.href):await gltf.loadAsync(glassesURL);
    galleryProgress=.72;compactModel(glasses);await loadingYield();
    const ext=await createExtension({renderer,environment:scene.environment,stoneTex:col,normalTex:norm,mobile,world,glassesScene:glasses.scene,portalParticleMaterials:{passage:passageDust.material,dust:dust.material}});
    galleryProgress=.83;ext.setNavigation((target,kind)=>navigation.goTo(target,kind));
@@ -279,7 +281,7 @@ async function start(){
   }catch(e){catalogueFailed=true;laterFailed=true;console.warn('Catalogue scene:',e);showChapterFailure();}
  }
  // Never gate inside the black-hole fade. Keep the preceding scene visible.
- function gate(){return !extension?Math.max(0,layout.umbral-layout.H*.65-2):!endWorld?Math.max(0,layout.construccion-layout.H*1.45-4):Infinity;}
+ function gate(){return !extension?Math.max(0,layout.umbral-layout.H*.65-2):!endWorld?Math.max(0,layout.construccion-layout.H*.95-4):Infinity;}
  // Download bytes during startup, but do not decode models or compile other scenes while the logo forms.
  function afterIntro(){introMark('intro-finished');setTimeout(()=>{if(!window.brandIntro?.skipped){introMark('catalogue-build-start');prepareLater();}},0);}
  if(!window.brandIntro||window.brandIntro.phase==='done')afterIntro();else window.addEventListener('ngt-intro-ready',afterIntro,{once:true});
@@ -290,7 +292,7 @@ async function start(){
   if(now-lastChange<6500)return;let next=qualityScale;if(perfWindows>=2)next=Math.max(.56,qualityScale-.12);else if(perfGood>=3)next=Math.min(1,qualityScale+.08);
   if(next!==qualityScale){qualityScale=next;lastChange=now;perfWindows=perfGood=0;resize();}
  }
- function draw(now){if(!active)return;if(introReleased&&['forming','revealing'].includes(window.brandIntro?.phase)){last=now;raf=requestAnimationFrame(draw);return;}let wall=Math.min(1,Math.max(.001,(now-(last||now))/1000));last=now;time+=Math.min(wall,.07);if(renderer.getContext().isContextLost()){active=false;return;}updateNavProgress();const fastReturn=navigation.snapPending,guided=navigation.active||fastReturn,ceiling=gate();let y=navigation.step(now,ceiling);if(y>ceiling){y=ceiling;window.scrollTo({top:y,behavior:'instant'});}const waiting=Number.isFinite(ceiling)&&y>=ceiling-3;if(waiting&&!laterFailed){status.textContent=locales[document.documentElement.lang.slice(0,2)]||locales.en;}status.classList.toggle('chapter-loading',waiting||laterFailed);let target=clamp(y/Math.max(1,missionY));progress=guided?target:mix(progress,target,1-Math.exp(-wall*6));if(Math.abs(progress-target)<.0008)progress=target;let p=progress;ps.lerp(pointer,1-Math.exp(-wall*3));let approach=smooth(p/.55),open=smooth((p-.17)/.40),cross=smooth((p-.50)/.40);
+ function draw(now){if(!active)return;if(introReleased&&['forming','revealing'].includes(window.brandIntro?.phase)){last=now;raf=requestAnimationFrame(draw);return;}let wall=Math.min(1,Math.max(.001,(now-(last||now))/1000));last=now;time+=Math.min(wall,.07);if(renderer.getContext().isContextLost()){active=false;return;}updateNavProgress();const fastReturn=navigation.snapPending,guided=navigation.active||fastReturn,ceiling=gate();let y=navigation.step(now,ceiling);if(y>ceiling){y=ceiling;window.scrollTo({top:y,behavior:'instant'});}const waiting=Number.isFinite(ceiling)&&y>=ceiling-3;if(waiting&&!laterFailed){status.textContent=locales[document.documentElement.lang.slice(0,2)]||locales.en;}status.classList.toggle('chapter-loading',waiting||laterFailed);let target=clamp(y/Math.max(1,missionY));progress=guided?target:mix(progress,target,1-Math.exp(-wall*10));if(Math.abs(progress-target)<.0008)progress=target;let p=progress;ps.lerp(pointer,1-Math.exp(-wall*3));let approach=smooth(p/.55),open=smooth((p-.17)/.40),cross=smooth((p-.50)/.40);
  if(y<layout.gafas+layout.H*.08){
  const cx=mix(.0,X,approach)+ps.x*.19,cy=mix(3.8,3.05,approach)+ps.y*.10,cz=mix(18.5,1.8,approach)-cross*13.8;
  camera.position.set(cx,cy,cz);camera.lookAt(mix(-1.75,X,approach)+ps.x*.12,mix(2.9,3.05,approach),mix(-3.5,-8,approach)-cross*13);let fov=mobile()?65:43;if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix()}
@@ -306,15 +308,19 @@ async function start(){
  css('--hero',1-smooth(p/.15));css('--transition-copy',smooth((p-.26)/.13)*(1-smooth((p-.66)/.13)));
  world.dataset.progress=p.toFixed(3);world.dataset.fragment=open.toFixed(3);world.dataset.cameraZ=camera.position.z.toFixed(2);world.dataset.state='ready';
  const extra=extension?extension.update({y,time,portal,originCamera:camera,X,guided,layout}):{show:false,scene,cam:camera,skipRender:false};
- css('--mission',extra.show?1-smooth((y-(layout.umbral-layout.H*.65))/(layout.H*.42)):smooth((p-.83)/.15));css('--shade',extra.show?0:1-smooth(p/.38)*.78);
+ const missionOpacity=extra.show?1-smooth((y-(layout.umbral-layout.H*.65))/(layout.H*.42)):smooth((p-.83)/.15);
+ css('--mission',missionOpacity);entered(missionCopy,missionOpacity>.025);if(missionCopy&&missionCopy.inert!==(missionOpacity<.15))missionCopy.inert=missionOpacity<.15;css('--shade',extra.show?0:1-smooth(p/.38)*.78);
  const companies=layout.empresas,enter=layout.construccion;let view=extra;
+ const enterpriseOpacity=endWorld?smooth((y-(companies-layout.H*.26))/(layout.H*.26))*(1-smooth((y-(layout.fragmentacion-layout.H*.14))/(layout.H*.14))):0;
+ css('--enterprise-reveal',enterpriseOpacity);entered(enterpriseCopy,enterpriseOpacity>.025);if(enterpriseCopy&&enterpriseCopy.inert!==(enterpriseOpacity<.15))enterpriseCopy.inert=enterpriseOpacity<.15;
+ entered(contactLeft,!!endWorld&&y>=layout.contact-layout.H*.65);
  if(y>=enter&&endWorld){view=endWorld.update({y,time,enter,companies,fragment:layout.fragmentacion,contact:layout.contact,what:layout['que-hacemos'],pointer:ps});world.dataset.chapter=y<companies?'construccion':y<layout.contact?'empresas':y<layout['que-hacemos']?'contacto':'que-hacemos';css('--shade',0);world.dataset.wallAssembly=endWorld.scene.userData.assembly.toFixed(3);world.dataset.wallFragment=endWorld.scene.userData.fragmentation.toFixed(3);}
  if(introReleased)updateAudio(y,layout,y>=enter&&endWorld?endWorld.scene.userData.fragmentation:0,fastReturn);
  renderPass.scene=view.scene||scene;renderPass.camera=view.cam||camera;
  if(y>=enter||!extra.skipRender){renderFrame(!!endWorld&&y>=layout['que-hacemos']);tuneResolution(now,guided,y);}
  if(!introReleased){
   // The first hero frame is submitted; keep it visible behind the logo without rendering more frames until the intro exits.
-  introMark('hero-first-frame');introReleased=true;introProgress(1);window.brandIntro?.finish(true);
+  introMark('hero-first-frame');introReleased=true;glassesPrefetch=loadGlassesBytes();introProgress(1);window.brandIntro?.finish(true);
  }raf=requestAnimationFrame(draw)
  }
  raf=requestAnimationFrame(draw);document.addEventListener('visibilitychange',()=>{if(document.hidden){active=false;cancelAnimationFrame(raf)}else if(!active){active=true;last=0;raf=requestAnimationFrame(draw)}});
