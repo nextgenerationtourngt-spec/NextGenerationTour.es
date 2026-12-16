@@ -94,8 +94,8 @@
  logo.src=new URL('./intro-logo.webp?v=35',base).href;
  logoTimeout=setTimeout(fallbackLogo,6500);
  // Ambient stars are present before the logo asset is decoded or the 3D engine is built.
- Promise.allSettled(rings.map(img=>img.decode?.())).then(()=>nextPaint()).then(releasePaint);
- setTimeout(releasePaint,1200);
+ Promise.allSettled(rings.map(img=>img.decode?.())).then(()=>nextPaint()).then(()=>{overlay.dataset.ambientPainted='true';});
+ setTimeout(releasePaint,1600);
  let completing=false;
  function freezeTo(el,transform,duration){
   const computed=getComputedStyle(el),from={transform:computed.transform,opacity:computed.opacity};
