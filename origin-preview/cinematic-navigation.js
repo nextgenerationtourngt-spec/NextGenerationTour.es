@@ -3,7 +3,7 @@ export function planNavigation(from,to,H,stops={},kind='menu'){
  const distance=Math.abs(to-from);if(distance<=1)return [];
  const reference=Math.max(H,stops.catalogue+H*.35 || H*7);
  const pace=6600/reference;
- const ms=kind==='discover'?6600:Math.max(kind==='select'?2400:kind==='return'?1650:1000,distance*pace);
+ const ms=kind==='discover'?6600:kind==='select'?Math.min(1450,Math.max(750,distance/H*650)):Math.max(kind==='return'?1250:1000,distance*pace);
  return [{start:from,end:to,ms,hold:0}];
 }
 export function routePosition(s,elapsed){const t=Math.max(0,Math.min(1,elapsed/s.ms)),r=.13;
@@ -28,19 +28,20 @@ export function installCinematicNavigation({reduced,force,onState=()=>{},getLayo
  function step(now,ceiling=Infinity){if(snapPending){snapPending=false;manualY=manualTarget=manualWritten=0;manualTime=now;window.scrollTo({top:0,behavior:'instant'});return 0;}if(!route){
  const l=getLayout(),actual=window.scrollY,dt=manualTime===null?16:Math.min(40,Math.max(1,now-manualTime));manualTime=now;
  if(manualY===null){manualY=actual;manualTarget=actual;manualWritten=actual;}
- if(Math.abs(actual-manualWritten)>1)manualTarget=actual;
+ if(Math.abs(actual-manualWritten)>1)manualTarget=Math.max(0,Math.min(l.limit,manualTarget+actual-manualWritten));
  manualTarget=Math.min(ceiling,manualTarget);
  const lo=Math.min(manualY,manualTarget),hi=Math.max(manualY,manualTarget),H=l.H;
- const protectedRange=hi>=l.experiencia-H*.20&&lo<l.construccion;
- const inside=manualY>=l.experiencia-H*.20&&manualY<l.construccion;
- const max=protectedRange?Math.min(H*dt/1000*(inside? .85 : 2.7),!inside&&manualY<l.experiencia-H*.20&&manualTarget>manualY?Math.max(1,l.experiencia-H*.20-manualY):Infinity):H*dt/1000*3.2;
+ const boundary=l.experiencia-H*.20;
+ const protectedRange=hi>=boundary&&lo<l.construccion;
+ const inside=manualY>=boundary&&manualY<l.construccion;
+ const max=protectedRange?Math.min(H*dt/1000*(inside?1.45:3.8),!inside&&manualY<boundary&&manualTarget>manualY?Math.max(1,boundary-manualY):Infinity):H*dt/1000*3.8;
  manualY+=Math.sign(manualTarget-manualY)*Math.min(Math.abs(manualTarget-manualY),max);
  manualY=Math.min(ceiling,manualY);
  if(Math.abs(actual-manualY)>1)window.scrollTo({top:manualY,behavior:'instant'});
  manualWritten=window.scrollY;return manualY;
  }
   // Bound recovery after a long missed frame so the camera never teleports.
-  const dt=last===null?0:Math.min(40,Math.max(0,now-last));last=now;const l=getLayout(),pos=routePosition(route,elapsed),slow=pos>=l.construccion-l.H*1.45&&pos<l.construccion? .82 : 1;const next=elapsed+dt*slow;const candidate=routePosition(route,next);if(route.end>route.start&&candidate>ceiling){window.scrollTo({top:ceiling,behavior:'instant'});return ceiling;}elapsed=next;
+  const dt=last===null?0:Math.min(40,Math.max(0,now-last));last=now;const l=getLayout(),pos=routePosition(route,elapsed),slow=pos>=l.construccion-l.H*.95&&pos<l.construccion? .82 : 1;const next=elapsed+dt*slow;const candidate=routePosition(route,next);if(route.end>route.start&&candidate>ceiling){window.scrollTo({top:ceiling,behavior:'instant'});return ceiling;}elapsed=next;
   const y=routePosition(route,elapsed);window.scrollTo({top:y,behavior:'instant'});
   manualY=manualTarget=manualWritten=y;manualTime=now;if(elapsed>=route.ms){cancel();}return y;
  }
