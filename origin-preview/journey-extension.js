@@ -62,6 +62,7 @@ export async function createExtension({environment,mobile,world,glassesScene,ren
 
  const imgURL=name=>new URL('../assets/immersive/media/museum-scenes/optimized/'+name+'.webp?v=38',import.meta.url).href;
  const baseImage=new Image();baseImage.fetchPriority='high';baseImage.src=imgURL('base');const preload=[baseImage];
+ const experienceImages=catalogue.map(c=>{const img=new Image();img.decoding='async';img.fetchPriority='low';img.src=imgURL(c[3]);return img;});
  photo.style.backgroundImage=`url("${imgURL('base')}")`; singularity.style.backgroundImage='none'; singularity.innerHTML='';
 
  // Procedural spiral accretion flow. One full-screen shader on the existing renderer.
@@ -117,7 +118,7 @@ export async function createExtension({environment,mobile,world,glassesScene,ren
  function jumpTo(target,kind){nav={target,kind};if(navigate){navigate(target,kind);return;}window.scrollTo({top:target,behavior:kind==='select'?'smooth':'instant'});if(kind!=='select')scrollSmooth=target;}
  const cancelNavigation=()=>{if(nav?.kind==='select'){nav=null;if(!wasExperience)selected=-1;}};
  window.addEventListener?.('wheel',cancelNavigation,{passive:true});window.addEventListener?.('touchstart',cancelNavigation,{passive:true});window.addEventListener?.('keydown',e=>{if(['PageDown','PageUp','Home','End','ArrowUp','ArrowDown',' '].includes(e.key))cancelNavigation();});
- function select(i){selected=i;lastChoice=i;try{sessionStorage.setItem('lastMuseumChoice',String(i))}catch{};title.textContent=catalogue[i][0];desc.textContent=catalogue[i][2];theme.style.backgroundImage=`url("${imgURL(catalogue[i][3])}")`;}
+ function select(i){selected=i;lastChoice=i;try{sessionStorage.setItem('lastMuseumChoice',String(i))}catch{};title.textContent=catalogue[i][0];desc.textContent=catalogue[i][2];theme.style.backgroundImage=`url("${experienceImages[i].src}")`;}
  const buttons=catalogue.map((c,i)=>{const b=document.createElement('button');b.type='button';b.className='museum-card';b.setAttribute('aria-label',(L.discover||'Descubre')+' '+c[0]);const picture=document.createElement('img');picture.decoding='async';picture.fetchPriority='high';picture.src=new URL('../assets/catalogo/'+c[1]+'?v=38',import.meta.url).href;picture.alt='';preload.push(picture);const label=document.createElement('span');label.className='card-title';label.textContent=c[0];const hint=document.createElement('small');hint.textContent=L.discover||'Descubre';b.append(picture,label,hint);list.append(b);b.addEventListener('click',()=>{select(i);wasExperience=false;jumpTo(el('experiencia').offsetTop+innerHeight*.36,'select');});return b;});
  el('museum-prev').addEventListener('click',()=>{focus=(focus+catalogue.length-1)%catalogue.length;});el('museum-next').addEventListener('click',()=>{focus=(focus+1)%catalogue.length;});el('museum-return').addEventListener('click',()=>{selected=-1;wasExperience=false;jumpTo(el('catalogo').offsetTop+innerHeight*.28,'return');});
 
@@ -136,12 +137,12 @@ export async function createExtension({environment,mobile,world,glassesScene,ren
   if(yy<ca){mrProgress=0;wasExperience=false;if(nav?.kind!=='select')selected=-1;}
   portal.rotation.z=-S(q/.47)*Math.PI*2.5;
   uniforms.time.value=time; uniforms.aspect.value=innerWidth/innerHeight;
-  if(show&&yy<ga){const portalProgress=S(q);originCamera.position.lerp(V(X,3.32,-18.93),portalProgress);originCamera.lookAt(X,3.32,-19.1);blackout=S((q-.88)/.12);chapter='portal';}
+  if(show&&yy<ga){const portalProgress=S(q);originCamera.position.lerp(V(X,3.32,-18.93),portalProgress);originCamera.lookAt(X,3.32,-19.1);blackout=.40*S((q-.88)/.12);chapter='portal';}
   else if(yy>=ga&&yy<ca){scene=wear;cam=wearCam;
    const a=S(w/.56),put=S((w-.64)/.36),turn=S((w-.38)/.22); root.rotation.set(-.065*(1-a),.16*(1-a),.025*(1-a));root.position.set(0,0,0);
    for(let i=0;i<pieces.length;i++){const {g,home,spread,rot}=pieces[i],f=S((w-.014*(i%4))/.51),d=1-f;g.position.copy(home).addScaledVector(spread,d);g.rotation.set(rot.x*d,rot.y*d,rot.z*d);} const aspect=innerWidth/innerHeight,fov=mobile()?58:43;if(wearCam.aspect!==aspect||wearCam.fov!==fov){wearCam.aspect=aspect;wearCam.fov=fov;wearCam.updateProjectionMatrix();}
    const fitDistance=mobile()?13.8:10.6,closeDistance=mobile()?8.6:7.8,distance=mix(mix(fitDistance,closeDistance,turn),.52,put),lift=.50*(1-put);
-   wearCam.position.set(0,lift,distance); wearCam.lookAt(0,lift,0); wearOpacity=S(w/.10)*(1-S((w-.58)/.16)); blackout=1-S(w/.055); optical=S((w-.71)/.27); museumOpacity=S((w-.71)/.075); if(optical>0&&optical<.999)lensMask=opticalMask(wearCam,S((w-.87)/.11));
+   wearCam.position.set(0,lift,distance); wearCam.lookAt(0,lift,0); wearOpacity=S(w/.10)*(1-S((w-.58)/.16)); blackout=.40*(1-S(w/.055)); optical=S((w-.71)/.27); museumOpacity=S((w-.71)/.075); if(optical>0&&optical<.999)lensMask=opticalMask(wearCam,S((w-.87)/.11));
    for(let i=0;i<wearParticleCount;i++){const [x,y,z,a,r]=wearParticleSeeds[i];wearParticlePos[i*3]=x+Math.sin(time*r+a)*.4;wearParticlePos[i*3+1]=y+Math.cos(time*r+a)*.25;wearParticlePos[i*3+2]=z+Math.sin(time*r*.7+a)*.45;}
    for(let i=0;i<wearDustCount;i++){const o=wearDustSeeds[i],a=o.a+time*.12*o.s+.8,rr=o.r*1.4;wearDustPos[i*3]=Math.cos(a)*rr;wearDustPos[i*3+1]=Math.sin(a)*rr*.68+o.y*.24;wearDustPos[i*3+2]=o.y-o.s*2;}
    wearParticleGeo.attributes.position.needsUpdate=true;wearDustGeo.attributes.position.needsUpdate=true;wearParticles.material.opacity=.68;wearDust.material.opacity=.82;
@@ -179,14 +180,14 @@ export async function createExtension({environment,mobile,world,glassesScene,ren
   const catalogueOpacity=catalogueVisible?S(m/.075)*(1-S(reveal/.30)):0,experienceOpacity=(chapter==='experiencia'||galaxyActive)?S((reveal-.36)/.45)*(1-S(singularityReveal/.32)):0;
   for(const [node,opacity] of [[wearCopy,wearOpacity],[museumCopy,catalogueOpacity],[experienceCopy,experienceOpacity]]){setUIStyle(node,'opacity',String(opacity));setUIData(node,'entered',String(opacity>.025));}
   setUIProp(experienceCopy,'inert',chapter!=='experiencia'||reveal<.75||y>=end-H*.70);
-  setUIStyle(veil,'opacity',String(Math.max(blackout,y>=end?1-S((y-end)/(H*.22)):S((singularityReveal-.86)/.14)))); veil.classList.toggle('dark',true);
+  setUIStyle(veil,'opacity',String(Math.max(blackout,y>=end?.35*(1-S((y-end)/(H*.22))):.35*S((singularityReveal-.86)/.14)))); veil.classList.toggle('dark',true);
 
 
   setUIData(stage,'active',stageActive);if(y<end)setUIData(world,'chapter',chapter);
   return {scene,cam,show,skipRender:yy>=ca&&!galaxyActive};
  }
- const mediaReady=Promise.allSettled(preload.map(i=>typeof i.decode==='function'?i.decode():Promise.resolve()));
- // Experience backgrounds are not necessary for the first catalogue render.
- mediaReady.then(()=>{for(const c of catalogue){const img=new Image();img.fetchPriority='low';img.src=imgURL(c[3]);}});
+ const decode=async img=>{if(typeof img.decode==='function'){await img.decode();return;}if(img.complete&&img.naturalWidth)return;await new Promise((resolve,reject)=>{img.addEventListener('load',resolve,{once:true});img.addEventListener('error',reject,{once:true});});};
+ // Keep strong references to all decoded experience backgrounds before permitting entry.
+ const mediaReady=Promise.all([decode(baseImage),...preload.slice(1).map(decode),...experienceImages.map(decode)]);
  return {update,pieces,catalogue,lenses,root,wearCam,mediaReady,prepareViews:[{scene:wear,cam:wearCam},{scene:galaxyScene,cam:galaxyCam}],setNavigation(fn){navigate=fn;}};
 }
