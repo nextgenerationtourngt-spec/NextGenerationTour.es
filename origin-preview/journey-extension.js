@@ -118,7 +118,7 @@ export async function createExtension({environment,mobile,world,glassesScene,ren
  const cancelNavigation=()=>{if(nav?.kind==='select'){nav=null;if(!wasExperience)selected=-1;}};
  window.addEventListener?.('wheel',cancelNavigation,{passive:true});window.addEventListener?.('touchstart',cancelNavigation,{passive:true});window.addEventListener?.('keydown',e=>{if(['PageDown','PageUp','Home','End','ArrowUp','ArrowDown',' '].includes(e.key))cancelNavigation();});
  function select(i){selected=i;lastChoice=i;try{sessionStorage.setItem('lastMuseumChoice',String(i))}catch{};title.textContent=catalogue[i][0];desc.textContent=catalogue[i][2];theme.style.backgroundImage=`url("${imgURL(catalogue[i][3])}")`;}
- const buttons=catalogue.map((c,i)=>{const b=document.createElement('button');b.type='button';b.className='museum-card';b.setAttribute('aria-label',(L.discover||'Descubre')+' '+c[0]);const picture=document.createElement('img');picture.decoding='async';picture.fetchPriority='high';picture.src=new URL('../assets/catalogo/'+c[1]+'?v=38',import.meta.url).href;picture.alt='';preload.push(picture);const label=document.createElement('span');label.className='card-title';label.textContent=c[0];const hint=document.createElement('small');hint.textContent=L.discover||'Descubre';b.append(picture,label,hint);list.append(b);b.addEventListener('click',()=>{select(i);wasExperience=false;jumpTo(el('experiencia').offsetTop+innerHeight*.42,'select');});return b;});
+ const buttons=catalogue.map((c,i)=>{const b=document.createElement('button');b.type='button';b.className='museum-card';b.setAttribute('aria-label',(L.discover||'Descubre')+' '+c[0]);const picture=document.createElement('img');picture.decoding='async';picture.fetchPriority='high';picture.src=new URL('../assets/catalogo/'+c[1]+'?v=38',import.meta.url).href;picture.alt='';preload.push(picture);const label=document.createElement('span');label.className='card-title';label.textContent=c[0];const hint=document.createElement('small');hint.textContent=L.discover||'Descubre';b.append(picture,label,hint);list.append(b);b.addEventListener('click',()=>{select(i);wasExperience=false;jumpTo(el('experiencia').offsetTop+innerHeight*.36,'select');});return b;});
  el('museum-prev').addEventListener('click',()=>{focus=(focus+catalogue.length-1)%catalogue.length;});el('museum-next').addEventListener('click',()=>{focus=(focus+1)%catalogue.length;});el('museum-return').addEventListener('click',()=>{selected=-1;wasExperience=false;jumpTo(el('catalogo').offsetTop+innerHeight*.28,'return');});
 
  let scrollSmooth=null, cardLayoutKey='';
@@ -129,7 +129,7 @@ export async function createExtension({environment,mobile,world,glassesScene,ren
  function setUIData(node,key,value){if(node.dataset[key]!==value)node.dataset[key]=value;}
  function update({y,time,portal,originCamera,X,guided=false,layout=null}){
   const off=id=>layout?.[id]??el(id).offsetTop,H=layout?.H??innerHeight,um=off('umbral'),ga=off('gafas'),ca=off('catalogo'),ex=off('experiencia'); const start=um-H*.65,end=off('construccion'); const dt=lastTime===null?0:Math.max(0,Math.min(.10,time-lastTime)); lastTime=time;
-  if(guided||scrollSmooth===null||Math.abs(y-scrollSmooth)>H*2)scrollSmooth=y; else scrollSmooth=mix(scrollSmooth,y,1-Math.exp(-dt*13));
+  if(guided||scrollSmooth===null||Math.abs(y-scrollSmooth)>H*2)scrollSmooth=y; else scrollSmooth=mix(scrollSmooth,y,1-Math.exp(-dt*24));if(Math.abs(y-scrollSmooth)<.5)scrollSmooth=y;
   if(nav){if(Math.abs(y-nav.target)<4){scrollSmooth=y;nav=null;} else if(!guided&&nav.kind!=='select'&&!navigate){scrollSmooth=nav.target;}}
   const yy=scrollSmooth,p=(a,b)=>clamp((yy-a)/Math.max(1,b-a)),q=p(start,ga),w=p(ga,ca),m=p(ca,ex),show=yy>=start;
   let stageActive=show?'yes':'no',chapter='origen'; let scene=null,cam=null; let blackout=0,wearOpacity=0,museumOpacity=0,reveal=0,optical=0,lensMask='none';
@@ -147,19 +147,19 @@ export async function createExtension({environment,mobile,world,glassesScene,ren
    wearParticleGeo.attributes.position.needsUpdate=true;wearDustGeo.attributes.position.needsUpdate=true;wearParticles.material.opacity=.68;wearDust.material.opacity=.82;
    setUIData(world,'assembly',a.toFixed(3)); chapter='gafas';
   }else if(yy>=ca){scene=empty;cam=vortexCam;museumOpacity=1;
-   const triggered=yy>=ex-H*.08, post=y>=end; const exit=S((y-(end-H*.26))/(H*.28)); museumOpacity=1-S((exit-.78)/.22);
+   const triggered=yy>=ex-H*.18, post=y>=end; const exit=S((y-(end-H*.26))/(H*.28)); museumOpacity=1-S((exit-.78)/.22);
    if(triggered&&!wasExperience){if(selected<0)select(randomExperience(lastChoice));wasExperience=true;}
    if(!triggered&&wasExperience){wasExperience=false;selected=-1;}
-   const desired=triggered?p(ex-H*.10,ex+H*.42):0;
-   mrProgress += Math.sign(desired-mrProgress)*Math.min(Math.abs(desired-mrProgress),dt/(desired>mrProgress?1.65:1.05));
+   const desired=triggered?p(ex-H*.18,ex+H*.32):0;
+   mrProgress += Math.sign(desired-mrProgress)*Math.min(Math.abs(desired-mrProgress),dt/(desired>mrProgress?.38:.35));
    reveal=S(mrProgress);
    if(!triggered&&mrProgress<.001&&nav?.kind!=='select')selected=-1;
    chapter=post?'empresas':triggered?'experiencia':'museo'; setUIData(world,'experience',triggered&&selected>=0?catalogue[selected][0]:''); setUIData(world,'mrReveal',reveal.toFixed(3)); if(post){museumOpacity=0;stageActive='no';}
   }
   // Reveal the very same procedural galaxy through a soft circular aperture IN the museum photo.
   // Its centre and zoom never reset when the aperture grows to full viewport.
-  const exitTravel=clamp((y-(end-H*1.45))/(H*1.45));
-  const singularityReveal=y>=ex?exitTravel:0;
+  const exitTravel=clamp((y-(end-H*.95))/(H*.95));
+  const singularityReveal=y>=ex?exitTravel*S((reveal-.92)/.08):0;
   const galaxyActive=y<end&&singularityReveal>0;
   let museumFade=1,aperture=lensMask;
   if(galaxyActive){
@@ -175,9 +175,11 @@ export async function createExtension({environment,mobile,world,glassesScene,ren
   setUIStyle(singularity,'opacity','0');
   setUIStyle(mask,'opacity',String(museumOpacity*Math.sin(Math.PI*reveal)*.8*(1-singularityReveal))); setUIStyle(mask,'transform',`translateY(${100-200*reveal}%)`);
   const inGallery=chapter==='museo', startingExperience=chapter==='experiencia'&&reveal<.30, catalogueVisible=(inGallery||startingExperience)&&m>.025;
-  setUIData(world,'glasses','multipart-real-v9'); setUIProp(ui,'hidden',!catalogueVisible); setUIProp(ui,'inert',!inGallery||!catalogueVisible||nav?.kind==='select'); setUIStyle(ui,'opacity',String(S(m/.1)*(1-S(reveal/.30)))); const isMobile=mobile(),key=`${isMobile}:${focus}`;if(cardLayoutKey!==key){cardLayoutKey=key;list.classList.toggle('mobile',isMobile);buttons.forEach((b,i)=>{const total=catalogue.length,offset=(i-focus+total+1)%total-1;b.hidden=isMobile&&Math.abs(offset)>1;b.style.order=String(isMobile?offset:i);});}
-  setUIStyle(wearCopy,'opacity',String(wearOpacity)); setUIStyle(museumCopy,'opacity',catalogueVisible?String(S(m/.1)*(1-S(reveal/.30))):'0'); setUIStyle(experienceCopy,'opacity',(chapter==='experiencia'||galaxyActive)?String(S((reveal-.58)/.42)*(1-S(singularityReveal/.24))):'0'); setUIProp(experienceCopy,'inert',chapter!=='experiencia'||reveal<.82||y>=end-H*.70);
-  setUIStyle(veil,'opacity',String(Math.max(blackout,S((singularityReveal-.94)/.06)*(y<end?1:0)))); veil.classList.toggle('dark',true);
+  setUIData(world,'glasses','multipart-real-v9'); setUIProp(ui,'hidden',!catalogueVisible); setUIProp(ui,'inert',!inGallery||!catalogueVisible||nav?.kind==='select'); setUIStyle(ui,'opacity',String(S(m/.075)*(1-S(reveal/.30)))); const isMobile=mobile(),key=`${isMobile}:${focus}`;if(cardLayoutKey!==key){cardLayoutKey=key;list.classList.toggle('mobile',isMobile);buttons.forEach((b,i)=>{const total=catalogue.length,offset=(i-focus+total+1)%total-1;b.hidden=isMobile&&Math.abs(offset)>1;b.style.order=String(isMobile?offset:i);});}
+  const catalogueOpacity=catalogueVisible?S(m/.075)*(1-S(reveal/.30)):0,experienceOpacity=(chapter==='experiencia'||galaxyActive)?S((reveal-.36)/.45)*(1-S(singularityReveal/.32)):0;
+  for(const [node,opacity] of [[wearCopy,wearOpacity],[museumCopy,catalogueOpacity],[experienceCopy,experienceOpacity]]){setUIStyle(node,'opacity',String(opacity));setUIData(node,'entered',String(opacity>.025));}
+  setUIProp(experienceCopy,'inert',chapter!=='experiencia'||reveal<.75||y>=end-H*.70);
+  setUIStyle(veil,'opacity',String(Math.max(blackout,y>=end?1-S((y-end)/(H*.22)):S((singularityReveal-.86)/.14)))); veil.classList.toggle('dark',true);
 
 
   setUIData(stage,'active',stageActive);if(y<end)setUIData(world,'chapter',chapter);
