@@ -1,14 +1,15 @@
-/* V61 — harmonic star formation, static SVG textures, compositor-only animation.
+/* V63 — harmonic star formation with independent continuous orbital motion.
    The original logo is sampled once. No Canvas animation, Worker or per-frame JS. */
 (()=>{
  const overlay=document.getElementById('brand-intro'),skip=document.getElementById('intro-continue'),root=document.documentElement,canvas=document.getElementById('brand-intro-canvas');
  if(!overlay||!skip)return;
- const base=document.currentScript.src,startedAt=performance.now(),reduced=new URLSearchParams(location.search).get('motion')==='0'||matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const base=document.currentScript.src,startedAt=performance.now(),reduced=new URLSearchParams(location.search).get('motion')==='0';
+ const gentle=matchMedia('(prefers-reduced-motion: reduce)').matches&&new URLSearchParams(location.search).get('motion')!=='1';
  let phase='loading',progress=0,ready=false,done=false,settled=false,sampledAt=0,watchdog,logoTimeout,painted=false,resolvePaint;
  const whenPainted=new Promise(r=>resolvePaint=r);
  const releasePaint=()=>{if(!painted){painted=true;resolvePaint();}};
  const nextPaint=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
- root.classList.add('intro-running');overlay.dataset.introEngine='harmonic-v61';
+ root.classList.add('intro-running');overlay.dataset.introEngine='harmonic-v63';
  if(canvas)canvas.style.display='none';
  const style=document.createElement('style');
  style.textContent=[
@@ -17,14 +18,16 @@
  '#brand-intro .h61-ring{position:absolute;inset:0;width:100%;height:100%;will-change:transform;animation:h61-orbit var(--speed) linear infinite;animation-direction:var(--direction);transform-origin:center}',
  '@keyframes h61-orbit{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}',
  '#brand-intro .h61-mark{position:absolute;left:50%;top:50%;width:min(75vw,650px,158svh);aspect-ratio:838/332;transform:translate(-50%,-50%)}',
- '#brand-intro .h61-gather,#brand-intro .h61-shard{position:absolute;inset:0;width:100%;height:100%;overflow:visible;will-change:transform,opacity;transform-origin:center}',
- '#brand-intro .h61-gather{animation:h61-gather var(--duration) cubic-bezier(.25,.45,.35,1) both}',
- '@keyframes h61-gather{from{transform:rotate(var(--angle)) scale(var(--spread));opacity:.72}to{transform:rotate(var(--end-angle)) scale(1.12);opacity:1}}',
- '#brand-intro .h61-shard{animation:h61-breath var(--breath) ease-in-out infinite alternate;animation-delay:var(--delay)}',
- '@keyframes h61-breath{from{transform:translate3d(var(--dx),var(--dy),0) rotate(-1.4deg);opacity:.7}to{transform:translate3d(var(--nx),var(--ny),0) rotate(1.4deg);opacity:1}}',
+ '#brand-intro .h61-gather,#brand-intro .h61-live,#brand-intro .h61-shard{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform-origin:center}',
+ '#brand-intro .h61-gather,#brand-intro .h61-live{will-change:transform,opacity}',
+ '#brand-intro .h61-gather{animation:h61-gather var(--duration) linear both}',
+ '@keyframes h61-gather{from{transform:rotate(var(--angle)) scale(var(--spread));opacity:.72}to{transform:rotate(var(--end-angle)) scale(1.08);opacity:1}}',
+ '#brand-intro .h61-live{animation:h63-drift var(--breath) linear infinite;animation-delay:var(--delay)}',
+ '#brand-intro .h61-shard{display:block;animation:none}',
+ '@keyframes h63-drift{0%,100%{transform:translate3d(var(--dx),0,0) rotate(var(--tilt));opacity:.88}25%{transform:translate3d(0,var(--dy),0) rotate(0deg);opacity:1}50%{transform:translate3d(var(--nx),0,0) rotate(var(--ntilt));opacity:.88}75%{transform:translate3d(0,var(--ny),0) rotate(0deg);opacity:1}}',
  '#brand-intro .h61-logo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;will-change:opacity}',
  '#brand-intro .h61-word{position:absolute;inset:0;display:grid;place-items:center;font:500 clamp(48px,16vw,150px)/1 Georgia,serif;letter-spacing:.1em;color:#e4cdff;opacity:0;will-change:opacity}',
- '#brand-intro .h61-stage.h61-still .h61-ring,#brand-intro .h61-stage.h61-still .h61-gather,#brand-intro .h61-stage.h61-still .h61-shard{animation:none}',
+ '#brand-intro .h61-stage.h61-still .h61-ring,#brand-intro .h61-stage.h61-still .h61-gather,#brand-intro .h61-stage.h61-still .h61-live,#brand-intro .h61-stage.h61-still .h61-shard{animation:none}',
  '#brand-intro .h61-stage.h61-still .h61-gather{opacity:.9}'
  ].join('\n');document.head.append(style);
  const make=(tag,cls,parent)=>{const n=document.createElement(tag);n.className=cls;parent.append(n);return n;};
@@ -81,11 +84,12 @@
   for(let i=0;i<points.length;i+=step)selected.push(points[Math.floor(i)]);
   if(selected.length)for(let k=0;k<4;k++){
    let body='';for(const p of selected)if(p.group===k)body+=star(p.x,p.y,1.55+(Math.round(p.x+p.y)%4===0?.55:0),p.color,.88);
-   const holder=make('div','h61-gather',mark),img=texture(holder,'h61-shard','0 0 800 '+round(800*aspect),body);
+   const holder=make('div','h61-gather',mark),live=make('div','h61-live',holder),img=texture(live,'h61-shard','0 0 800 '+round(800*aspect),body);
    const direction=k%2?1:-1,axis=k<2?1:-1;
    holder.style.setProperty('--angle',direction*(24+Math.floor(k/2)*8)+'deg');holder.style.setProperty('--end-angle',direction*.65+'deg');holder.style.setProperty('--spread',String(1.8+Math.floor(k/2)*.28));holder.style.setProperty('--duration',(20+Math.floor(k/2)*3.0)+'s');
-   img.style.setProperty('--breath',(4.8+Math.floor(k/2)*.8)+'s');img.style.setProperty('--delay',(-k*.7)+'s');img.style.setProperty('--dx',direction*8+'px');img.style.setProperty('--nx',-direction*8+'px');img.style.setProperty('--dy',axis*5+'px');img.style.setProperty('--ny',-axis*5+'px');
-   particles.push({holder,img});
+   const amplitude=gentle?4:Math.max(10,Math.min(24,Math.min(innerWidth,innerHeight)*.038)),vertical=amplitude*.68,tilt=gentle?.45:2.8;
+   live.style.setProperty('--breath',(gentle?8:4.8+Math.floor(k/2)*.8)+'s');live.style.setProperty('--delay',(-k*1.2)+'s');live.style.setProperty('--dx',direction*amplitude+'px');live.style.setProperty('--nx',-direction*amplitude+'px');live.style.setProperty('--dy',axis*vertical+'px');live.style.setProperty('--ny',-axis*vertical+'px');live.style.setProperty('--tilt',direction*tilt+'deg');live.style.setProperty('--ntilt',-direction*tilt+'deg');
+   particles.push({holder,live,img});
   }
   overlay.dataset.logoStars=String(selected.length);
   await Promise.allSettled(particles.map(({img})=>img.decode?.()));settle();
@@ -116,7 +120,7 @@
   if(!ready||!settled||completing||done)return;completing=true;clearTimeout(logoTimeout);
   setTimeout(()=>{
    if(done)return;
-   for(const {holder,img} of particles){freezeTo(holder,'none',1800);freezeTo(img,'none',1800);}
+   for(const {holder,live} of particles){freezeTo(holder,'none',1800);freezeTo(live,'none',1800);}
    const current=getComputedStyle(orbit).transform;for(const a of orbit.getAnimations?.()||[])a.cancel();orbit.style.transform='translate(-50%,-50%) scale(.24)';orbit.style.opacity='0';if(orbit.animate&&!reduced)orbit.animate([{transform:current,opacity:1},{transform:'translate(-50%,-50%) scale(.24)',opacity:0}],{duration:1800,easing:'ease-in-out'});
    setTimeout(()=>{
     if(done)return;visualLogo.style.opacity='1';
