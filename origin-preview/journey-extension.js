@@ -43,8 +43,8 @@ export async function createExtension({environment,mobile,world,glassesScene,ren
  wear.add(new T.HemisphereLight(0xdce8ff,0x242238,1.55));const key=new T.DirectionalLight(0xeaf2ff,3.3);key.position.set(-3,5,5);wear.add(key);const rim=new T.DirectionalLight(0x739fff,3.0);rim.position.set(4,2,-3);wear.add(rim);const fill=new T.DirectionalLight(0xd4a3ff,1.65);fill.position.set(-4,-1,4);wear.add(fill);const upper=new T.DirectionalLight(0xffe0ae,1.35);upper.position.set(0,7,-1);wear.add(upper);
  // The exact portal particle materials (same soft radial sprite, additive blend, sizes and colors).
  // Only the spatial origin is changed to fit the glasses camera.
- const wearParticleCount=mobile()?180:560,wearParticleGeo=new T.BufferGeometry(),wearParticlePos=new Float32Array(wearParticleCount*3),wearParticleSeeds=[];
- const wearDustCount=mobile()?280:760,wearDustGeo=new T.BufferGeometry(),wearDustPos=new Float32Array(wearDustCount*3),wearDustColors=new Float32Array(wearDustCount*3),wearDustSeeds=[];
+ const wearParticleCount=mobile()?100:560,wearParticleGeo=new T.BufferGeometry(),wearParticlePos=new Float32Array(wearParticleCount*3),wearParticleSeeds=[];
+ const wearDustCount=mobile()?150:760,wearDustGeo=new T.BufferGeometry(),wearDustPos=new Float32Array(wearDustCount*3),wearDustColors=new Float32Array(wearDustCount*3),wearDustSeeds=[];
  let particleSeed=93218;const rand=()=>{particleSeed=(Math.imul(particleSeed,1664525)+1013904223)>>>0;return particleSeed/4294967296;};
  for(let i=0;i<wearParticleCount;i++)wearParticleSeeds.push([(rand()-.5)*12,-2.75+rand()*6,-7+rand()*14,rand()*6.28,.15+rand()*.35]);
  for(let i=0;i<wearDustCount;i++){let a=rand()*6.28,r=rand()*5.8,y=(rand()-.5)*5;wearDustSeeds.push({a,r,y,s:.2+rand()*1.8});new T.Color(i%3===0?0x89226e:0x93dded).toArray(wearDustColors,i*3);}
@@ -75,10 +75,10 @@ export async function createExtension({environment,mobile,world,glassesScene,ren
  varying vec2 u;uniform float time,travel,aspect;
  float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}
  float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
- float fb(vec2 p){float v=0.,a=.5;mat2 m=mat2(.8,-.6,.6,.8);for(int i=0;i<5;i++){v+=a*noise(p);p=m*p*2.04+vec2(12.7,5.2);a*=.5;}return v;}
+ float fb(vec2 p){float v=0.,a=.5;mat2 m=mat2(.8,-.6,.6,.8);for(int i=0;i<${mobile()?3:5};i++){v+=a*noise(p);p=m*p*2.04+vec2(12.7,5.2);a*=.5;}return v;}
  float star(vec2 p,float scale,float threshold){vec2 q=p*scale,i=floor(q),f=fract(q)-.5;float h=hash(i);vec2 d=f-(vec2(hash(i+7.),hash(i+19.))-.5)*.65;return step(threshold,h)*exp(-dot(d,d)*100.)*(.3+.7*h);}
  void main(){
-  float t=travel;float zoom=mix(3.05,1.55,smoothstep(0.,.35,t));zoom=mix(zoom,.105,pow(smoothstep(.35,.98,t),1.35));
+  float t=travel;float zoom=mix(3.05,1.55,smoothstep(0.,.35,t));zoom=mix(zoom,.30,pow(smoothstep(.35,.98,t),1.35));
   vec2 screen=(u-.5)*vec2(aspect,1.);vec2 p=screen*zoom;
   p=mat2(.985,-.173,.173,.985)*p; p.y*=1.14;
   float r=max(length(p),.0001), angle=atan(p.y,p.x);float lr=log(r+.055);
@@ -89,7 +89,7 @@ export async function createExtension({environment,mobile,world,glassesScene,ren
   vec2 warp=vec2(fb(q*1.12+vec2(4.6,1.2)),fb(q*1.09+vec2(-3.3,7.5)))-.48;
   float cloud=fb(q*1.7+warp*2.5);
   float filament=fb(q*vec2(2.4,5.6)+warp*3.4);
-  float fine=fb(q*vec2(5.0,13.0)+warp*3.);
+  float fine=${mobile()?'filament':'fb(q*vec2(5.0,13.0)+warp*3.)'};
   float arm=.5+.5*cos(rot*2.+warp.x*2.4+cloud*1.8);
   float arms=pow(arm,2.0)*.80+.20;
   float edge=smoothstep(.115,.165,r);float inner=exp(-pow((r-.23)/.24,2.));
@@ -108,8 +108,8 @@ export async function createExtension({environment,mobile,world,glassesScene,ren
   float dustB=star(dustUV*1.7+vec2(-time*.018,-time*.04),79.,.981);
   float core=1.-smoothstep(.095,.19,r);
   c+=mix(vec3(.37,.16,.52),vec3(.24,.62,.76),smoothstep(-.45,.45,screen.x))*(dustA*.58+dustB*.40)*mix(.40,1.,core);
-  float fade=1.-smoothstep(.94,1.,t);
-  gl_FragColor=vec4(c*fade,1.);
+  float fade=smoothstep(.80,1.,t)*.50;
+  gl_FragColor=vec4(mix(c,vec3(.026,.032,.065),fade),1.);
   #include <colorspace_fragment>
  }`});
  const galaxyQuad=new T.Mesh(new T.PlaneGeometry(2,2),galaxyMaterial);galaxyQuad.frustumCulled=false;galaxyScene.add(galaxyQuad);
@@ -130,7 +130,7 @@ export async function createExtension({environment,mobile,world,glassesScene,ren
  function setUIData(node,key,value){if(node.dataset[key]!==value)node.dataset[key]=value;}
  function update({y,time,portal,originCamera,X,guided=false,layout=null}){
   const off=id=>layout?.[id]??el(id).offsetTop,H=layout?.H??innerHeight,um=off('umbral'),ga=off('gafas'),ca=off('catalogo'),ex=off('experiencia'); const start=um-H*.65,end=off('construccion'); const dt=lastTime===null?0:Math.max(0,Math.min(.10,time-lastTime)); lastTime=time;
-  if(guided||scrollSmooth===null||Math.abs(y-scrollSmooth)>H*2)scrollSmooth=y; else scrollSmooth=mix(scrollSmooth,y,1-Math.exp(-dt*24));if(Math.abs(y-scrollSmooth)<.5)scrollSmooth=y;
+  if(mobile()||guided||scrollSmooth===null||Math.abs(y-scrollSmooth)>H*2)scrollSmooth=y; else scrollSmooth=mix(scrollSmooth,y,1-Math.exp(-dt*24));if(Math.abs(y-scrollSmooth)<.5)scrollSmooth=y;
   if(nav){if(Math.abs(y-nav.target)<4){scrollSmooth=y;nav=null;} else if(!guided&&nav.kind!=='select'&&!navigate){scrollSmooth=nav.target;}}
   const yy=scrollSmooth,p=(a,b)=>clamp((yy-a)/Math.max(1,b-a)),q=p(start,ga),w=p(ga,ca),m=p(ca,ex),show=yy>=start;
   let stageActive=show?'yes':'no',chapter='origen'; let scene=null,cam=null; let blackout=0,wearOpacity=0,museumOpacity=0,reveal=0,optical=0,lensMask='none';
@@ -151,21 +151,21 @@ export async function createExtension({environment,mobile,world,glassesScene,ren
    const triggered=yy>=ex-H*.18, post=y>=end; const exit=S((y-(end-H*.26))/(H*.28)); museumOpacity=1-S((exit-.78)/.22);
    if(triggered&&!wasExperience){if(selected<0)select(randomExperience(lastChoice));wasExperience=true;}
    if(!triggered&&wasExperience){wasExperience=false;selected=-1;}
-   const desired=triggered?p(ex-H*.18,ex+H*.32):0;
-   mrProgress += Math.sign(desired-mrProgress)*Math.min(Math.abs(desired-mrProgress),dt/(desired>mrProgress?.38:.35));
+   const desired=triggered?p(ex-H*.18,ex+H*.30):0;
+   mrProgress += Math.sign(desired-mrProgress)*Math.min(Math.abs(desired-mrProgress),dt/(desired>mrProgress?.95:.65));
    reveal=S(mrProgress);
    if(!triggered&&mrProgress<.001&&nav?.kind!=='select')selected=-1;
    chapter=post?'empresas':triggered?'experiencia':'museo'; setUIData(world,'experience',triggered&&selected>=0?catalogue[selected][0]:''); setUIData(world,'mrReveal',reveal.toFixed(3)); if(post){museumOpacity=0;stageActive='no';}
   }
   // Reveal the very same procedural galaxy through a soft circular aperture IN the museum photo.
   // Its centre and zoom never reset when the aperture grows to full viewport.
-  const exitTravel=clamp((y-(end-H*.95))/(H*.95));
-  const singularityReveal=y>=ex?exitTravel*S((reveal-.92)/.08):0;
+  const exitTravel=clamp((y-(end-H*1.18))/(H*1.18));
+  const singularityReveal=y>=ex?exitTravel*S((reveal-.85)/.15):0;
   const galaxyActive=y<end&&singularityReveal>0;
   let museumFade=1,aperture=lensMask;
   if(galaxyActive){
    scene=galaxyScene;cam=galaxyCam;galaxyUniforms.time.value=time;galaxyUniforms.travel.value=singularityReveal;galaxyUniforms.aspect.value=innerWidth/innerHeight;
-   const radius=Math.hypot(innerWidth,innerHeight)*.61*S(singularityReveal/.76);
+   const rawRadius=Math.hypot(innerWidth,innerHeight)*.61*S(singularityReveal/.76),radius=mobile()?Math.round(rawRadius/8)*8:rawRadius;
    const inner=Math.max(0,radius-Math.min(radius*.35,innerHeight*.14));
    aperture=`radial-gradient(circle at 50% 50%, transparent ${inner}px, black ${Math.max(radius,inner+.5)}px)`;
    museumFade=1-S((singularityReveal-.70)/.15);
@@ -174,13 +174,13 @@ export async function createExtension({environment,mobile,world,glassesScene,ren
   setUIStyle(photo,'opacity',String(museumOpacity*museumFade));setUIStyle(photo,'maskImage',aperture);setUIStyle(photo,'webkitMaskImage',aperture);setUIStyle(photo,'transform','none');
   setUIStyle(theme,'opacity',String(museumOpacity*reveal*museumFade));setUIStyle(theme,'maskImage',galaxyActive?aperture:'none');setUIStyle(theme,'webkitMaskImage',galaxyActive?aperture:'none');
   setUIStyle(singularity,'opacity','0');
-  setUIStyle(mask,'opacity',String(museumOpacity*Math.sin(Math.PI*reveal)*.8*(1-singularityReveal))); setUIStyle(mask,'transform',`translateY(${100-200*reveal}%)`);
+  setUIStyle(mask,'opacity',String(museumOpacity*Math.sin(Math.PI*mrProgress)*.94*(1-singularityReveal))); setUIStyle(mask,'transform',`translate3d(0,${120-240*mrProgress}%,0)`);
   const inGallery=chapter==='museo', startingExperience=chapter==='experiencia'&&reveal<.30, catalogueVisible=(inGallery||startingExperience)&&m>.025;
   setUIData(world,'glasses','multipart-real-v9'); setUIProp(ui,'hidden',!catalogueVisible); setUIProp(ui,'inert',!inGallery||!catalogueVisible||nav?.kind==='select'); setUIStyle(ui,'opacity',String(S(m/.075)*(1-S(reveal/.30)))); const isMobile=mobile(),key=`${isMobile}:${focus}`;if(cardLayoutKey!==key){cardLayoutKey=key;list.classList.toggle('mobile',isMobile);buttons.forEach((b,i)=>{const total=catalogue.length,offset=(i-focus+total+1)%total-1;b.hidden=isMobile&&Math.abs(offset)>1;b.style.order=String(isMobile?offset:i);});}
   const catalogueOpacity=catalogueVisible?S(m/.075)*(1-S(reveal/.30)):0,experienceOpacity=(chapter==='experiencia'||galaxyActive)?S((reveal-.36)/.45)*(1-S(singularityReveal/.32)):0;
   for(const [node,opacity] of [[wearCopy,wearOpacity],[museumCopy,catalogueOpacity],[experienceCopy,experienceOpacity]]){setUIStyle(node,'opacity',String(opacity));setUIData(node,'entered',String(opacity>.025));}
   setUIProp(experienceCopy,'inert',chapter!=='experiencia'||reveal<.75||y>=end-H*.70);
-  setUIStyle(veil,'opacity',String(Math.max(blackout,y>=end?.35*(1-S((y-end)/(H*.22))):.35*S((singularityReveal-.86)/.14)))); veil.classList.toggle('dark',true);
+  setUIStyle(veil,'opacity',String(Math.max(blackout,y>=end?.12*(1-S((y-end)/(H*.24))):.12*S((singularityReveal-.86)/.14)))); veil.classList.toggle('dark',true);
 
 
   setUIData(stage,'active',stageActive);if(y<end)setUIData(world,'chapter',chapter);
@@ -189,5 +189,5 @@ export async function createExtension({environment,mobile,world,glassesScene,ren
  const decode=async img=>{if(typeof img.decode==='function'){await img.decode();return;}if(img.complete&&img.naturalWidth)return;await new Promise((resolve,reject)=>{img.addEventListener('load',resolve,{once:true});img.addEventListener('error',reject,{once:true});});};
  // Keep strong references to all decoded experience backgrounds before permitting entry.
  const mediaReady=Promise.all([decode(baseImage),...preload.slice(1).map(img=>decode(img).catch(e=>console.warn('Catalogue card unavailable',e))),...experienceImages.map(img=>decode(img).catch(e=>{console.warn('Experience background unavailable',e);img.src=baseImage.src;return decode(baseImage);}))]);
- return {update,pieces,catalogue,lenses,root,wearCam,mediaReady,prepareViews:[{scene:wear,cam:wearCam,prepare(){wearCam.aspect=innerWidth/innerHeight;wearCam.fov=mobile()?58:43;wearCam.position.set(0,.5,mobile()?13.8:10.6);wearCam.lookAt(0,.5,0);wearCam.updateProjectionMatrix();}},{scene:galaxyScene,cam:galaxyCam,prepare(){galaxyUniforms.aspect.value=innerWidth/innerHeight;galaxyUniforms.travel.value=.5;}}],setNavigation(fn){navigate=fn;}};
+ return {update,pieces,catalogue,lenses,root,wearCam,mediaReady,get experienceReady(){return mrProgress>=.995;},prepareViews:[{scene:wear,cam:wearCam,prepare(){wearCam.aspect=innerWidth/innerHeight;wearCam.fov=mobile()?58:43;wearCam.position.set(0,.5,mobile()?13.8:10.6);wearCam.lookAt(0,.5,0);wearCam.updateProjectionMatrix();}},{scene:galaxyScene,cam:galaxyCam,prepare(){galaxyUniforms.aspect.value=innerWidth/innerHeight;galaxyUniforms.travel.value=.5;}}],setNavigation(fn){navigate=fn;}};
 }
