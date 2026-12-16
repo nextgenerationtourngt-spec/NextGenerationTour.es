@@ -505,3 +505,39 @@ html.ready #que-hacemos #final-copy[data-entered="true"]{transform:translate(-50
  html.ready #empresas .end-copy,html.ready #contact .contact-left,
  html.ready #que-hacemos #final-copy{transition:none}
 }
+
+
+/* V58: seven small static particle textures, composited on both desktop and mobile.
+   No animated shadows, canvas repaint, filters, or per-particle DOM updates. */
+#brand-intro .intro58{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#brand-intro .intro58-ambient{position:absolute;inset:0;overflow:hidden}
+#brand-intro .intro58-star{position:absolute;left:-12%;top:-12%;width:124%;height:124%;will-change:transform,opacity;opacity:.68}
+#brand-intro .intro58-star-0{animation:intro58-stars-a 8s linear infinite alternate}
+#brand-intro .intro58-star-1{animation:intro58-stars-b 11s linear infinite alternate}
+#brand-intro .intro58-star-2{animation:intro58-stars-c 6s linear infinite alternate}
+@keyframes intro58-stars-a{from{transform:translate3d(-4%,3%,0)}to{transform:translate3d(5%,-4%,0)}}
+@keyframes intro58-stars-b{from{transform:translate3d(5%,4%,0) scale(1.03)}to{transform:translate3d(-5%,-4%,0) scale(1.03)}}
+@keyframes intro58-stars-c{from{transform:translate3d(-5%,-4%,0) scale(1.06);opacity:.43}to{transform:translate3d(5%,4%,0) scale(1.06);opacity:.84}}
+#brand-intro .intro58-mark{position:absolute;left:50%;top:50%;width:min(78vw,720px,165svh);aspect-ratio:838/332;transform:translate(-50%,-50%);overflow:visible}
+#brand-intro .intro58-logo,#brand-intro .intro58-word{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;will-change:opacity}
+#brand-intro .intro58-word{display:grid;place-items:center;font:500 clamp(60px,19vw,180px)/1 Georgia,serif;letter-spacing:.12em;color:#e7c5ff}
+#brand-intro .intro58-mark.has-logo .intro58-logo,#brand-intro .intro58-mark.has-logo .intro58-word{animation:intro58-logo-wait 4.8s ease-out both}
+@keyframes intro58-logo-wait{0%{opacity:0}30%{opacity:.06}65%{opacity:.18}100%{opacity:.38}}
+#brand-intro .intro58-parts{position:absolute;inset:0;transition:opacity .85s ease;will-change:opacity}
+#brand-intro .intro58-gather,#brand-intro .intro58-drift{position:absolute;inset:0;width:100%;height:100%;overflow:visible;will-change:transform,opacity}
+#brand-intro .intro58-gather{animation:intro58-gather var(--duration) var(--delay) cubic-bezier(.13,.65,.27,1) both}
+#brand-intro .intro58-drift{animation:intro58-float var(--drift) var(--phase) ease-in-out infinite alternate}
+@keyframes intro58-gather{0%{transform:translate3d(var(--dx),var(--dy),0) scale(1.35);opacity:0}20%{opacity:.9}75%{opacity:.88}100%{transform:translate3d(0,0,0) scale(1);opacity:.84}}
+@keyframes intro58-float{0%{transform:translate3d(-3px,2px,0);opacity:.7}100%{transform:translate3d(3px,-2px,0);opacity:1}}
+#brand-intro .intro58-mark.intro58-complete .intro58-logo,#brand-intro .intro58-mark.intro58-complete .intro58-word{animation:intro58-logo-complete .78s ease-out both}
+@keyframes intro58-logo-complete{from{opacity:.38}to{opacity:1}}
+#brand-intro .intro58-mark.intro58-complete .intro58-parts{opacity:.15}
+#brand-intro .intro58-exit .intro58-mark{animation:intro58-mark-out 1.15s ease-in both}
+@keyframes intro58-mark-out{from{transform:translate(-50%,-50%) scale(1);opacity:1}to{transform:translate(-50%,-50%) scale(1.14);opacity:0}}
+@media(prefers-reduced-motion:reduce){
+ #brand-intro .intro58-ambient,#brand-intro .intro58-parts{display:none}
+ #brand-intro .intro58-mark.has-logo .intro58-logo,#brand-intro .intro58-mark.has-logo .intro58-word{animation:none;opacity:.38}
+ #brand-intro .intro58-mark.intro58-complete .intro58-logo,#brand-intro .intro58-mark.intro58-complete .intro58-word{animation:none;opacity:1}
+ #brand-intro .intro58-exit .intro58-mark{animation:none;opacity:0}
+ html #brand-intro.intro-dissolving{animation-duration:.25s}
+}
