@@ -1,4 +1,4 @@
-/* V64 — harmonic star formation. Static raster textures, continuous sinusoidal motion.
+/* V65 — V64 harmonic paths unchanged; corporate neon baked into static textures.
    Seven small canvases are painted ONCE. No canvas animation, worker, or per-frame JS. */
 (()=>{
  const overlay=document.getElementById('brand-intro'),skip=document.getElementById('intro-continue'),root=document.documentElement,canvas=document.getElementById('brand-intro-canvas');
@@ -10,7 +10,7 @@
  const whenPainted=new Promise(r=>resolvePaint=r);
  const releasePaint=()=>{if(!painted){painted=true;resolvePaint();}};
  const nextPaint=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
- root.classList.add('intro-running');overlay.dataset.introEngine='harmonic-v64';
+ root.classList.add('intro-running');overlay.dataset.introEngine='harmonic-v65';
  if(canvas)canvas.style.display='none';
  const style=document.createElement('style');
  style.textContent=[
@@ -20,7 +20,7 @@
  '@keyframes h61-orbit{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}',
  '#brand-intro .h61-mark{position:absolute;left:50%;top:50%;width:min(75vw,650px,158svh);aspect-ratio:838/332;transform:translate(-50%,-50%)}',
  '#brand-intro .h64-field,#brand-intro .h61-shard{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform-origin:center}',
- '#brand-intro .h61-shard{display:block}',
+ '#brand-intro .h61-shard{display:block;will-change:transform}',
  '#brand-intro .h64-field{will-change:transform}',
  '#brand-intro .h61-logo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;will-change:opacity}',
  '#brand-intro .h61-word{position:absolute;inset:0;display:grid;place-items:center;font:500 clamp(48px,16vw,150px)/1 Georgia,serif;letter-spacing:.1em;color:#e4cdff;opacity:0;will-change:opacity}',
@@ -32,7 +32,8 @@
  // Separate shrinking parent: rotation of the existing three rings remains uninterrupted.
  let orbitShrink=null,fieldShrink=null;
  if(!reduced&&orbit.animate)orbitShrink=orbit.animate([{transform:'translate(-50%,-50%) scale(1)'},{transform:'translate(-50%,-50%) scale(.61)'}],{duration:26000,easing:'cubic-bezier(.32,0,.22,1)',fill:'forwards'});
- const palette=['#b5e9ff','#d8b5ff','#ffe6b2'];
+ const palette=['#1CB4EF','#A952AA','#93DDED'];
+ const neon={ '#1CB4EF':{halo:'#1CB4EF',core:'#B5F0FF'},'#A952AA':{halo:'#89226E',core:'#F6B9FF'},'#93DDED':{halo:'#93DDED',core:'#E8FCFF'} };
  const round=n=>Number(n.toFixed(2)),TAU=Math.PI*2;
  // Bake small four-point stars and halos into fixed-resolution bitmaps once.
  const star=(x,y,r,color,alpha)=>({x,y,r,color,alpha});
@@ -44,8 +45,12 @@
   g.scale(c.width/v[2],c.height/v[3]);
   for(const {x,y,r,color,alpha} of body){
    const q=r*.23,d=r*.75;
-   g.globalAlpha=alpha*.12;g.fillStyle=color;g.beginPath();g.arc(x,y,r*1.5,0,TAU);g.fill();
-   g.globalAlpha=alpha;g.beginPath();g.moveTo(x,y-r);g.lineTo(x+q,y-q);g.lineTo(x+d,y);g.lineTo(x+q,y+q);g.lineTo(x,y+r);g.lineTo(x-q,y+q);g.lineTo(x-d,y);g.lineTo(x-q,y-q);g.closePath();g.fill();
+   const tint=neon[color]||neon['#93DDED'];
+   // Prebaked halo, saturated corona and near-white core. No live blur/filter.
+   const glow=g.createRadialGradient(x,y,0,x,y,r*3.0);glow.addColorStop(0,color);glow.addColorStop(.22,color);glow.addColorStop(.52,tint.halo+'65');glow.addColorStop(1,tint.halo+'00');
+   g.globalAlpha=Math.min(1,alpha*.95);g.fillStyle=glow;g.beginPath();g.arc(x,y,r*3.0,0,TAU);g.fill();
+   g.globalAlpha=1;g.fillStyle=color;g.beginPath();g.moveTo(x,y-r);g.lineTo(x+q,y-q);g.lineTo(x+d,y);g.lineTo(x+q,y+q);g.lineTo(x,y+r);g.lineTo(x-q,y+q);g.lineTo(x-d,y);g.lineTo(x-q,y-q);g.closePath();g.fill();
+   g.fillStyle=tint.core;g.beginPath();g.arc(x,y,Math.max(.42,r*.36),0,TAU);g.fill();
   }
   g.globalAlpha=1;return c;
  }
@@ -64,7 +69,7 @@
   for(let i=0;i<count;i++){
    const a=TAU*i/count+k*TAU/96;
    const r=radius+8*Math.cos(a*8-k*Math.PI/4),size=i%4===0?2.8:1.7;
-   body.push(star(400+Math.cos(a)*r,400+Math.sin(a)*r,size,palette[k],i%4===0?.94:.68));
+   body.push(star(400+Math.cos(a)*r,400+Math.sin(a)*r,size,palette[k],i%4===0?1:.88));
   }
   const ring=texture(orbit,'h61-ring','0 0 800 800',body);ring.style.setProperty('--speed',[30,42,56][k]+'s');ring.style.setProperty('--direction',k%2?'reverse':'normal');rings.push(ring);
  }
@@ -93,14 +98,14 @@
   const max=mobile?340:560,step=Math.max(1,points.length/max),selected=[];
   for(let i=0;i<points.length;i+=step)selected.push(points[Math.floor(i)]);
   if(selected.length)for(let k=0;k<4;k++){
-   let body=[];for(const p of selected)if(p.group===k)body.push(star(p.x,p.y,1.55+(Math.round(p.x+p.y)%4===0?.55:0),p.color,.88));
+   let body=[];for(const p of selected)if(p.group===k)body.push(star(p.x,p.y,1.55+(Math.round(p.x+p.y)%4===0?.55:0),p.color,1));
    if(!body.length)continue;
    const img=texture(field,'h61-shard','0 0 800 '+round(800*aspect),body);
    const p={img,amplitude:gentle?3:mobile?13:22,tilt:gentle?.3:1.4,phase:k*TAU/4,period:gentle?15000:9200,animation:null};
    if(!reduced&&img.animate)p.animation=img.animate(frames(64,u=>pose(p,u)),{duration:p.period,iterations:Infinity,easing:'linear'});
    particles.push(p);
   }
-  if(!reduced&&field.animate)fieldShrink=field.animate([{transform:'scale(1.78)',opacity:.78},{transform:'scale(1.10)',opacity:1}],{duration:26000,easing:'cubic-bezier(.25,0,.25,1)',fill:'forwards'});
+  if(!reduced&&field.animate)fieldShrink=field.animate([{transform:'scale(1.78)',opacity:1},{transform:'scale(1.10)',opacity:1}],{duration:26000,easing:'cubic-bezier(.25,0,.25,1)',fill:'forwards'});
   overlay.dataset.logoStars=String(selected.length);
   settle();
  }
