@@ -572,3 +572,16 @@ html.ready #que-hacemos #final-copy[data-entered="true"]{transform:translate(-50
 #brand-intro.intro-motion-on .intro-dom-logo.is-logo-ready{animation:none;opacity:0}
 #brand-intro.intro-motion-on .intro-dom.is-complete:not(.is-exiting) .intro-dom-logo{animation:intro59-logo-ready .72s ease-out both}
 #brand-intro.intro-motion-on .intro-dom.is-exiting .intro-dom-logo{animation:intro-dom-logo-out .7s ease-out both}
+
+
+/* V62: shorten the travel after the experience, retain native touch inertia.
+   Mobile-only reductions leave copy, spacing, colors and desktop lighting intact. */
+html.ready #experiencia{height:210svh}
+@media(max-width:850px),(pointer:coarse){
+ html.ready{scroll-behavior:auto}
+ html.ready #experiencia{height:195svh}
+ html.ready .hero-orbit-link{backdrop-filter:none;-webkit-backdrop-filter:none}
+ html.ready #que-hacemos #final-copy::before{filter:none}
+ .museum-photo{will-change:opacity}
+ #museum-scan{will-change:transform,opacity}
+}
