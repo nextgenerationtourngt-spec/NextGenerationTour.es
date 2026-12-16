@@ -1,4 +1,5 @@
 import {updateAudio} from './audio.js?v=57';
+import {createPortalLightCorridor} from './portal-light-corridor.js?v=57.1';
 import {installCinematicNavigation} from './cinematic-navigation.js?v=57';
 import {createExtension} from './journey-extension.js?v=57';
 import {createEndWorld} from './end-world.js?v=57';
@@ -226,9 +227,10 @@ async function start(){
  const flare=glow(0xffcc87,X,.35,Z+.1,2.0,.10);
  const shaft=glow(0xffcc87,X,7.5,Z-1.5,3,.035);
  introProgress(.78);await loadingYield();
- let glassesPrefetch=null;let extension=null,endWorld=null,introReleased=false,laterStarted=false,laterFailed=false,catalogueFailed=false,endStarted=false;world.dataset.version='57';introProgress(.88);
+ let glassesPrefetch=null;let extension=null,endWorld=null,introReleased=false,laterStarted=false,laterFailed=false,catalogueFailed=false,endStarted=false;world.dataset.version='57.1';introProgress(.88);
  let pointer=new T.Vector2(),ps=new T.Vector2();addEventListener('pointermove',e=>pointer.set(e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1),{passive:true});
  let last=0,time=0,progress=0,raf=0,active=true,missionY=1,layout={};
+ const portalLight=createPortalLightCorridor({world,mobile});
  const sectionIds=['origen','mision','umbral','gafas','catalogo','experiencia','construccion','empresas','fragmentacion','contact','que-hacemos'];
  const sectionNodes=sectionIds.map(id=>document.getElementById(id));
  const missionCopy=document.querySelector('#mision .mission-copy'),enterpriseCopy=document.querySelector('#empresas .end-copy'),contactLeft=document.querySelector('#contact .contact-left');
@@ -292,7 +294,7 @@ async function start(){
   if(now-lastChange<6500)return;let next=qualityScale;if(perfWindows>=2)next=Math.max(.56,qualityScale-.12);else if(perfGood>=3)next=Math.min(1,qualityScale+.08);
   if(next!==qualityScale){qualityScale=next;lastChange=now;perfWindows=perfGood=0;resize();}
  }
- function draw(now){if(!active)return;if(introReleased&&['forming','revealing'].includes(window.brandIntro?.phase)){last=now;raf=requestAnimationFrame(draw);return;}let wall=Math.min(1,Math.max(.001,(now-(last||now))/1000));last=now;time+=Math.min(wall,.07);if(renderer.getContext().isContextLost()){active=false;return;}updateNavProgress();const fastReturn=navigation.snapPending,guided=navigation.active||fastReturn,ceiling=gate();let y=navigation.step(now,ceiling);if(y>ceiling){y=ceiling;window.scrollTo({top:y,behavior:'instant'});}const waiting=Number.isFinite(ceiling)&&y>=ceiling-3;if(waiting&&!laterFailed){status.textContent=locales[document.documentElement.lang.slice(0,2)]||locales.en;}status.classList.toggle('chapter-loading',waiting||laterFailed);let target=clamp(y/Math.max(1,missionY));progress=guided?target:mix(progress,target,1-Math.exp(-wall*10));if(Math.abs(progress-target)<.0008)progress=target;let p=progress;ps.lerp(pointer,1-Math.exp(-wall*3));let approach=smooth(p/.55),open=smooth((p-.17)/.40),cross=smooth((p-.50)/.40);
+ function draw(now){if(!active)return;if(introReleased&&['forming','revealing'].includes(window.brandIntro?.phase)){last=now;raf=requestAnimationFrame(draw);return;}let wall=Math.min(1,Math.max(.001,(now-(last||now))/1000));last=now;time+=Math.min(wall,.07);if(renderer.getContext().isContextLost()){portalLight.hide();active=false;return;}updateNavProgress();const fastReturn=navigation.snapPending,guided=navigation.active||fastReturn,ceiling=gate();let y=navigation.step(now,ceiling);if(y>ceiling){y=ceiling;window.scrollTo({top:y,behavior:'instant'});}const waiting=Number.isFinite(ceiling)&&y>=ceiling-3;if(waiting&&!laterFailed){status.textContent=locales[document.documentElement.lang.slice(0,2)]||locales.en;}status.classList.toggle('chapter-loading',waiting||laterFailed);let target=clamp(y/Math.max(1,missionY));progress=guided?target:mix(progress,target,1-Math.exp(-wall*10));if(Math.abs(progress-target)<.0008)progress=target;let p=progress;ps.lerp(pointer,1-Math.exp(-wall*3));let approach=smooth(p/.55),open=smooth((p-.17)/.40),cross=smooth((p-.50)/.40);
  if(y<layout.gafas+layout.H*.08){
  const cx=mix(.0,X,approach)+ps.x*.19,cy=mix(3.8,3.05,approach)+ps.y*.10,cz=mix(18.5,1.8,approach)-cross*13.8;
  camera.position.set(cx,cy,cz);camera.lookAt(mix(-1.75,X,approach)+ps.x*.12,mix(2.9,3.05,approach),mix(-3.5,-8,approach)-cross*13);let fov=mobile()?65:43;if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix()}
@@ -308,6 +310,7 @@ async function start(){
  css('--hero',1-smooth(p/.15));css('--transition-copy',smooth((p-.26)/.13)*(1-smooth((p-.66)/.13)));
  world.dataset.progress=p.toFixed(3);world.dataset.fragment=open.toFixed(3);world.dataset.cameraZ=camera.position.z.toFixed(2);world.dataset.state='ready';
  const extra=extension?extension.update({y,time,portal,originCamera:camera,X,guided,layout}):{show:false,scene,cam:camera,skipRender:false};
+ portalLight.update(y,layout,!!extension&&introReleased&&!window.brandIntro?.skipped);
  const missionOpacity=extra.show?1-smooth((y-(layout.umbral-layout.H*.65))/(layout.H*.42)):smooth((p-.83)/.15);
  css('--mission',missionOpacity);entered(missionCopy,missionOpacity>.025);if(missionCopy&&missionCopy.inert!==(missionOpacity<.15))missionCopy.inert=missionOpacity<.15;css('--shade',extra.show?0:1-smooth(p/.38)*.78);
  const companies=layout.empresas,enter=layout.construccion;let view=extra;
