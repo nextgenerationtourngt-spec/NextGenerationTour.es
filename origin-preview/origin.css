@@ -541,3 +541,20 @@ html.ready #que-hacemos #final-copy[data-entered="true"]{transform:translate(-50
  #brand-intro .intro58-exit .intro58-mark{animation:none;opacity:0}
  html #brand-intro.intro-dissolving{animation-duration:.25s}
 }
+
+
+/* V59: only the real particle renderer forms the logo. DOM fallback keeps
+   the image hidden at first, then completes it only after WebGL is ready. */
+#brand-intro .intro-dom-logo.is-logo-ready,#brand-intro .intro-dom-wordmark{animation:intro59-logo-wait 4s ease-out both}
+@keyframes intro59-logo-wait{0%,35%{opacity:0}100%{opacity:.20}}
+#brand-intro .intro-dom.is-complete:not(.is-exiting) .intro-dom-logo,
+#brand-intro .intro-dom.is-complete:not(.is-exiting) .intro-dom-wordmark{animation:intro59-logo-ready .72s ease-out both}
+@keyframes intro59-logo-ready{from{opacity:.20}to{opacity:1}}
+#brand-intro .intro-dom.is-exiting .intro-dom-logo,#brand-intro .intro-dom.is-exiting .intro-dom-wordmark{animation:intro-dom-logo-out .7s ease-out both}
+#brand-intro .intro-v54-stars{pointer-events:none}
+#brand-intro-canvas{z-index:1}
+#intro-continue{z-index:2}
+@media(prefers-reduced-motion:reduce){
+ #brand-intro .intro-dom-logo.is-logo-ready,#brand-intro .intro-dom-wordmark{animation:none;opacity:0}
+ #brand-intro .intro-dom.is-complete:not(.is-exiting) .intro-dom-logo,#brand-intro .intro-dom.is-complete:not(.is-exiting) .intro-dom-wordmark{animation:none;opacity:1}
+}
