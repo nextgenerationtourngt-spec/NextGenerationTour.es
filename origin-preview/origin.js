@@ -41,6 +41,8 @@ async function start(){
  const loadGlassesBytes=()=>fetch(glassesURL,{priority:'low'}).then(async r=>{if(!r.ok)throw Error('Glasses HTTP '+r.status);const total=Number(r.headers.get('content-length'))||23150000;if(!r.body?.getReader)return r.arrayBuffer();const reader=r.body.getReader(),chunks=[];let n=0;for(;;){const {done,value}=await reader.read();if(done)break;chunks.push(value);n+=value.byteLength;galleryProgress=Math.max(galleryProgress,Math.min(.65,.65*n/total));}const bytes=new Uint8Array(n);let offset=0;for(const c of chunks){bytes.set(c,offset);offset+=c.byteLength;}return bytes.buffer;}).catch(()=>null);
  // V56: museum and glasses downloads wait until the hero is visible.
  const renderer=new T.WebGLRenderer({antialias:!lite&&!mobile(),powerPreference:lite?'low-power':'high-performance',alpha:false});
+ // Keep the startup GPU queue short without gl.finish() or blocking waits.
+ const gl=renderer.getContext();async function startupGPU(){if(!gl.fenceSync||gl.isContextLost()){await loadingYield();return;}let fence;try{fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);if(!fence){await loadingYield();return;}gl.flush();const started=performance.now();await loadingYield();while(!gl.isContextLost()&&performance.now()-started<1800){const state=gl.clientWaitSync(fence,0,0);if(state!==gl.TIMEOUT_EXPIRED)break;await new Promise(r=>setTimeout(r,16));}}catch(e){console.warn('Startup GPU fence',e);}finally{if(fence&&!gl.isContextLost())gl.deleteSync(fence);}await loadingYield();}
  // Mobile high-DPI budget with gradual, hysteretic adaptation. Never resize during a guided journey.
  let qualityScale=1;const qualityCap=()=>Math.min(devicePixelRatio||1,lite?.78:mobile()?1.0:1.25,Math.sqrt((lite?250000:mobile()?400000:1550000)/Math.max(1,innerWidth*innerHeight)),renderer.capabilities.maxTextureSize/Math.max(innerWidth,innerHeight));
  const currentPixelRatio=()=>Math.min(qualityCap(),Math.max(Math.min(mobile()?.55:.85,qualityCap()),qualityCap()*qualityScale));
@@ -49,14 +51,14 @@ async function start(){
  const scene=new T.Scene();scene.background=new T.Color(0x101626);scene.fog=new T.FogExp2(0x15152a,.0109);
  const camera=new T.PerspectiveCamera(43,innerWidth/innerHeight,.07,180);
  const pmrem=new T.PMREMGenerator(renderer);const hdrPromise=new RGBELoader().loadAsync(new URL('../assets/immersive/media/spruit_sunrise_1k.hdr',import.meta.url).href).catch(e=>{console.warn('HDR download:',e);return null;});
- async function prepareEnvironment(){pmrem.compileEquirectangularShader();let env;try{const hdr=await hdrPromise;if(!hdr)throw Error('HDR unavailable');env=pmrem.fromEquirectangular(hdr);hdr.dispose();world.dataset.ibl='spruit-sunrise-hdr'}catch(e){console.warn('HDR unavailable',e);const room=new RoomEnvironment();env=pmrem.fromScene(room,.07);room.dispose();world.dataset.ibl='fallback'}scene.environment=env.texture;scene.environmentIntensity=.72;scene.environmentRotation.y=1.6;pmrem.dispose();}
+ async function prepareEnvironment(){await loadingYield();pmrem.compileEquirectangularShader();await startupGPU();let env;try{const hdr=await hdrPromise;await loadingYield();if(!hdr)throw Error('HDR unavailable');env=pmrem.fromEquirectangular(hdr);hdr.dispose();world.dataset.ibl='spruit-sunrise-hdr'}catch(e){console.warn('HDR unavailable',e);const room=new RoomEnvironment();env=pmrem.fromScene(room,.07);room.dispose();world.dataset.ibl='fallback'}scene.environment=env.texture;scene.environmentIntensity=.72;scene.environmentRotation.y=1.6;pmrem.dispose();await startupGPU();}
  introProgress(.22);await loadingYield();
  const composer=mobile()?null:new EffectComposer(renderer);const renderPass=new RenderPass(scene,camera);if(composer){composer.addPass(renderPass);composer.addPass(new UnrealBloomPass(new T.Vector2(innerWidth,innerHeight),.32,.52,1.25));composer.addPass(new OutputPass());}const renderFrame=(stable=false)=>{if(!renderer.getContext().isContextLost()){if(composer&&!stable)composer.render();else renderer.render(renderPass.scene,renderPass.camera);}};
  const hemi=new T.HemisphereLight(0xc3d3ff,0x50445d,.85);scene.add(hemi);const key=new T.DirectionalLight(0xffdcab,1.55);key.position.set(3.8,12,-8.2);key.target.position.set(3,1,-4);key.castShadow=!mobile();key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-15,right:15,top:15,bottom:-15,near:.1,far:50});key.shadow.normalBias=.04;key.shadow.bias=-.0002;scene.add(key,key.target);
  const rim=new T.DirectionalLight(0x7fcaff,1.5);rim.position.set(12,5,-10);scene.add(rim);
  const fill=new T.DirectionalLight(0xcfa2ff,1.05);fill.position.set(-6,7,13);scene.add(fill); const frontFill=new T.DirectionalLight(0xffe9cf,.48);frontFill.position.set(7,5,13);scene.add(frontFill);
  const loadingManager=new T.LoadingManager();loadingManager.onProgress=(_url,loaded,total)=>introProgress(.30+.25*loaded/Math.max(1,total));const loader=new T.TextureLoader(loadingManager),gltf=new GLTFLoader(loadingManager);gltf.setMeshoptDecoder(MeshoptDecoder);const media=new URL('../assets/immersive/media/',import.meta.url);
- const textureRequests=new Map();async function tex(name,color=false){const key=name+'|'+color;if(textureRequests.has(key))return textureRequests.get(key);const request=(async()=>{const t=await loader.loadAsync(new URL(name,media).href);if(mobile())limitTexture(t,lite?768:color?1280:896);if(color)t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(mobile()?2:8,renderer.capabilities.getMaxAnisotropy());return t})();textureRequests.set(key,request);return request;}
+ const textureRequests=new Map();async function tex(name,color=false){const key=name+'|'+color;if(textureRequests.has(key))return textureRequests.get(key);const request=(async()=>{const t=await loader.loadAsync(new URL(name,media).href);if(mobile()){await loadingYield();limitTexture(t,lite?768:color?1280:896);}if(color)t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Math.min(mobile()?2:8,renderer.capabilities.getMaxAnisotropy());return t})();textureRequests.set(key,request);return request;}
  function limitTexture(t,max){const im=t?.image;if(!im||!im.width||!im.height||Math.max(im.width,im.height)<=max)return;const c=document.createElement('canvas'),scale=max/Math.max(im.width,im.height);c.width=Math.max(1,Math.round(im.width*scale));c.height=Math.max(1,Math.round(im.height*scale));const g=c.getContext('2d');if(!g)return;try{g.drawImage(im,0,0,c.width,c.height);t.image=c;t.needsUpdate=true;}catch(e){console.warn('Texture resize skipped',e);}}
  function compactModel(g){if(!mobile()||!g)return;const seen=new Set();g.scene.traverse(o=>{if(o.isMesh)for(const m of Array.isArray(o.material)?o.material:[o.material])for(const t of Object.values(m))if(t?.isTexture&&!seen.has(t)){seen.add(t);limitTexture(t,lite?768:t===m.map||t===m.emissiveMap?1280:896);}});}
  introProgress(.30);
@@ -229,7 +231,7 @@ async function start(){
  const flare=glow(0xffcc87,X,.35,Z+.1,2.0,.10);
  const shaft=glow(0xffcc87,X,7.5,Z-1.5,3,.035);
  introProgress(.78);await loadingYield();
- let glassesPrefetch=null;let extension=null,endWorld=null,introReleased=false,laterStarted=false,laterFailed=false,catalogueFailed=false,endStarted=false;world.dataset.version='62';introProgress(.88);
+ let glassesPrefetch=null;let extension=null,endWorld=null,introReleased=false,laterStarted=false,laterFailed=false,catalogueFailed=false,endStarted=false;world.dataset.version='64';introProgress(.88);
  let pointer=new T.Vector2(),ps=new T.Vector2();addEventListener('pointermove',e=>pointer.set(e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1),{passive:true});
  let last=0,time=0,progress=0,raf=0,active=true,missionY=1,layout={},endY=null;
  const portalLight=createPortalLightCorridor({world,mobile});
@@ -243,15 +245,15 @@ async function start(){
  if(window.brandIntro?.skipped){composer?.dispose();renderer.dispose();world.replaceChildren();return;}root.classList.add('ready');resize();progress=clamp(scrollY/missionY);let resizeTimer;addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(resize,mobile()?180:0);},{passive:true});if('ResizeObserver'in window)new ResizeObserver(measure).observe(document.body);
  // Compile the first chapter while the critical glasses download is already in flight.
  camera.position.set(0,3.8,18.5);camera.lookAt(-1.75,2.9,-3.5);
- introMark('hero-compile-start');try{if(renderer.compileAsync)await renderer.compileAsync(scene,camera);}catch(e){console.warn('Hero precompile',e);}introMark('hero-compile-end');
+ introMark('hero-compile-start');await loadingYield();try{if(renderer.compileAsync)await renderer.compileAsync(scene,camera);}catch(e){console.warn('Hero precompile',e);}await startupGPU();introMark('hero-compile-end');
  // Warm up actual scene textures and program metadata in separate tasks instead of the first visible frame.
  introMark('hero-upload-start');
  function collectTextures(scene){const textures=new Set();scene.traverse(o=>{if(!o.material)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){if(!m)continue;for(const value of Object.values(m))if(value?.isTexture&&!value.isRenderTargetTexture)textures.add(value);for(const uniform of Object.values(m.uniforms||{}))if(uniform?.value?.isTexture&&!uniform.value.isRenderTargetTexture)textures.add(uniform.value);}});return textures;}
  const warmTextures=collectTextures(scene);
  let warmStart=performance.now();const warmYield=async()=>{await loadingYield();warmStart=performance.now();};
- await warmYield();for(const texture of warmTextures){if(window.brandIntro?.skipped)break;try{renderer.initTexture(texture);}catch(e){console.warn('Texture warmup skipped',e);}await warmYield();}
+ await warmYield();for(const texture of warmTextures){if(window.brandIntro?.skipped)break;try{renderer.initTexture(texture);}catch(e){console.warn('Texture warmup skipped',e);}await startupGPU();warmStart=performance.now();}
  for(const program of renderer.info.programs||[]){if(window.brandIntro?.skipped)break;try{program.getUniforms?.();program.getAttributes?.();}catch(e){console.warn('Shader metadata warmup skipped',e);}if(performance.now()-warmStart>4)await warmYield();}
- introMark('hero-upload-end');
+ await startupGPU();introMark('hero-upload-end');
  if(window.brandIntro?.skipped){composer?.dispose();renderer.dispose();world.replaceChildren();return;}
  await loadingYield();
  heroReady=true;
@@ -298,7 +300,7 @@ async function start(){
   if(now-lastChange<(mobile()?3500:6500))return;let next=qualityScale;if(perfWindows>=2)next=Math.max(.56,qualityScale-.12);else if(perfGood>=3)next=Math.min(1,qualityScale+.08);
   if(next!==qualityScale&&Math.abs(y-window.scrollY)<2&&(!mobile()||Math.abs(y-previousQualityY)<.5)){qualityScale=next;lastChange=now;perfWindows=perfGood=0;resize();}
  }
- function draw(now){if(!active)return;if(introReleased&&['forming','revealing'].includes(window.brandIntro?.phase)){last=now;raf=requestAnimationFrame(draw);return;}let wall=Math.min(1,Math.max(.001,(now-(last||now))/1000));last=now;time+=Math.min(wall,.07);if(renderer.getContext().isContextLost()){portalLight.hide();active=false;return;}updateNavProgress();const fastReturn=navigation.snapPending,guided=navigation.active||fastReturn,ceiling=gate();let y=navigation.step(now,ceiling);if(y>ceiling){y=ceiling;window.scrollTo({top:y,behavior:'instant'});}const waiting=Number.isFinite(ceiling)&&y>=ceiling-3&&(!extension||(!endWorld&&extension.experienceReady));if(waiting&&!laterFailed){status.textContent=locales[document.documentElement.lang.slice(0,2)]||locales.en;}status.classList.toggle('chapter-loading',waiting||laterFailed);let target=clamp(y/Math.max(1,missionY));progress=guided?target:mix(progress,target,1-Math.exp(-wall*10));if(Math.abs(progress-target)<.0008)progress=target;let p=progress;ps.lerp(pointer,1-Math.exp(-wall*3));let approach=smooth(p/.55),open=smooth((p-.17)/.40),cross=smooth((p-.50)/.40);
+ function draw(now){if(!active)return;if(introReleased&&window.brandIntro&&window.brandIntro.phase!=='done'){last=now;raf=requestAnimationFrame(draw);return;}let wall=Math.min(1,Math.max(.001,(now-(last||now))/1000));last=now;time+=Math.min(wall,.07);if(renderer.getContext().isContextLost()){portalLight.hide();active=false;return;}updateNavProgress();const fastReturn=navigation.snapPending,guided=navigation.active||fastReturn,ceiling=gate();let y=navigation.step(now,ceiling);if(y>ceiling){y=ceiling;window.scrollTo({top:y,behavior:'instant'});}const waiting=Number.isFinite(ceiling)&&y>=ceiling-3&&(!extension||(!endWorld&&extension.experienceReady));if(waiting&&!laterFailed){status.textContent=locales[document.documentElement.lang.slice(0,2)]||locales.en;}status.classList.toggle('chapter-loading',waiting||laterFailed);let target=clamp(y/Math.max(1,missionY));progress=guided?target:mix(progress,target,1-Math.exp(-wall*10));if(Math.abs(progress-target)<.0008)progress=target;let p=progress;ps.lerp(pointer,1-Math.exp(-wall*3));let approach=smooth(p/.55),open=smooth((p-.17)/.40),cross=smooth((p-.50)/.40);
  if(y<layout.gafas+layout.H*.08){
  const cx=mix(.0,X,approach)+ps.x*.19,cy=mix(3.8,3.05,approach)+ps.y*.10,cz=mix(18.5,1.8,approach)-cross*13.8;
  camera.position.set(cx,cy,cz);camera.lookAt(mix(-1.75,X,approach)+ps.x*.12,mix(2.9,3.05,approach),mix(-3.5,-8,approach)-cross*13);let fov=mobile()?65:43;if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix()}
@@ -327,7 +329,7 @@ async function start(){
  if(y>=enter||!extra.skipRender){renderFrame(!!endWorld&&y>=layout['que-hacemos']);tuneResolution(now,guided,y);}
  if(!introReleased){
   // The first hero frame is submitted; keep it visible behind the logo without rendering more frames until the intro exits.
-  introMark('hero-first-frame');introReleased=true;glassesPrefetch=loadGlassesBytes();introProgress(1);window.brandIntro?.finish(true);
+  introMark('hero-first-frame');introReleased=true;introProgress(.98);startupGPU().then(()=>{if(!window.brandIntro?.skipped&&!gl.isContextLost()){introProgress(1);window.brandIntro?.finish(true);}});
  }raf=requestAnimationFrame(draw)
  }
  raf=requestAnimationFrame(draw);document.addEventListener('visibilitychange',()=>{if(document.hidden){active=false;cancelAnimationFrame(raf)}else if(!active){active=true;last=0;raf=requestAnimationFrame(draw)}});
