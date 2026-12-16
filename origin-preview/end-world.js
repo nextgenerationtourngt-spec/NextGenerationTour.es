@@ -249,7 +249,7 @@ export async function createEndWorld({environment,renderer,mobile,limitTexture=(
   const templeStart=what, templeTravel=S((y-what)/Math.max(1,H*1.38));
   const whatMix=S((y-what+H*.12)/(H*.55)), contactMix=S((y-(contact-H*.24))/(H*.24))*(1-whatMix);
   const finalCopy=typeof document!=='undefined'?document.getElementById('final-copy'):null;
-  const textFade=S((templeTravel-.60)/.35);
+  const textFade=S((templeTravel-.38)/.28);
   // Fade mouse parallax out before Contact; both final chapters are scroll-only.
   const parallax=1-S((y-(contact-H*.35))/(H*.35));const px=(pointer?.x||0)*parallax, py=(pointer?.y||0)*parallax;
   let pos,look;
@@ -271,7 +271,8 @@ export async function createEndWorld({environment,renderer,mobile,limitTexture=(
    rightEdge.copy(anchorWorld).add(right).project(camera);leftEdge.copy(anchorWorld).sub(right).project(camera);
    const width=Math.max(1,Math.min(innerWidth*.88,Math.abs(rightEdge.x-leftEdge.x)*innerWidth*.5));
    const inView=projected.z>=-1&&projected.z<=1&&Math.abs(projected.x)<1.2&&Math.abs(projected.y)<1.2;
-   const visible=y>=what&&inView?textFade:0;
+   const visible=y>=what?textFade:0;
+   if(finalCopy.dataset.entered!==String(visible>.025))finalCopy.dataset.entered=String(visible>.025);
    setFinalStyle(finalCopy,'--final-reveal',visible.toFixed(4));
    setFinalStyle(finalCopy,'--anchor-x',`${Math.round((projected.x*.5+.5)*innerWidth*4)/4}px`);
    setFinalStyle(finalCopy,'--anchor-y',`${Math.round((.5-projected.y*.5)*innerHeight*4)/4}px`);
@@ -295,11 +296,11 @@ export async function createEndWorld({environment,renderer,mobile,limitTexture=(
   haze.visible=y<what;fogU.time.value=time;fogU.opacity.value=1-whatMix*.72;artU.blend.value=whatMix;artU.aspect.value=camera.aspect;artU.travel.value=assembly+broken;artU.pointer.value.set(px,py);artU.clock.value=time;
   const half=Math.tan(T.MathUtils.degToRad(camera.fov*.5));
   for(const {o,baseScale,u,v,depth,rot,phase,rate} of blocks){
+   o.visible=y<contact&&whatMix<.38&&(u>.82||v>.90||v<.18)&&!(contactMix>.6&&u<.98);if(!o.visible)continue;
    const x=T.MathUtils.lerp(u,.85,whatMix*.32), yy=v+Math.sin(time*rate+phase)*.012, d=depth+Math.sin((assembly+broken)*4+phase)*.55;
    const local=V((x*2-1)*half*d*camera.aspect,(yy*2-1)*half*d,-d);o.position.copy(camera.localToWorld(local));
    const sc=(1-contactMix*.48)*(1-whatMix*.28)*(mobile()?.62:1);o.scale.copy(baseScale).multiplyScalar(sc);
    o.quaternion.copy(camera.quaternion).multiply(new T.Quaternion().setFromEuler(new T.Euler(rot.x+Math.sin(time*rate+phase)*.06,rot.y+Math.sin(time*rate*.7+phase)*.11,rot.z+Math.cos(time*rate+phase)*.04)));
-   o.visible=y<contact&&whatMix<.38&&(u>.82||v>.90||v<.18)&&!(contactMix>.6&&u<.98);
   }
   material.emissiveIntensity=1.65+Math.sin(time*.6)*.19;
   return {scene,cam:camera};
