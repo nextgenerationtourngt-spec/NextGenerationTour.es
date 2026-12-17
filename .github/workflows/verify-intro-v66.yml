@@ -1,0 +1,22 @@
+name: Verify V66 native intro
+on:
+  push:
+    branches: [v66-intro-prerender]
+    paths: [tools/verify-intro-v66.py]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install --quiet playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python tools/verify-intro-v66.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v66-browser-captures
+          path: v66-test-results/
+          if-no-files-found: ignore
