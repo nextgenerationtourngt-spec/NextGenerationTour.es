@@ -4,7 +4,7 @@ function dist(x,y,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],t=T.MathUtils.clamp(((x-a
 function ring(r,n=56){return Array.from({length:n+1},(_,i)=>[r*Math.cos(i/n*TAU),r*Math.sin(i/n*TAU)])}
 function glyph(i){if(i===0)return [[[0,.30],[-.27,-.22],[.27,-.22],[0,.30]],ring(.35),[[0,-.35],[0,-.46]],[[0,.35],[0,.46]]];if(i===1)return [[[0,.39],[.24,0],[0,-.39],[-.24,0],[0,.39]],[[0,-.25],[0,.25]],[[-.34,0],[.34,0]]];return [[[0,-.35],[0,.35]],[[-.25,.12],[0,.32],[.25,.12]],[[-.24,-.12],[0,.08],[.24,-.12]],[[-.22,-.28],[0,-.1],[.22,-.28]]];}
 function gd(x,y,paths){let d=1;for(const p of paths)for(let j=1;j<p.length;j++)d=Math.min(d,dist(x,y,p[j-1],p[j]));return d;}
-export async function pillarFactory({tex,wetStone,noise,mobile}){
+export async function pillarFactory({tex,wetStone,noise,mobile,yieldFrame=()=>Promise.resolve()}){
  const TA=T.MathUtils;
  const cylinderSeg=mobile()?96:160, heightSeg=mobile()?96:180, W=cylinderSeg+1;
  const baseColor=wetStone.map, baseNormal=wetStone.normalMap, baseRough=wetStone.roughnessMap;
@@ -35,7 +35,7 @@ export async function pillarFactory({tex,wetStone,noise,mobile}){
   d=Math.min(d,star);
   return Math.max(0,1-d/.030);
  }
- for(let i=0;i<=H;i++)for(let j=0;j<=A;j++){
+ let slice=performance.now();for(let i=0;i<=H;i++){if(performance.now()-slice>4){await yieldFrame();slice=performance.now();}for(let j=0;j<=A;j++){
   const vv=i/H,uu=j/A,ang=(uu-.5)*TAU,ca=Math.cos(ang),sa=Math.sin(ang);
   const px=(uu-.5),py=(vv-.5);
   const rock=(noise(sa*7+4,ca*7+1,vv*17)-.5)*.040+(noise(sa*19,ca*19,vv*47)-.5)*.012;
@@ -52,8 +52,8 @@ export async function pillarFactory({tex,wetStone,noise,mobile}){
   uv.push(uu,vv);
   carv.push(carving*carving);
   if(i<H&&j<A){const k=i*W+j;ids.push(k,k+1,k+W,k+1,k+W+1,k+W)}
- }
- const shaftGeo=new T.BufferGeometry();shaftGeo.setAttribute('position',new T.Float32BufferAttribute(positions,3));shaftGeo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));shaftGeo.setAttribute('carving',new T.Float32BufferAttribute(carv,1));shaftGeo.setIndex(ids);shaftGeo.computeVertexNormals();
+ }}
+ await yieldFrame();const shaftGeo=new T.BufferGeometry();shaftGeo.setAttribute('position',new T.Float32BufferAttribute(positions,3));shaftGeo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));shaftGeo.setAttribute('carving',new T.Float32BufferAttribute(carv,1));shaftGeo.setIndex(ids);shaftGeo.computeVertexNormals();
  const stoneCap=new T.CylinderGeometry(.59,.63,.26,14,3,false,-Math.PI,Math.PI*2);const cp=stoneCap.attributes.position;for(let i=0;i<cp.count;i++){const x=cp.getX(i),y=cp.getY(i),z=cp.getZ(i),d=(noise(x*14+2,y*14,z*13)-.5)*.055;cp.setXYZ(i,x*(1+d),y+d,z*(1+d));}stoneCap.computeVertexNormals();
  const baseGeo=new T.CylinderGeometry(.58,.65,.30,14,3,false,-Math.PI,Math.PI*2);const bp=baseGeo.attributes.position;for(let i=0;i<bp.count;i++){const x=bp.getX(i),y=bp.getY(i),z=bp.getZ(i),d=(noise(x*11+5,y*11,z*10)-.5)*.05;bp.setXYZ(i,x*(1+d),y+d*.8,z*(1+d));}baseGeo.computeVertexNormals();
  const bandGeo=new T.CylinderGeometry(.435,.435,.048,48);const lightBandGeo=new T.CylinderGeometry(.437,.437,.012,48);
