@@ -1,8 +1,6 @@
 import {updateAudio} from './audio.js?v=57';
 import {createPortalLightCorridor} from './portal-light-corridor.js?v=57.1';
 import {installCinematicNavigation} from './cinematic-navigation.js?v=62';
-import {createExtension} from './journey-extension.js?v=62';
-import {createEndWorld} from './end-world.js?v=62';
 import {pillarFactory} from './ritual-stone.js?v=38';
 import {makeReferenceRelic} from './relic-reference.js?v=38';
 import {RGBELoader} from '../assets/immersive/vendor/loaders/RGBELoader.js';
@@ -46,7 +44,7 @@ async function start(){
  // V56: museum and glasses downloads wait until the hero is visible.
  const renderer=new T.WebGLRenderer({antialias:!lite&&!mobile(),powerPreference:lite?'low-power':'high-performance',alpha:false});
  // Keep the startup GPU queue short without gl.finish() or blocking waits.
- const gl=renderer.getContext();async function startupGPU(){if(!gl.fenceSync||gl.isContextLost()){await loadingYield();return;}let fence;try{fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);if(!fence){await loadingYield();return;}gl.flush();const started=performance.now();await loadingYield();while(!gl.isContextLost()&&performance.now()-started<1800){const state=gl.clientWaitSync(fence,0,0);if(state!==gl.TIMEOUT_EXPIRED)break;await new Promise(r=>setTimeout(r,16));}}catch(e){console.warn('Startup GPU fence',e);}finally{if(fence&&!gl.isContextLost())gl.deleteSync(fence);}await loadingYield();}
+ const gl=renderer.getContext();async function startupGPU(maxWait=1800,strict=false){if(gl.isContextLost())return false;if(!gl.fenceSync){await loadingYield();return true;}let fence,complete=false;try{fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);if(!fence){await loadingYield();return !strict;}gl.flush();const started=performance.now();await loadingYield();while(!gl.isContextLost()&&performance.now()-started<maxWait){const state=gl.clientWaitSync(fence,0,0);if(state===gl.ALREADY_SIGNALED||state===gl.CONDITION_SATISFIED){complete=true;break;}if(state===gl.WAIT_FAILED)break;await new Promise(r=>setTimeout(r,16));}}catch(e){console.warn('Startup GPU fence',e);}finally{if(fence&&!gl.isContextLost())gl.deleteSync(fence);}await loadingYield();return !gl.isContextLost()&&(complete||!strict);}
  // Mobile high-DPI budget with gradual, hysteretic adaptation. Never resize during a guided journey.
  let qualityScale=1;const qualityCap=()=>Math.min(devicePixelRatio||1,lite?.78:mobile()?1.0:1.25,Math.sqrt((lite?250000:mobile()?400000:1550000)/Math.max(1,innerWidth*innerHeight)),renderer.capabilities.maxTextureSize/Math.max(innerWidth,innerHeight));
  const currentPixelRatio=()=>Math.min(qualityCap(),Math.max(Math.min(mobile()?.55:.85,qualityCap()),qualityCap()*qualityScale));
@@ -238,7 +236,7 @@ async function start(){
  const flare=glow(0xffcc87,X,.35,Z+.1,2.0,.10);
  const shaft=glow(0xffcc87,X,7.5,Z-1.5,3,.035);
  introProgress(.78);await loadingYield();
- let glassesPrefetch=null;let extension=null,endWorld=null,introReleased=false,laterStarted=false,laterFailed=false,catalogueFailed=false,endStarted=false;world.dataset.version='65';introProgress(.88);
+ let glassesPrefetch=null;let extension=null,endWorld=null,introReleased=false,laterStarted=false,laterFailed=false,catalogueFailed=false,endStarted=false;world.dataset.version='66';introProgress(.88);
  let pointer=new T.Vector2(),ps=new T.Vector2();addEventListener('pointermove',e=>pointer.set(e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1),{passive:true});
  let last=0,time=0,progress=0,raf=0,active=true,missionY=1,layout={},endY=null;
  const portalLight=createPortalLightCorridor({world,mobile});
@@ -274,6 +272,7 @@ async function start(){
  async function prepareEnd(){
   if(endStarted||renderer.getContext().isContextLost()||window.brandIntro?.skipped)return;endStarted=true;
   try{
+   const {createEndWorld}=await import('./end-world.js?v=62');
    const end=await createEndWorld({environment:scene.environment,renderer,mobile,limitTexture,compactModel,onProgress:p=>{endProgress=Math.max(endProgress,.85*p);}});endProgress=.90;
    const snapshots=mobile()?[layout.construccion,layout.fragmentacion+(layout.contact-layout.fragmentacion)*.35,layout.contact,layout['que-hacemos']+layout.H*1.1]:[layout.construccion,layout.construccion+(layout.empresas-layout.construccion)*.55,layout.empresas,layout.fragmentacion+(layout.contact-layout.fragmentacion)*.35,layout.contact,layout['que-hacemos']+layout.H*1.1];
    await extensionWarmDone;await prewarmViews(snapshots.map(y=>({scene:end.scene,cam:end.camera,prepare:()=>end.update({y,time:0,enter:layout.construccion,companies:layout.empresas,fragment:layout.fragmentacion,contact:layout.contact,what:layout['que-hacemos'],pointer:null,warmup:true})})));
@@ -287,6 +286,7 @@ async function start(){
    const museumBase=new Image();museumBase.fetchPriority='low';museumBase.src=new URL('../assets/immersive/media/museum-scenes/optimized/base.webp?v=38',import.meta.url).href;
    const bytes=await (glassesPrefetch||loadGlassesBytes());const glasses=bytes?await gltf.parseAsync(bytes,media.href):await gltf.loadAsync(glassesURL);
    galleryProgress=.72;compactModel(glasses);await loadingYield();
+   const {createExtension}=await import('./journey-extension.js?v=62');
    const ext=await createExtension({renderer,environment:scene.environment,stoneTex:col,normalTex:norm,mobile,world,glassesScene:glasses.scene,portalParticleMaterials:{passage:passageDust.material,dust:dust.material}});
    galleryProgress=.83;ext.setNavigation((target,kind)=>navigation.goTo(target,kind));
    // Only critical gallery media and the glasses shader are required for entry.
@@ -298,7 +298,7 @@ async function start(){
  // Never gate inside the black-hole fade. Keep the preceding scene visible.
  function gate(){if(!extension)return Math.max(0,layout.umbral-layout.H*.65-2);if(!extension.experienceReady)return Math.max(0,layout.construccion-layout.H*.78);return !endWorld?Math.max(0,layout.construccion-layout.H*.18):Infinity;}
  // Download bytes during startup, but do not decode models or compile other scenes while the logo forms.
- function afterIntro(){introMark('intro-finished');setTimeout(()=>{if(!window.brandIntro?.skipped){introMark('catalogue-build-start');glassesPrefetch=glassesPrefetch||loadGlassesBytes();prepareLater();prepareEnd();}},0);}
+ function afterIntro(){introMark('intro-finished');setTimeout(()=>{if(!window.brandIntro?.skipped){introMark('catalogue-build-start');glassesPrefetch=glassesPrefetch||loadGlassesBytes();prepareLater().finally(()=>{if(!window.brandIntro?.skipped)prepareEnd();});}},0);}
  if(!window.brandIntro||window.brandIntro.phase==='done')afterIntro();else window.addEventListener('ngt-intro-ready',afterIntro,{once:true});
  let perfSum=0,perfFrames=0,perfWindows=0,perfGood=0,lastSample=0,lastChange=0,lastQualityY=0;
  function tuneResolution(now,guided,y){const delta=lastSample?now-lastSample:0;lastSample=now;const previousQualityY=lastQualityY;lastQualityY=y;
@@ -336,7 +336,7 @@ async function start(){
  if(y>=enter||!extra.skipRender){renderFrame(!!endWorld&&y>=layout['que-hacemos']);tuneResolution(now,guided,y);}
  if(!introReleased){
   // The first hero frame is submitted; keep it visible behind the logo without rendering more frames until the intro exits.
-  introMark('hero-first-frame');introReleased=true;introProgress(.98);startupGPU().then(()=>{if(!window.brandIntro?.skipped&&!gl.isContextLost()){introProgress(1);window.brandIntro?.finish(true);}});
+  introMark('hero-first-frame');introReleased=true;introProgress(.98);startupGPU(12000,true).then(ok=>{if(window.brandIntro?.skipped||gl.isContextLost())return;if(!ok){fallback('Initial GPU frame timed out');return;}introMark('hero-first-frame-ready');introProgress(1);window.brandIntro?.finish(true);});
  }raf=requestAnimationFrame(draw)
  }
  raf=requestAnimationFrame(draw);document.addEventListener('visibilitychange',()=>{if(document.hidden){active=false;cancelAnimationFrame(raf)}else if(!active){active=true;last=0;raf=requestAnimationFrame(draw)}});
