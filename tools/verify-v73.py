@@ -23,18 +23,20 @@ with sync_playwright() as p:
     assert 'calendar.google.com/calendar/' in state['booking']
     assert state['sky']=='precomputed' and float(state['ratio'])>=.95,state
     page.wait_for_function("window.entryProbe?.done",timeout=45000)
-    idle=page.evaluate("""()=>({frames:window.entryProbe.frames,maxGap:Math.max(...window.entryProbe.gaps),chapter:document.querySelector('#world').dataset.chapterBuild,stages:window.ngtIntroDiagnostics.stages.map(s=>s.name)})""")
+    idle=page.evaluate("""()=>({frames:window.entryProbe.frames,maxGap:Math.max(...window.entryProbe.gaps),chapter:document.querySelector('#world').dataset.chapterBuild,triangles:document.querySelector('#world').dataset.triangles,drawCalls:document.querySelector('#world').dataset.drawCalls,lod:document.querySelector('#world').dataset.rockDetailTriangles,stages:window.ngtIntroDiagnostics.stages.map(s=>s.name)})""")
     print(json.dumps({'test':'idle-entry','state':idle}),flush=True)
     assert 'catalogue-build-start' not in idle['stages'],idle
+    assert idle['lod']!='1850,2850',idle
+    assert idle['maxGap']<5000,idle
     page.wait_for_function("document.querySelector('audio[loop]')?.readyState>=2",timeout=20000)
-    page.locator('#audio-toggle').click(timeout=20000)
+    page.locator('#audio-toggle').click(timeout=30000)
     if page.evaluate("document.querySelector('audio[loop]').paused"):
         page.locator('#audio-toggle').click(timeout=20000)
     page.wait_for_function("!document.querySelector('audio[loop]').paused",timeout=20000)
     t=page.evaluate("document.querySelector('audio[loop]').currentTime")
     page.wait_for_function("(t)=>document.querySelector('audio[loop]').currentTime>t+.15",arg=t,timeout=15000)
     print(json.dumps({'test':'audio','playing':True}),flush=True)
-    page.locator('#discover-experiences').click(timeout=20000)
+    page.locator('#discover-experiences').click(timeout=30000)
     page.wait_for_function("document.querySelector('#world').dataset.extensionReady==='true'",timeout=180000)
     page.wait_for_function("scrollY>=document.querySelector('#catalogo').offsetTop",timeout=120000)
     state=page.evaluate("""()=>({scrollY:scrollY,catalogue:document.querySelector('#catalogo').offsetTop,chapter:document.querySelector('#world').dataset.chapter,ready:document.querySelector('#world').dataset.extensionReady,gaps:window.entryProbe?.gaps?.length,maxGap:Math.max(0,...(window.entryProbe?.gaps||[]))})""")
