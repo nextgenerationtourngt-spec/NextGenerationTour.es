@@ -10,8 +10,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python -m pip install --quiet pillow numpy
-      - run: python tools/render-intro-v66.py
+      - run: python -m pip install --quiet pillow numpy imageio-ffmpeg
+      - run: |
+          mkdir -p /tmp/ngt-encoder
+          ln -s "$(python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')" /tmp/ngt-encoder/ffmpeg
+          PATH=/tmp/ngt-encoder:$PATH python tools/render-intro-v66.py
       - run: |
           git config user.name "NGT asset builder"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
