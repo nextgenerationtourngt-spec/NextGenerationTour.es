@@ -25,7 +25,7 @@ with sync_playwright() as p:
         page.goto(base+'/v67-intro-test.html?motion=1',wait_until='domcontentloaded')
         page.wait_for_function("document.querySelector('#brand-intro')?.dataset.videoFrame==='ready'",timeout=15000)
         page.wait_for_function("document.querySelector('video')?.currentTime>0.7",timeout=10000)
-        stats=page.evaluate("""()=>{const v=document.querySelector('video');return {file:v.currentSrc.split('/').pop(),w:v.videoWidth,h:v.videoHeight,duration:v.duration,time:v.currentTime,paused:v.paused,logo:Number(getComputedStyle(document.querySelector('.v67-logo')).opacity),quality:v.getVideoPlaybackQuality?.().totalVideoFrames}}""")
+        stats=page.evaluate("""()=>{const v=document.querySelector('video');return {file:v.currentSrc.split('/').pop(),w:v.videoWidth,h:v.videoHeight,duration:v.duration,time:v.currentTime,paused:v.paused,logo:Number(getComputedStyle(document.querySelector('.v66-logo')).opacity),quality:v.getVideoPlaybackQuality?.().totalVideoFrames}}""")
         assert stats['w']==(960 if name=='desktop' else 480),stats
         assert stats['duration']>=17.9 and not stats['paused'] and stats['logo']==0,stats
         assert page.evaluate("""()=>{const v=document.querySelector('video'),r=v.getBoundingClientRect();return Math.abs(r.width-innerWidth)<2&&Math.abs(r.height-innerHeight)<2&&getComputedStyle(v).objectFit==='cover'}""")
@@ -34,11 +34,11 @@ with sync_playwright() as p:
         # Ensure the video survives a full loop, including startup-like CPU bursts.
         page.evaluate("""()=>{let n=0;const timer=setInterval(()=>{const until=performance.now()+35;while(performance.now()<until){}if(++n>=24)clearInterval(timer)},200)}""")
         page.wait_for_timeout(18500)
-        before=page.evaluate("""()=>{const v=window.__v67video,q=v.getVideoPlaybackQuality();return {time:v.currentTime,paused:v.paused,total:q.totalVideoFrames,dropped:q.droppedVideoFrames,logo:Number(getComputedStyle(document.querySelector('.v67-logo')).opacity),phase:window.brandIntro.phase}}""")
+        before=page.evaluate("""()=>{const v=window.__v67video,q=v.getVideoPlaybackQuality();return {time:v.currentTime,paused:v.paused,total:q.totalVideoFrames,dropped:q.droppedVideoFrames,logo:Number(getComputedStyle(document.querySelector('.v66-logo')).opacity),phase:window.brandIntro.phase}}""")
         assert before['phase']=='loading' and not before['paused'] and before['total']>=120 and before['logo']==0,before
         page.evaluate("window.brandIntro.finish(true)")
         page.wait_for_timeout(1350)
-        assert page.evaluate("Number(getComputedStyle(document.querySelector('.v67-logo')).opacity)")>.9
+        assert page.evaluate("Number(getComputedStyle(document.querySelector('.v66-logo')).opacity)")>.9
         page.screenshot(path=str(results/(name+'-logo.png')))
         page.wait_for_function("window.brandIntro.phase==='done'",timeout=6000)
         assert page.evaluate("document.querySelector('#brand-intro').hidden")
@@ -51,7 +51,7 @@ with sync_playwright() as p:
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.on('console',lambda m:console_errors.append(m.text) if m.type=='error' else None)
     page.route('**/*',lambda route:route.continue_() if route.request.url.startswith(base) or route.request.url.startswith('data:') else route.abort())
-    page.add_init_script("""document.addEventListener('ngt-intro-ready',()=>{const v=window.__captureIntroVideo; if(v){const q=v.getVideoPlaybackQuality();window.__introVideoStats={total:q.totalVideoFrames,dropped:q.droppedVideoFrames,mediaTime:v.currentTime};}});new MutationObserver(()=>{const v=document.querySelector('#brand-intro video');if(v&&!window.__captureIntroVideo){window.__captureIntroVideo=v;v.addEventListener('pause',()=>{const q=v.getVideoPlaybackQuality();window.__introVideoStats={total:q.totalVideoFrames,dropped:q.droppedVideoFrames,mediaTime:v.currentTime};});}}).observe(document,{subtree:true,childList:true});""")
+    page.add_init_script("""window.addEventListener('ngt-intro-ready',()=>{const v=window.__captureIntroVideo; if(v&&!window.__introVideoStats){const q=v.getVideoPlaybackQuality();window.__introVideoStats={total:q.totalVideoFrames,dropped:q.droppedVideoFrames,mediaTime:v.currentTime};}});new MutationObserver(()=>{const v=document.querySelector('#brand-intro video');if(v&&!window.__captureIntroVideo){window.__captureIntroVideo=v;v.addEventListener('pause',()=>{const q=v.getVideoPlaybackQuality();window.__introVideoStats={total:q.totalVideoFrames,dropped:q.droppedVideoFrames,mediaTime:v.currentTime};});}}).observe(document,{subtree:true,childList:true});""")
     page.goto(base+'/?v=67&motion=1&introdebug=1',wait_until='domcontentloaded',timeout=60000)
     page.wait_for_function("window.brandIntro?.phase==='done'",timeout=180000)
     state=page.evaluate("""()=>({result:document.querySelector('#brand-intro').dataset.result,version:document.querySelector('#world').dataset.version,state:document.querySelector('#world').dataset.state,videoStats:window.__introVideoStats,diagnostics:window.ngtIntroDiagnostics,ready:document.documentElement.classList.contains('ready')})""")
