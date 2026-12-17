@@ -53,7 +53,7 @@ async function start(){
  introProgress(.22);await loadingYield();
  // Keep the warmed direct rendering path: no delayed allocation/compilation of bloom passes.
  const composer=null;const renderPass={scene,camera};const renderFrame=()=>{if(!renderer.getContext().isContextLost())renderer.render(renderPass.scene,renderPass.camera);};
- const hemi=new T.HemisphereLight(0xc3d3ff,0x50445d,.85);scene.add(hemi);const key=new T.DirectionalLight(0xffdcab,1.55);key.position.set(3.8,12,-8.2);key.target.position.set(3,1,-4);key.castShadow=!mobile();key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-15,right:15,top:15,bottom:-15,near:.1,far:50});key.shadow.normalBias=.04;key.shadow.bias=-.0002;scene.add(key,key.target);
+ const hemi=new T.HemisphereLight(0xc3d3ff,0x50445d,.85);scene.add(hemi);const key=new T.DirectionalLight(0xffdcab,1.55);key.position.set(3.8,12,-8.2);key.target.position.set(3,1,-4);key.castShadow=!mobile();key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-15,right:15,top:15,bottom:-15,near:.1,far:50});key.shadow.normalBias=.04;key.shadow.bias=-.0002;key.shadow.autoUpdate=false;key.shadow.needsUpdate=true;scene.add(key,key.target);
  const rim=new T.DirectionalLight(0x7fcaff,1.5);rim.position.set(12,5,-10);scene.add(rim);
  const fill=new T.DirectionalLight(0xcfa2ff,1.05);fill.position.set(-6,7,13);scene.add(fill); const frontFill=new T.DirectionalLight(0xffe9cf,.48);frontFill.position.set(7,5,13);scene.add(frontFill);
  const loadingManager=new T.LoadingManager();loadingManager.onProgress=(_url,loaded,total)=>introProgress(.30+.25*loaded/Math.max(1,total));const loader=new T.TextureLoader(loadingManager),gltf=new GLTFLoader(loadingManager);gltf.setMeshoptDecoder(MeshoptDecoder);const media=new URL('../assets/immersive/media/',import.meta.url);
@@ -235,7 +235,7 @@ async function start(){
  introProgress(.78);await loadingYield();
  let glassesPrefetch=null;let extension=null,endWorld=null,introReleased=false,laterStarted=false,laterFailed=false,catalogueFailed=false,endStarted=false;world.dataset.version='70';introProgress(.88);
  let pointer=new T.Vector2(),ps=new T.Vector2();addEventListener('pointermove',e=>pointer.set(e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1),{passive:true});
- let last=0,time=0,progress=0,raf=0,active=true,missionY=1,layout={},endY=null;
+ let last=0,time=0,progress=0,raf=0,active=true,missionY=1,layout={},endY=null,lastShadowProgress=-1,lastShadowAt=0;
  const portalLight=createPortalLightCorridor({world,mobile});
  const sectionIds=['origen','mision','umbral','gafas','catalogo','experiencia','construccion','empresas','fragmentacion','contact','que-hacemos'];
  const sectionNodes=sectionIds.map(id=>document.getElementById(id));
@@ -281,7 +281,7 @@ async function start(){
   if(laterStarted||renderer.getContext().isContextLost()||window.brandIntro?.skipped)return;laterStarted=true;
   try{
    const museumBase=new Image();museumBase.fetchPriority='low';museumBase.src=new URL('../assets/immersive/media/museum-scenes/optimized/base.webp?v=38',import.meta.url).href;
-   const bytes=await (glassesPrefetch||loadGlassesBytes());const glasses=bytes?await gltf.parseAsync(bytes,media.href):await gltf.loadAsync(glassesURL);
+   const bytes=await (glassesPrefetch||loadGlassesBytes());await loadingYield();const glasses=bytes?await startupWork(()=>gltf.parseAsync(bytes,media.href)):await gltf.loadAsync(glassesURL);
    galleryProgress=.72;await compactHeroModel(glasses);await loadingYield();
    const {createExtension}=await import('./journey-extension-v70.js');
    const ext=await createExtension({renderer,environment:scene.environment,stoneTex:col,normalTex:norm,mobile,world,glassesScene:glasses.scene,portalParticleMaterials:{passage:passageDust.material,dust:dust.material},yieldFrame:loadingYield});
@@ -336,6 +336,8 @@ async function start(){
  if(y>=enter&&endWorld){endY=endY===null||guided||Math.abs(y-endY)>layout.H*1.7?y:mix(endY,y,1-Math.exp(-wall*(mobile()?12:16)));if(Math.abs(y-endY)<.5)endY=y;view=endWorld.update({y:endY,time,enter,companies,fragment:layout.fragmentacion,contact:layout.contact,what:layout['que-hacemos'],pointer:ps});world.dataset.chapter=y<companies?'construccion':y<layout.contact?'empresas':y<layout['que-hacemos']?'contacto':'que-hacemos';css('--shade',0);world.dataset.wallAssembly=endWorld.scene.userData.assembly.toFixed(3);world.dataset.wallFragment=endWorld.scene.userData.fragmentation.toFixed(3);}else endY=null;
  if(introReleased)updateAudio(y,layout,y>=enter&&endWorld?endWorld.scene.userData.fragmentation:0,fastReturn);
  renderPass.scene=view.scene||scene;renderPass.camera=view.cam||camera;
+ // The sun and most shadow casters are static. Refresh shadows only when the portal changes visibly.
+ if(!mobile()&&renderPass.scene===scene&&(lastShadowProgress<0||(now-lastShadowAt>180&&Math.abs(p-lastShadowProgress)>.025))){key.shadow.needsUpdate=true;lastShadowProgress=p;lastShadowAt=now;}
  if(y>=enter||!extra.skipRender){if(!introReleased)introMark('hero-render-start');renderFrame(!introReleased||!!endWorld&&y>=layout['que-hacemos']);if(!introReleased)introMark('hero-render-end');tuneResolution(now,guided,y);}
  if(!introReleased){
   // The first hero frame is submitted; keep it visible behind the logo without rendering more frames until the intro exits.
