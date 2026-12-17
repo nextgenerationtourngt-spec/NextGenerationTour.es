@@ -12,13 +12,13 @@ base='http://127.0.0.1:'+str(server.server_port)
 with sync_playwright() as p:
     browser=p.chromium.launch(args=['--no-sandbox','--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required'])
     page=browser.new_page(viewport={'width':1024,'height':768},device_scale_factor=1)
-    errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+    errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.on('console',lambda m: print('browser:',m.text,flush=True) if m.type in ['error','warning'] else None)
     page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base) or r.request.url.startswith('data:') else r.abort())
     page.add_init_script("""window.addEventListener('ngt-intro-ready',()=>{window.entryProbe={start:performance.now(),gaps:[],frames:0};let last=performance.now();function frame(t){const p=window.entryProbe;p.gaps.push(t-last);p.frames++;last=t;if(t-p.start<12000)requestAnimationFrame(frame);else p.done=true;}requestAnimationFrame(frame);});""")
     page.goto(base+'/?v=73&motion=1&introdebug=1',wait_until='domcontentloaded',timeout=60000)
     page.wait_for_function("window.brandIntro?.phase==='done'",timeout=180000)
-    state=page.evaluate("""()=>({version:document.querySelector('#world').dataset.version,result:document.querySelector('#brand-intro').dataset.result,ready:document.documentElement.classList.contains('ready'),cta: getComputedStyle(document.querySelector('#discover-experiences')).backgroundImage,booking:document.querySelector('.ngt-booking-link').href,sky:document.querySelector('#world').dataset.sky,ratio:document.querySelector('#world').dataset.pixelRatio})""")
-    print(json.dumps({'test':'entry','state':state}),flush=True)
+    state=page.evaluate("""()=>({version:document.querySelector('#world').dataset.version,error:document.querySelector('#world').dataset.error,result:document.querySelector('#brand-intro').dataset.result,ready:document.documentElement.classList.contains('ready'),cta: getComputedStyle(document.querySelector('#discover-experiences')).backgroundImage,booking:document.querySelector('.ngt-booking-link').href,sky:document.querySelector('#world').dataset.sky,ratio:document.querySelector('#world').dataset.pixelRatio})""")
+    print(json.dumps({'test':'entry','state':state,'errors':errors}),flush=True)
     assert state['version']=='73' and state['result']=='rendered' and state['ready'] and 'gradient' in state['cta'],state
     assert 'calendar.google.com/calendar/' in state['booking']
     assert state['sky']=='precomputed' and float(state['ratio'])>=.95,state
