@@ -1,0 +1,5 @@
+/* V75: retain native drawing-buffer sharpness and readable left copy without crushing islands. */
+html.ready .shade {background:linear-gradient(90deg,rgba(5,10,17,.49),rgba(5,10,17,.32) 21%,rgba(5,10,17,.09) 39%,transparent 58%),radial-gradient(ellipse at 65% 45%,transparent 55%,#05081020 100%);}
+html.ready #world>canvas {filter:none;image-rendering:auto;}
+html.intro-reveal #world>canvas {animation:none;transform:none;}
+@media(max-width:850px){html.ready .shade{background:linear-gradient(0deg,#050a11e8,#050a1188 31%,transparent 72%);}}
