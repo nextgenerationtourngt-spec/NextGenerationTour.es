@@ -1,0 +1,38 @@
+name: V75 HD quality and asset verification
+on:
+  push:
+    branches: [v75-hd-performance]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          for f in origin-preview/*v75.js; do node --input-type=module --check < "$f" || exit 1; done
+          npm install -g @gltf-transform/cli@4
+      - run: python tools/optimize-assets-v75.py
+      - run: python -m pip install --quiet playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python tools/verify-v75.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v75-quality-evidence
+          path: artifacts/
+      - name: Commit validated assets to preview branch
+        if: success()
+        run: |
+          git config user.name "NGT asset builder"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add origin-preview/asset-manifest-v75.json assets/immersive/media/optimized-v75/
+          if ! git diff --cached --quiet; then
+            git commit -m "V75: validated smaller GLBs with original node and material names"
+            git push origin HEAD:v75-hd-performance
+          fi
