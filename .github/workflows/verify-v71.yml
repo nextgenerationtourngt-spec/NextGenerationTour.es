@@ -1,0 +1,16 @@
+name: Verify V71 navigation
+on:
+  push:
+    branches: [v71-navegacion-estable]
+    paths: [tools/verify-v71.py]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install --quiet playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python tools/verify-v71.py
