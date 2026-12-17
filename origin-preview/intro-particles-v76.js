@@ -1,6 +1,5 @@
 /* NGT V76 — an actual spiral galaxy resolves into the official mark. One Canvas 2D, no extra WebGL context. */
 function createIntroParticles(canvas,notify,reduced=false){
-  'use strict';
   const ctx=canvas.getContext('2d',{alpha:true});if(!ctx)throw Error('Canvas 2D unavailable');
   const TAU=Math.PI*2,clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t;
   let seed=0x2ca6de81;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -76,7 +75,7 @@ function createIntroParticles(canvas,notify,reduced=false){
         ctx.globalAlpha=opacity*.92;for(const p of targets){if(!p.glow)continue;const f=ease((age/2.25-p.delay)/(1-p.delay)),[ax,ay]=armPoint(p.arm,p.r*compress*(1-.20*f),p.spread,clock*.045/(p.r+.35)+f*.45),x=mix(cx+(ax*cos-ay*sin)*size*.53,cx+p.x*lw,f),y=mix(cy+(ax*sin+ay*cos)*size*.53,cy+p.y*lh,f),s=4+p.sz*3;ctx.drawImage(sprites[p.k],x-s/2,y-s/2,s,s);}
       }
     }
-    if(logo){ctx.globalCompositeOperation='source-over';ctx.globalAlpha=fade*(reduced?1:ease((age-1.24)/1.01));ctx.drawImage(logo,cx-lw/2,cy-lh/2,lw,lh);if(!painted){painted=true;notify('painted-logo');}}
+    if(logo){ctx.globalCompositeOperation='source-over';ctx.globalAlpha=fade*(reduced?1:ease((age-1.24)/1.01));ctx.drawImage(logo,cx-lw/2,cy-lh/2,lw,lh);if(!painted&&ctx.globalAlpha>.05){painted=true;notify('painted-logo');}}
     ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
     if(exit>=1){done=true;notify('done');return;}schedule();
   }
