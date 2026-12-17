@@ -9,34 +9,34 @@
  const whenPainted=new Promise(r=>resolvePaint=r);
  const releasePaint=()=>{if(!painted){painted=true;resolvePaint();}};
  const canvas=document.getElementById('brand-intro-canvas');if(canvas)canvas.remove();
- root.classList.add('intro-running');overlay.dataset.introEngine='cosmic-v67';
+ root.classList.add('intro-running');overlay.dataset.introEngine='cosmic-v68';
  const style=document.createElement('style');
  style.textContent=[
  '#brand-intro{background:radial-gradient(ellipse at 25% 35%,#321b4b,transparent 68%),radial-gradient(ellipse at 80% 65%,#123b59,transparent 70%),#050714;overflow:hidden;}',
- '#brand-intro .v66-stage{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;pointer-events:none;}',
- '#brand-intro .v66-film{position:absolute;inset:0;overflow:hidden;}',
- '#brand-intro .v66-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .35s ease;pointer-events:none;}',
- '#brand-intro .v66-film.has-frame .v66-video{opacity:1;}',
- '#brand-intro .v66-poster{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;opacity:1;transition:opacity .35s ease;pointer-events:none;}',
- '#brand-intro .v66-film.has-frame .v66-poster{opacity:0;}',
- '#brand-intro .v66-logo{position:absolute;left:50%;top:50%;width:min(62vw,62svh,560px);max-height:44svh;object-fit:contain;transform:translate(-50%,-50%) scale(.98);opacity:0;transition:opacity 1.15s ease,transform 1.15s cubic-bezier(.2,.65,.2,1);pointer-events:none;}',
- '#brand-intro .v66-word{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:500 clamp(42px,14vw,130px)/1 Georgia,serif;color:#93DDED;letter-spacing:.12em;opacity:0;transition:opacity .85s ease;}',
- '#brand-intro .v66-stage.is-forming .v66-film{opacity:0;transition:opacity 1.6s ease;}',
- '#brand-intro .v66-stage.is-forming .v66-logo{transform:translate(-50%,-50%) scale(1);opacity:1;}',
- '#brand-intro .v66-stage.is-forming .v66-word{opacity:1;}',
- '#brand-intro .v66-stage.is-exiting .v66-logo,#brand-intro .v66-stage.is-exiting .v66-word{opacity:0;transition:opacity .85s ease;}',
- '#brand-intro .v66-stage.reduced .v66-film,#brand-intro .v66-stage.reduced .v66-logo,#brand-intro .v66-stage.reduced .v66-word{transition:none;}',
+ ' #brand-intro .v68-stage{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:grid;place-items:center;overflow:hidden;pointer-events:none;}',
+ '#brand-intro .v68-film{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;overflow:hidden;}',
+ '#brand-intro .v68-video{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover!important;max-width:none!important;max-height:none!important;display:block;opacity:0;transition:opacity .35s ease;pointer-events:none;}',
+ '#brand-intro .v68-film.has-frame .v68-video{opacity:1;}',
+ '#brand-intro .v68-poster{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;opacity:1;transition:opacity .35s ease;pointer-events:none;}',
+ '#brand-intro .v68-film.has-frame .v68-poster{opacity:0;}',
+ '#brand-intro .v68-logo{position:absolute;left:50%;top:50%;width:min(62vw,62svh,560px);max-height:44svh;object-fit:contain;transform:translate(-50%,-50%) scale(.98);opacity:0;transition:opacity 1.15s ease,transform 1.15s cubic-bezier(.2,.65,.2,1);pointer-events:none;}',
+ '#brand-intro .v68-word{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:500 clamp(42px,14vw,130px)/1 Georgia,serif;color:#93DDED;letter-spacing:.12em;opacity:0;transition:opacity .85s ease;}',
+ '#brand-intro .v68-stage.is-forming .v68-film{opacity:.38;transition:opacity 1.6s ease;}',
+ '#brand-intro .v68-stage.is-forming .v68-logo{transform:translate(-50%,-50%) scale(1);opacity:1;}',
+ '#brand-intro .v68-stage.is-forming .v68-word{opacity:1;}',
+ '#brand-intro .v68-stage.is-exiting .v68-logo,#brand-intro .v68-stage.is-exiting .v68-word{opacity:0;transition:opacity .85s ease;}',
+ '#brand-intro .v68-stage.reduced .v68-film,#brand-intro .v68-stage.reduced .v68-logo,#brand-intro .v68-stage.reduced .v68-word{transition:none;}',
  '#brand-intro #intro-continue{z-index:2;}'
  ].join('\n');document.head.append(style);
  const make=(tag,cls,parent)=>{const el=document.createElement(tag);el.className=cls;parent.append(el);return el;};
- const stage=document.createElement('div');stage.className='v66-stage'+(reduced?' reduced':'');stage.setAttribute('aria-hidden','true');overlay.insertBefore(stage,skip);
- const film=make('div','v66-film',stage);
+ const stage=document.createElement('div');stage.className='v68-stage'+(reduced?' reduced':'');stage.setAttribute('aria-hidden','true');overlay.insertBefore(stage,skip);
+ const film=make('div','v68-film',stage);
  // Lightweight static poster is visible immediately, only until the first decoded frame.
- const poster=make('img','v66-poster',film);poster.alt='';
+ const poster=make('img','v68-poster',film);poster.alt='';
  const mediaVariant=mobile?'mobile':'desktop';
- poster.src=new URL('./intro-v67-'+mediaVariant+'.webp?v=67',base).href;
- const video=make('video','v66-video',film);video.muted=true;video.defaultMuted=true;video.playsInline=true;video.loop=true;video.autoplay=!reduced;video.preload='auto';video.setAttribute('muted','');video.setAttribute('playsinline','');video.disablePictureInPicture=true;video.disableRemotePlayback=true;
- const logo=make('img','v66-logo',stage);logo.alt='';logo.decoding='async';logo.fetchPriority='high';let logoReady=false,logoFailed=false,usedBackup=false;
+ poster.src=new URL('./intro-v68-'+mediaVariant+'.webp?v=68',base).href;
+ const video=make('video','v68-video',film);video.muted=true;video.defaultMuted=true;video.playsInline=true;video.loop=true;video.autoplay=!reduced;video.preload='auto';video.setAttribute('muted','');video.setAttribute('playsinline','');video.disablePictureInPicture=true;video.disableRemotePlayback=true;
+ const logo=make('img','v68-logo',stage);logo.alt='';logo.decoding='async';logo.fetchPriority='high';let logoReady=false,logoFailed=false,usedBackup=false;
  const showFrame=()=>{if(done)return;film.classList.add('has-frame');overlay.dataset.videoFrame='ready';if(!firstAt)firstAt=performance.now();releasePaint();};
  const play=()=>{if(done||reduced||playing||document.hidden)return;const p=video.play();if(p&&p.catch)p.catch(()=>{overlay.dataset.videoPlayback='blocked';});};
  video.addEventListener('loadeddata',()=>{if(!video.requestVideoFrameCallback||video.paused)showFrame();});
@@ -46,10 +46,10 @@
  video.addEventListener('error',()=>{overlay.dataset.videoPlayback='fallback';film.classList.remove('has-frame');releasePaint();});
  function retry(){if(!done&&!ready)play();}
  document.addEventListener('pointerdown',retry,{passive:true});document.addEventListener('visibilitychange',retry);
- if(!reduced){video.src=new URL('./intro-v67-'+mediaVariant+'.mp4?v=67',base).href;play();}
+ if(!reduced){video.src=new URL('./intro-v68-'+mediaVariant+'.mp4?v=68',base).href;play();}
  else {film.style.display='none';releasePaint();}
- function setLogoFallback(){if(logoFailed)return;logoFailed=true;logo.hidden=true;const word=make('span','v66-word',stage);word.textContent='NGT';logoReady=true;if(ready)complete();}
- logo.onload=()=>{logoReady=true;if(ready)complete();};
+ function setLogoFallback(){if(logoFailed)return;logoFailed=true;logo.hidden=true;const word=make('span','v68-word',stage);word.textContent='NGT';logoReady=true;if(ready)complete();}
+ logo.onload=async()=>{try{await logo.decode?.();}catch{}logoReady=true;if(ready)complete();};
  logo.onerror=()=>{if(!usedBackup){usedBackup=true;logo.src='/assets/LogoWeb.png';}else setLogoFallback();};
  logo.src=new URL('./intro-logo.webp?v=35',base).href;
  paintTimer=setTimeout(releasePaint,1400);
@@ -66,7 +66,7 @@
    exitTimer=setTimeout(()=>{
     if(done)return;phase='revealing';root.classList.add('intro-reveal');overlay.classList.add('intro-dissolving');stage.classList.add('is-exiting');
     // Pause only after the film is invisible; never freeze during formation.
-    video.pause();exitTimer=setTimeout(end,reduced?280:1250);
+    exitTimer=setTimeout(end,reduced?280:1250);
    },reduced?250:1750);
   },wait);
  }
