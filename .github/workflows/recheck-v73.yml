@@ -1,0 +1,16 @@
+name: Recheck V73 browser
+on:
+  push:
+    branches: [v73-quality-flow]
+    paths: [tools/verify-v73.py]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install --quiet playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python tools/verify-v73.py
