@@ -1,0 +1,41 @@
+name: V76 galaxy logo and integrated website verification
+on:
+  push:
+    branches: [v76-galactic-logo]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  intro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          for f in origin-preview/*v76.js; do node --input-type=module --check < "$f" || exit 1; done
+      - run: python -m pip install --quiet playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python tools/verify-galaxy-v76.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v76-galaxy-screenshots
+          path: artifacts/
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install -g @gltf-transform/cli@4
+      - run: python tools/optimize-assets-v75.py
+      - run: python -m pip install --quiet playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python tools/verify-v76.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v76-integrated-evidence
+          path: artifacts/

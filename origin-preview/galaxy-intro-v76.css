@@ -1,0 +1,5 @@
+/* V76 galaxy-only intro. No animated rings or decorative circular overlays. */
+#brand-intro[data-intro-engine="galaxy-v76"]{background:radial-gradient(ellipse at 45% 43%,#101127 0%,#080b1b 41%,#03050d 77%);isolation:isolate;}
+#brand-intro[data-intro-engine="galaxy-v76"] #brand-intro-canvas{width:100%;height:100%;display:block;pointer-events:none;}
+#brand-intro[data-intro-engine="galaxy-v76"] #intro-continue{z-index:2;}
+#brand-intro[data-intro-engine="galaxy-v76"].intro-dissolving{animation:none!important;background:transparent;transition:background .85s ease;}
