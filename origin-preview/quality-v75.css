@@ -3,3 +3,10 @@ html.ready .shade {background:linear-gradient(90deg,rgba(5,10,17,.49),rgba(5,10,
 html.ready #world>canvas {filter:none;image-rendering:auto;}
 html.intro-reveal #world>canvas {animation:none;transform:none;}
 @media(max-width:850px){html.ready .shade{background:linear-gradient(0deg,#050a11e8,#050a1188 31%,transparent 72%);}}
+
+/* Local end-chapter scroll correction: no changes to global rendering. */
+html.ready #empresas .end-copy,html.ready #empresas .end-copy[data-entered="true"]{transform:translate3d(0,calc(-50% + var(--enterprise-shift,100vh)),0);transition:none;will-change:transform;}
+html.ready #contact .contact-left{will-change:transform;}
+html.ready #contact .contact-right{contain:layout style;}
+@media(max-width:850px){html.ready #empresas .end-copy,html.ready #empresas .end-copy[data-entered="true"]{transform:translate3d(-50%,calc(-50% + var(--enterprise-shift,100vh)),0);}}
+@media(max-height:500px){html.ready #empresas .end-copy,html.ready #empresas .end-copy[data-entered="true"]{transform:none;opacity:1;}}
