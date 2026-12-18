@@ -86,11 +86,11 @@
         el.style.transform = transform;
       }
       motion.style.opacity = '0';
-      const duration = reduced ? 0 : 480;
+      const duration = reduced ? 0 : 620;
       // Commit the sampled transforms before starting the completion transition.
       void clip.offsetWidth;
       for (const el of [clip, inner]) {
-        el.style.transition = 'transform ' + duration + 'ms ease-out';
+        el.style.transition = 'transform ' + duration + 'ms cubic-bezier(.22,1,.36,1)';
         el.style.transform = 'translateX(0%)';
       }
       setTimeout(() => {
@@ -158,8 +158,8 @@
     // CSS transforms/opacity are composited, even when JS on this thread stalls.
     const total = 60000;
     const path = t => {
-      const p = .985 - .965 * Math.exp(-t / 4700);
-      const y = gentle ? .50 : .46 + .235 * Math.sin(p * Math.PI * 7) + .032 * Math.sin(t / 240);
+      const p = .985 - .965 * Math.exp(-t / 2600);
+      const y = gentle ? .50 : .47 + .155 * Math.sin(p * Math.PI * 5) + .012 * Math.sin(t / 320);
       return [p, y];
     };
     const revealFrames = [], imageFrames = [], tipFrames = [];
@@ -190,16 +190,16 @@
         animation:ngt82Motion ${total}ms linear both;transition:opacity .25s ease}
       #brand-intro .ngt82-chisel{position:absolute;top:0;left:0;width:0;height:0}
       #brand-intro .ngt82-chisel::after{content:"";position:absolute;left:0;top:-2px;
-        width:clamp(42px,10vw,82px);height:7px;transform-origin:left center;transform:rotate(-39deg);
+        width:clamp(38px,9vw,72px);height:5px;filter:drop-shadow(0 0 6px rgba(147,221,237,.55));transform-origin:left center;transform:rotate(-39deg);
         background:linear-gradient(90deg,#fff7d2 0%,#fff 7%,#b9f4ff 18%,#3887d2 36%,#9e4aaa 65%,transparent 100%);
         clip-path:polygon(0 50%,20% 0,94% 18%,100% 50%,94% 82%,20% 100%)}
-      #brand-intro .ngt82-spark{position:absolute;left:-44px;top:-44px;width:88px;height:88px;
+      #brand-intro .ngt82-spark{position:absolute;left:-32px;top:-32px;width:64px;height:64px;
         border-radius:50%;background:radial-gradient(circle,#fff 0 2%,#fff1b3 5%,#97e1ffbf 10%,#1cb4ef55 23%,#a952aa25 42%,transparent 67%);
         will-change:transform,opacity;animation:ngt82Pulse .62s ease-in-out infinite alternate}
       #brand-intro .ngt82-trail{position:absolute;width:clamp(30px,8vw,58px);height:3px;right:1px;top:-1px;
         transform-origin:right center;transform:rotate(12deg);
         background:linear-gradient(90deg,transparent,#a952aa99,#93dded,#fff5cc);
-        box-shadow:0 0 7px #1cb4ef;opacity:.85;will-change:opacity;animation:ngt82Trail .48s ease-in-out infinite alternate}
+        box-shadow:0 0 10px rgba(28,180,239,.65),0 0 18px rgba(169,82,170,.35);opacity:.8;filter:blur(.4px);will-change:opacity;animation:ngt82Trail .48s ease-in-out infinite alternate}
       #brand-intro .ngt82-worker{position:absolute;left:-12%;top:-12%;width:124%;height:124%;
         pointer-events:none}
       #brand-intro .ngt82-reduced .ngt82-clip,#brand-intro .ngt82-reduced .ngt82-inner,
