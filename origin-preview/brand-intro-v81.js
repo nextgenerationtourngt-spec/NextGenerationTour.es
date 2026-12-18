@@ -108,7 +108,7 @@
 
   skip.addEventListener('click', () => { api.skipped = true; finish(false); });
   watchdog = setTimeout(() => { if (!ready) skip.hidden = false; }, 25000);
-  deadline = setTimeout(() => { if (!ready) { api.skipped = true; finish(false); } }, 90000);
+  deadline = setTimeout(() => { if (!ready) { api.skipped = true; finish(false); } }, 180000);
   // The main scene is never allowed to wait indefinitely for the intro renderer.
   setTimeout(resolvePaint, 1500);
   root.classList.add('intro-running');
