@@ -98,6 +98,7 @@
         phase = 'formed';
         // The full, original bitmap replaces the masked copy, without any filter.
         finalLogo.style.visibility = 'visible';
+        if (!reduced) finalLogo.style.animation = 'ngt82Formed .95s ease both';
         clip.style.visibility = 'hidden';
         overlay.dataset.logoFormed = 'true';
         setTimeout(() => {
@@ -144,7 +145,8 @@
     const chisel = make('div', 'ngt82-chisel');
     const spark = make('div', 'ngt82-spark');
     const trail = make('div', 'ngt82-trail');
-    chisel.append(trail, spark);
+    const edge = make('div', 'ngt82-edge');
+    chisel.append(trail, spark, edge);
     motion.append(chisel);
     clip.append(inner);
     mark.append(clip, finalLogo, motion);
@@ -172,6 +174,28 @@
       imageFrames.push(at + '{transform:translate3d(' + remaining + '%,0,0)}');
       tipFrames.push(at + '{transform:translate3d(' + x + '%,' + (y * 100).toFixed(4) + '%,0)}');
     }
+    // Chispas/partículas: nacen donde va la punta del cincel (misma curva path)
+    // y se dispersan hacia arriba con los colores de marca azul celeste/morado.
+    if (!reduced && !gentle) {
+      const tints = ['#93dded', '#1cb4ef', '#c788ff', '#a952aa', '#fff1b3'];
+      const sparks = make('div', 'ngt82-sparks');
+      const totalSparks = innerWidth < 851 ? 46 : 72;
+      for (let i = 0; i < totalSparks; i++) {
+        const t = 120 + (i / totalSparks) * 3600 + Math.random() * 160;
+        const [px, py] = path(t);
+        const dot = make('i', 'ngt82-dot');
+        dot.style.left = (px * 100).toFixed(2) + '%';
+        dot.style.top = (py * 100).toFixed(2) + '%';
+        dot.style.setProperty('--tint', tints[i % tints.length]);
+        dot.style.setProperty('--dx', ((Math.random() - .5) * 90).toFixed(0) + 'px');
+        dot.style.setProperty('--dy', (-(26 + Math.random() * 74)).toFixed(0) + 'px');
+        dot.style.setProperty('--sz', (2 + Math.random() * 2.6).toFixed(1) + 'px');
+        dot.style.animationDelay = Math.round(t) + 'ms';
+        dot.style.animationDuration = Math.round(750 + Math.random() * 650) + 'ms';
+        sparks.append(dot);
+      }
+      mark.append(sparks);
+    }
     style = make('style', '');
     style.textContent = `
       #brand-intro[data-intro-engine="engraving-v82"] {background:#050713}
@@ -189,10 +213,27 @@
       #brand-intro .ngt82-motion{will-change:transform,opacity;
         animation:ngt82Motion ${total}ms linear both;transition:opacity .25s ease}
       #brand-intro .ngt82-chisel{position:absolute;top:0;left:0;width:0;height:0}
-      #brand-intro .ngt82-chisel::after{content:"";position:absolute;left:0;top:-2px;
-        width:clamp(38px,9vw,72px);height:5px;filter:drop-shadow(0 0 6px rgba(147,221,237,.55));transform-origin:left center;transform:rotate(-39deg);
-        background:linear-gradient(90deg,#fff7d2 0%,#fff 7%,#b9f4ff 18%,#3887d2 36%,#9e4aaa 65%,transparent 100%);
-        clip-path:polygon(0 50%,20% 0,94% 18%,100% 50%,94% 82%,20% 100%)}
+      #brand-intro .ngt82-chisel::before{content:"";position:absolute;left:14px;top:-7px;
+        width:clamp(46px,11vw,88px);height:11px;border-radius:6px;transform-origin:left center;transform:rotate(-39deg);
+        background:linear-gradient(180deg,#f4d9a0 0%,#c99a52 34%,#8a5a24 62%,#5d3a12 100%);
+        box-shadow:0 2px 8px rgba(0,0,0,.55),inset 0 1px 2px rgba(255,244,214,.8)}
+      #brand-intro .ngt82-chisel::after{content:"";position:absolute;left:0;top:-3px;
+        width:clamp(30px,7vw,52px);height:7px;filter:drop-shadow(0 0 7px rgba(147,221,237,.7));transform-origin:left center;transform:rotate(-39deg);
+        background:linear-gradient(180deg,#ffffff 0%,#dff6ff 30%,#8fd8f2 52%,#3d7fc4 78%,#7a3f9e 100%);
+        clip-path:polygon(0 50%,26% 0,100% 22%,100% 78%,26% 100%)}
+      #brand-intro .ngt82-edge{position:absolute;left:-1px;top:-16vh;width:2px;height:32vh;
+        background:linear-gradient(180deg,transparent,rgba(147,221,237,.55) 30%,#fff 50%,rgba(199,136,255,.55) 70%,transparent);
+        filter:blur(.4px);opacity:.85}
+      #brand-intro .ngt82-sparks{position:absolute;inset:0;overflow:visible;pointer-events:none}
+      #brand-intro .ngt82-dot{position:absolute;width:var(--sz);height:var(--sz);border-radius:50%;
+        background:var(--tint);box-shadow:0 0 6px var(--tint),0 0 14px var(--tint);opacity:0;
+        will-change:transform,opacity;animation:ngt82Dot 1s cubic-bezier(.16,.7,.3,1) both}
+      @keyframes ngt82Dot{0%{transform:translate(0,0) scale(.4);opacity:0}
+        14%{opacity:1}55%{opacity:.85}
+        100%{transform:translate(var(--dx),var(--dy)) scale(1.15);opacity:0}}
+      @keyframes ngt82Formed{0%{filter:brightness(1.9) drop-shadow(0 0 26px rgba(147,221,237,.85))}
+        55%{filter:brightness(1.25) drop-shadow(0 0 14px rgba(199,136,255,.55))}
+        100%{filter:brightness(1) drop-shadow(0 0 0 rgba(0,0,0,0))}}
       #brand-intro .ngt82-spark{position:absolute;left:-32px;top:-32px;width:64px;height:64px;
         border-radius:50%;background:radial-gradient(circle,#fff 0 2%,#fff1b3 5%,#97e1ffbf 10%,#1cb4ef55 23%,#a952aa25 42%,transparent 67%);
         will-change:transform,opacity;animation:ngt82Pulse .62s ease-in-out infinite alternate}
