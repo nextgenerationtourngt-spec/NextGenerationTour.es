@@ -585,3 +585,12 @@ html.ready #experiencia{height:210svh}
  .museum-photo{will-change:opacity}
  #museum-scan{will-change:transform,opacity}
 }
+
+/* Calidad/scroll móvil 18dic: sombras y brillos más baratos, mismo aspecto general */
+@media(max-width:850px),(pointer:coarse){
+ h1,h2{text-shadow:0 2px 10px #05081099}
+ .subtitle,.mission-copy,.chapter-copy{text-shadow:0 1px 8px #000}
+ .cta,.hero-orbit-link,.contact-right{box-shadow:none}
+ #museum-options button.museum-card{box-shadow:0 6px 14px #0006}
+ .museum-photo{will-change:auto}
+}
