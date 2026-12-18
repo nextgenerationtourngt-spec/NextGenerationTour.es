@@ -56,7 +56,7 @@ function createIntroParticles(canvas,notify,reduced=false){
     // Idle galaxy at up to 30fps; formation is rendered on every available animation frame.
     if(!ready&&now-lastDraw<31){schedule();return;}lastDraw=now;
     if(ready&&(logo||failed)&&finishAt===null&&clock>=1.1)finishAt=clock;
-    const age=finishAt===null?0:clock-finishAt,form=ease(age/2.25),hold=age>=2.25,exit=clamp((age-3.22)/.95);
+    const age=finishAt===null?Math.min(1.65,clock*.12+progress*.95):Math.max(0,clock-finishAt)+1.65,form=ease(age/2.25),hold=ready&&age>=2.25,exit=ready&&finishAt!==null?clamp((age-3.22)/.95):0;
     if(hold&&!formed){formed=true;formedAt=clock;notify('formed-logo');}
     if(exit>0&&!exitSent){exitSent=true;notify('revealing');}
     const fade=1-ease(exit),appear=ease(clock/.9),size=Math.min(w*.84,h*1.52,980),lw=Math.min(w*.78,h*1.75,850),lh=logo?lw*logo.height/logo.width:lw*.42;
@@ -69,13 +69,13 @@ function createIntroParticles(canvas,notify,reduced=false){
       // Small round stars with a cached optical glow; no geometry for rings or orbit trails.
       for(let k=0;k<6;k++){ctx.globalCompositeOperation='lighter';ctx.fillStyle=colors[k];ctx.globalAlpha=.60*galaxyFade;ctx.beginPath();for(const p of dust){if(p.k!==k||p.glow)continue;const r=p.r*compress,[ax,ay]=armPoint(p.arm,r,p.spread,clock*.045/(p.r+.35));const x=cx+(ax*cos-ay*sin)*size*.53,y=cy+(ax*sin+ay*cos)*size*.53,rr=p.sz;ctx.moveTo(x+rr,y);ctx.arc(x,y,rr,0,TAU);}ctx.fill();}
       ctx.globalAlpha=galaxyFade*.78;for(const p of dust){if(!p.glow)continue;const [ax,ay]=armPoint(p.arm,p.r*compress,p.spread,clock*.045/(p.r+.35)),x=cx+(ax*cos-ay*sin)*size*.53,y=cy+(ax*sin+ay*cos)*size*.53,s=5+p.sz*5;ctx.drawImage(sprites[p.k],x-s/2,y-s/2,s,s);}
-      if(logo&&finishAt!==null){
+      if(logo){
         const opacity=fade*ease(age/.32)*(1-ease((age-1.75)/.55))*.94;
         for(let k=0;k<6;k++){ctx.fillStyle=colors[k];ctx.globalAlpha=opacity;ctx.beginPath();for(const p of targets){if(p.k!==k||p.glow)continue;const f=ease((age/2.25-p.delay)/(1-p.delay)),[ax,ay]=armPoint(p.arm,p.r*compress*(1-.20*f),p.spread,clock*.045/(p.r+.35)+f*.45),x=mix(cx+(ax*cos-ay*sin)*size*.53,cx+p.x*lw,f),y=mix(cy+(ax*sin+ay*cos)*size*.53,cy+p.y*lh,f),rr=p.sz*(1-.25*f);ctx.moveTo(x+rr,y);ctx.arc(x,y,rr,0,TAU);}ctx.fill();}
         ctx.globalAlpha=opacity*.92;for(const p of targets){if(!p.glow)continue;const f=ease((age/2.25-p.delay)/(1-p.delay)),[ax,ay]=armPoint(p.arm,p.r*compress*(1-.20*f),p.spread,clock*.045/(p.r+.35)+f*.45),x=mix(cx+(ax*cos-ay*sin)*size*.53,cx+p.x*lw,f),y=mix(cy+(ax*sin+ay*cos)*size*.53,cy+p.y*lh,f),s=4+p.sz*3;ctx.drawImage(sprites[p.k],x-s/2,y-s/2,s,s);}
       }
     }
-    if(logo){ctx.globalCompositeOperation='source-over';ctx.globalAlpha=fade*(reduced?1:ease((age-1.24)/1.01));ctx.drawImage(logo,cx-lw/2,cy-lh/2,lw,lh);if(!painted&&ctx.globalAlpha>.05){painted=true;notify('painted-logo');}}
+    if(logo){ctx.globalCompositeOperation='source-over';ctx.globalAlpha=fade*(reduced?1:(ready?ease((age-1.65)/.60):0));ctx.drawImage(logo,cx-lw/2,cy-lh/2,lw,lh);if(!painted&&ctx.globalAlpha>.05){painted=true;notify('painted-logo');}}
     ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
     if(exit>=1){done=true;notify('done');return;}schedule();
   }
