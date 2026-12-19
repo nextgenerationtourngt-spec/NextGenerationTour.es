@@ -13,7 +13,7 @@
   const reduced = query.get('motion') === '0';
   const gentle = !reduced && query.get('motion') !== '1' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const simple = reduced; // gentle: nebulosa suave, no suprimida
-  const FORM_MS = 4200, HOLD_MS = 1000;
+  const FORM_MS = 6500, HOLD_MS = 1000;
   let visibleSince = startedAt, finishDeferred = false, holdDone = false;
   let phase = 'loading', progress = 0, done = false, ready = false;
   let resolvePaint, watchdog, deadline, raf = 0;
@@ -156,7 +156,7 @@
         tx: p[0], ty: p[1],
         sx: .5 + Math.cos(ang) * rad * .62,
         sy: .5 + Math.sin(ang) * rad * .85,
-        delay: Math.random() * .38,
+        delay: Math.random() * .45,
         size: .9 + Math.random() * 2.1,
         tw: Math.random() * Math.PI * 2,
         drift: .5 + Math.random(),
@@ -185,29 +185,31 @@
     const rect = mark.getBoundingClientRect();
     if (rect.width < 10) return;
     const dpr = Math.min(devicePixelRatio || 1, innerWidth < 851 ? 1.5 : 2);
-    const W = Math.round(rect.width * 1.5), H = Math.round(rect.height * 2.1);
+    const W = innerWidth, H = innerHeight;
     if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    const lx = W / 6, ly = H * (1.1 / 4.2), lw = rect.width, lh = rect.height;
+    const lx = rect.left, ly = rect.top, lw = rect.width, lh = rect.height;
+    const cx = W / 2, cy = ly + lh / 2;
     const elapsed = (now - visibleSince) / 1000;
     const form = Math.min(1, elapsed / (FORM_MS / 1000));
     ctx.globalCompositeOperation = 'lighter';
     for (const c of clouds) {
       const breathe = .85 + .15 * Math.sin(now / 900 + c.ph);
-      const r = c.r * W * breathe * (1 - form * .55);
-      ctx.globalAlpha = c.a * (1 - form * .7);
+      const r = c.r * Math.min(W, H) * 1.6 * breathe * (1 - form * .55);
+      const edge = Math.max(0, Math.min(1, c.x * W / (W * .22), (1 - c.x) * W / (W * .22), c.y * H / (H * .22), (1 - c.y) * H / (H * .22)));
+      ctx.globalAlpha = c.a * (1 - form * .7) * edge;
       ctx.drawImage(c.sprite, c.x * W - r, c.y * H - r, r * 2, r * 2);
     }
     for (const p of particles) {
       const local = Math.min(1, Math.max(0, (form - p.delay * .55) / (1 - p.delay * .55)));
       const e = 1 - Math.pow(1 - local, 3);
       const wob = (1 - e) * 7;
-      const x = lx + (p.sx + (p.tx - p.sx) * e) * lw + Math.sin(now / 620 * p.drift + p.tw) * wob;
-      const y = ly + (p.sy + (p.ty - p.sy) * e) * lh + Math.cos(now / 540 * p.drift + p.tw) * wob;
+      const x = (cx + (p.sx - .5) * lw * 1.9) * (1 - e) + (lx + p.tx * lw) * e + Math.sin(now / 620 * p.drift + p.tw) * wob;
+      const y = (cy + (p.sy - .5) * lh * 3.4) * (1 - e) + (ly + p.ty * lh) * e + Math.cos(now / 540 * p.drift + p.tw) * wob;
       const twinkle = gentle ? .92 : .72 + .28 * Math.sin(now / 260 + p.tw * 3);
       const size = p.size * (2.6 - e * 1.1) * twinkle;
       ctx.globalAlpha = Math.min(1, .25 + e * .75) * twinkle;
@@ -236,22 +238,21 @@
     finalLogo.style.opacity = '0';
     canvas = make('canvas', 'ngt82-nebula');
     ctx = canvas.getContext('2d');
-    mark.append(finalLogo, canvas);
-    stage.append(mark);
+    mark.append(finalLogo);
+    stage.append(mark, canvas);
     stage.setAttribute('aria-hidden', 'true');
     const oldCanvas = document.getElementById('brand-intro-canvas');
     if (oldCanvas) oldCanvas.style.display = 'none';
 
     style = make('style', '');
     style.textContent = `
-      #brand-intro[data-intro-engine="nebula-v82"] {background:#050713}
-      #brand-intro .ngt82-stage{position:absolute;inset:0;overflow:hidden;pointer-events:none;
-        background:radial-gradient(ellipse at 50% 47%,#17132a 0%,#090c19 43%,#03050d 82%)}
+      #brand-intro[data-intro-engine="nebula-v82"] {background:radial-gradient(ellipse 130% 90% at 50% 47%,#17132a 0%,#090c19 45%,#050713 100%)}
+      #brand-intro .ngt82-stage{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:transparent}
       #brand-intro .ngt82-mark{position:absolute;left:50%;top:48%;width:min(78vw,760px,150vh);
         aspect-ratio:838/332;transform:translate(-50%,-50%);overflow:visible}
       #brand-intro .ngt82-final{position:absolute;inset:0;width:100%;height:100%;
         object-fit:contain;max-width:none;max-height:none;transition:opacity .55s ease}
-      #brand-intro .ngt82-nebula{position:absolute;z-index:2;left:-25%;top:-55%;width:150%;height:210%;
+      #brand-intro .ngt82-nebula{position:absolute;z-index:2;inset:0;width:100%;height:100%;
         pointer-events:none}
       @keyframes ngt82Formed{0%{filter:brightness(1.9) drop-shadow(0 0 26px rgba(147,221,237,.85))}
         55%{filter:brightness(1.25) drop-shadow(0 0 14px rgba(199,136,255,.55))}
