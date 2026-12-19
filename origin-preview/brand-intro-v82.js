@@ -12,8 +12,9 @@
   const query = new URLSearchParams(location.search);
   const reduced = query.get('motion') === '0';
   const gentle = !reduced && query.get('motion') !== '1' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const simple = reduced || gentle;
-  let visibleSince = startedAt, finishDeferred = false;
+  const simple = reduced; // gentle: nebulosa suave, no suprimida
+  const FORM_MS = 4200, HOLD_MS = 1000;
+  let visibleSince = startedAt, finishDeferred = false, holdDone = false;
   let phase = 'loading', progress = 0, done = false, ready = false;
   let resolvePaint, watchdog, deadline, raf = 0;
   let stage, mark, canvas, ctx, finalLogo, style;
@@ -65,16 +66,16 @@
       canvas.style.opacity = '0';
     }
     overlay.dataset.logoFormed = 'true';
-    setTimeout(() => { if (!done) revealPage(); }, reduced ? 0 : 420);
+    setTimeout(() => { if (!done) revealPage(); }, reduced ? 0 : 150);
   }
 
   function finish(ok) {
     if (ready || done) return;
-    if (ok && !reduced && performance.now() < Math.max(startedAt + 1850, visibleSince + 1450)) {
+    if (ok && !simple && particles.length && !holdDone) {
+      const wait = Math.max(0, visibleSince + FORM_MS - performance.now()) + HOLD_MS;
       if (!finishDeferred) {
         finishDeferred = true;
-        setTimeout(() => { finishDeferred = false; finish(true); },
-          Math.max(startedAt + 1850, visibleSince + 1450) - performance.now());
+        setTimeout(() => { holdDone = true; finishDeferred = false; finish(true); }, wait);
       }
       return;
     }
@@ -96,7 +97,7 @@
       return;
     }
     if (!stage || !finalLogo) { end(); return; }
-    if (simple || !particles.length) showFinalLogo();
+    showFinalLogo();
     setTimeout(end, 2600);
   }
 
@@ -143,7 +144,7 @@
       const tmp = points[i]; points[i] = points[j]; points[j] = tmp;
     }
     const mobile = innerWidth < 851;
-    const count = Math.min(points.length, mobile ? 1150 : 2200);
+    const count = Math.min(points.length, (mobile ? 1150 : 2200) >> (gentle ? 1 : 0));
     const brand = ['147,221,237', '28,180,239', '199,136,255', '169,82,170'];
     sprites = brand.map(makeSprite);
     particles = [];
@@ -193,8 +194,7 @@
     ctx.clearRect(0, 0, W, H);
     const lx = W / 6, ly = H * (1.1 / 4.2), lw = rect.width, lh = rect.height;
     const elapsed = (now - visibleSince) / 1000;
-    let form = Math.min(1, elapsed / 2.4);
-    if (formingAt) form = Math.max(form, Math.min(1, (now - formingAt) / 620));
+    const form = Math.min(1, elapsed / (FORM_MS / 1000));
     ctx.globalCompositeOperation = 'lighter';
     for (const c of clouds) {
       const breathe = .85 + .15 * Math.sin(now / 900 + c.ph);
@@ -208,16 +208,17 @@
       const wob = (1 - e) * 7;
       const x = lx + (p.sx + (p.tx - p.sx) * e) * lw + Math.sin(now / 620 * p.drift + p.tw) * wob;
       const y = ly + (p.sy + (p.ty - p.sy) * e) * lh + Math.cos(now / 540 * p.drift + p.tw) * wob;
-      const twinkle = .72 + .28 * Math.sin(now / 260 + p.tw * 3);
+      const twinkle = gentle ? .92 : .72 + .28 * Math.sin(now / 260 + p.tw * 3);
       const size = p.size * (2.6 - e * 1.1) * twinkle;
       ctx.globalAlpha = Math.min(1, .25 + e * .75) * twinkle;
       ctx.drawImage(p.sprite, x - size, y - size, size * 2, size * 2);
     }
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
-    if (form >= 1 && formingAt) {
-      cancelAnimationFrame(raf);
-      showFinalLogo();
+    if (form >= 1 && !formed) {
+      // Logo formado por partículas; el fundido al logo nítido lo dispara
+      // finish() tras la pausa de 1 s, o aquí si la escena ya estaba lista.
+      if (ready) { cancelAnimationFrame(raf); showFinalLogo(); }
     }
   }
 
@@ -250,7 +251,7 @@
         aspect-ratio:838/332;transform:translate(-50%,-50%);overflow:visible}
       #brand-intro .ngt82-final{position:absolute;inset:0;width:100%;height:100%;
         object-fit:contain;max-width:none;max-height:none;transition:opacity .55s ease}
-      #brand-intro .ngt82-nebula{position:absolute;left:-25%;top:-55%;width:150%;height:210%;
+      #brand-intro .ngt82-nebula{position:absolute;z-index:2;left:-25%;top:-55%;width:150%;height:210%;
         pointer-events:none}
       @keyframes ngt82Formed{0%{filter:brightness(1.9) drop-shadow(0 0 26px rgba(147,221,237,.85))}
         55%{filter:brightness(1.25) drop-shadow(0 0 14px rgba(199,136,255,.55))}
