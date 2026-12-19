@@ -13,7 +13,7 @@
   const reduced = query.get('motion') === '0';
   const gentle = !reduced && query.get('motion') !== '1' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const simple = reduced; // gentle: nebulosa suave, no suprimida
-  const FORM_MS = 4400, HOLD_MS = 1000;
+  const FORM_MS = 5800, HOLD_MS = 1000, MAX_HOLD_MS = 1300;
   let visibleSince = startedAt, finishDeferred = false, formedAt = 0, revealTimer = 0;
   let phase = 'loading', progress = 0, done = false, ready = false;
   let resolvePaint, watchdog, deadline, raf = 0;
@@ -46,6 +46,7 @@
   }
 
   function revealPage() {
+    if (done || phase === 'revealing') return;
     phase = 'revealing';
     root.classList.add('intro-reveal');
     overlay.style.transition = 'opacity ' + (reduced ? 0 : 650) + 'ms ease';
@@ -79,6 +80,9 @@
     }
     overlay.dataset.logoFormed = 'true';
     maybeReveal();
+    // Tope duro: nunca más de 1,3 s con el logo puesto, aunque la
+    // escena aún no avise que está lista.
+    if (!reduced) setTimeout(() => { if (!done && phase === 'formed') revealPage(); }, MAX_HOLD_MS);
   }
 
   function finish(ok) {
