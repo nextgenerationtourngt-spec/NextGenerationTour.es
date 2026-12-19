@@ -4,3 +4,8 @@
 #origen #discover-experiences:focus-visible{outline:2px solid #fff0b5;outline-offset:4px}
 #origen #discover-experiences[data-chapter-ready="false"]::after{content:'';position:absolute;bottom:0;left:12px;max-width:calc(100% - 24px);width:min(var(--nav-load,0%),calc(100% - 24px));height:2px;border-radius:2px;transition:width .35s ease;background:linear-gradient(90deg,#a952aa,#93dded);pointer-events:none}
 @media(max-width:850px){#origen #discover-experiences{min-height:54px;padding:15px 21px;max-width:100%}}
+
+/* V71.2: every chapter button shows honest loading and stays disabled until its 3D scene is ready. */
+[data-chapter-lock]{position:relative}
+[data-chapter-lock][data-chapter-ready="false"]{opacity:.55;cursor:wait!important;pointer-events:none}
+[data-chapter-lock][data-chapter-ready="false"]::after{content:'';position:absolute;bottom:0;left:12px;max-width:calc(100% - 24px);width:min(var(--nav-load,0%),calc(100% - 24px));height:2px;border-radius:2px;transition:width .35s ease;background:linear-gradient(90deg,#a952aa,#93dded);pointer-events:none}
