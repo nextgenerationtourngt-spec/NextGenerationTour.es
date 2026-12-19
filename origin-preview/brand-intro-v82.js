@@ -13,8 +13,8 @@
   const reduced = query.get('motion') === '0';
   const gentle = !reduced && query.get('motion') !== '1' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const simple = reduced; // gentle: nebulosa suave, no suprimida
-  const FORM_MS = 6500, HOLD_MS = 1000;
-  let visibleSince = startedAt, finishDeferred = false, holdDone = false;
+  const FORM_MS = 4400, HOLD_MS = 1000;
+  let visibleSince = startedAt, finishDeferred = false, formedAt = 0, revealTimer = 0;
   let phase = 'loading', progress = 0, done = false, ready = false;
   let resolvePaint, watchdog, deadline, raf = 0;
   let stage, mark, canvas, ctx, finalLogo, style;
@@ -36,6 +36,7 @@
     phase = 'done';
     clearTimeout(watchdog);
     clearTimeout(deadline);
+    clearTimeout(revealTimer);
     cancelAnimationFrame(raf);
     overlay.hidden = true;
     root.classList.remove('intro-running', 'intro-reveal');
@@ -52,9 +53,20 @@
     setTimeout(end, reduced ? 30 : 700);
   }
 
+  function maybeReveal() {
+    // Entrada solo cuando la escena está lista Y el logo real ya se vio ~1 s.
+    if (done || !ready || !formed || revealTimer) return;
+    const wait = Math.max(0, formedAt + HOLD_MS - performance.now());
+    revealTimer = setTimeout(() => { if (!done) revealPage(); }, reduced ? 0 : wait);
+  }
+
   function showFinalLogo() {
+    // Fundido partículas -> imagen real en cuanto se forman, sin esperar
+    // a la escena: nunca partículas congeladas; si la escena tarda,
+    // el logo real se queda visible hasta entrar.
     if (formed || done) return;
     formed = true;
+    formedAt = performance.now();
     phase = 'formed';
     if (finalLogo) {
       finalLogo.style.visibility = 'visible';
@@ -66,16 +78,16 @@
       canvas.style.opacity = '0';
     }
     overlay.dataset.logoFormed = 'true';
-    setTimeout(() => { if (!done) revealPage(); }, reduced ? 0 : 150);
+    maybeReveal();
   }
 
   function finish(ok) {
     if (ready || done) return;
-    if (ok && !simple && particles.length && !holdDone) {
-      const wait = Math.max(0, visibleSince + FORM_MS - performance.now()) + HOLD_MS;
+    if (ok && !simple && particles.length && !formed) {
+      const wait = Math.max(0, visibleSince + FORM_MS - performance.now());
       if (!finishDeferred) {
         finishDeferred = true;
-        setTimeout(() => { holdDone = true; finishDeferred = false; finish(true); }, wait);
+        setTimeout(() => { finishDeferred = false; finish(true); }, wait);
       }
       return;
     }
@@ -218,9 +230,8 @@
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
     if (form >= 1 && !formed) {
-      // Logo formado por partículas; el fundido al logo nítido lo dispara
-      // finish() tras la pausa de 1 s, o aquí si la escena ya estaba lista.
-      if (ready) { cancelAnimationFrame(raf); showFinalLogo(); }
+      cancelAnimationFrame(raf);
+      showFinalLogo();
     }
   }
 
@@ -250,7 +261,7 @@
       #brand-intro .ngt82-stage{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:transparent}
       #brand-intro .ngt82-mark{position:absolute;left:50%;top:48%;width:min(78vw,760px,150vh);
         aspect-ratio:838/332;transform:translate(-50%,-50%);overflow:visible}
-      #brand-intro .ngt82-final{position:absolute;inset:0;width:100%;height:100%;
+      #brand-intro .ngt82-final{position:absolute;z-index:3;inset:0;width:100%;height:100%;
         object-fit:contain;max-width:none;max-height:none;transition:opacity .55s ease}
       #brand-intro .ngt82-nebula{position:absolute;z-index:2;inset:0;width:100%;height:100%;
         pointer-events:none}
