@@ -1,4 +1,5 @@
-/* NGT — compositor-first engraving. The WebGL loader never drives animation frames. */
+/* NGT — nebulosa de partículas que forma el logotipo. Canvas 2D ligero;
+   la carga 3D en segundo plano nunca espera a esta animación. */
 (() => {
   'use strict';
   const root = document.documentElement;
@@ -10,12 +11,13 @@
   const startedAt = performance.now();
   const query = new URLSearchParams(location.search);
   const reduced = query.get('motion') === '0';
-  // Respect the OS preference with a gentle straight engraving, not a static logo.
   const gentle = !reduced && query.get('motion') !== '1' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const simple = reduced || gentle;
   let visibleSince = startedAt, finishDeferred = false;
   let phase = 'loading', progress = 0, done = false, ready = false;
-  let resolvePaint, watchdog, deadline, worker, resizeObserver, workerCanvas;
-  let stage, clip, inner, finalLogo, motion, style;
+  let resolvePaint, watchdog, deadline, raf = 0;
+  let stage, mark, canvas, ctx, finalLogo, style;
+  let particles = [], clouds = [], sprites = [], formingAt = 0, formed = false;
   const whenPainted = new Promise(resolve => { resolvePaint = resolve; });
   const api = window.brandIntro = {
     skipped: false, startedAt, whenPainted,
@@ -27,30 +29,47 @@
     finish
   };
 
-  function stopWorker() {
-    resizeObserver?.disconnect();
-    worker?.terminate();
-    worker = null;
-    workerCanvas?.remove();
-    workerCanvas = null;
-  }
   function end() {
     if (done) return;
     done = true;
     phase = 'done';
     clearTimeout(watchdog);
     clearTimeout(deadline);
-    stopWorker();
+    cancelAnimationFrame(raf);
     overlay.hidden = true;
     root.classList.remove('intro-running', 'intro-reveal');
     style?.remove();
-    // Release even if the image or worker could not be initialized.
     resolvePaint();
     window.dispatchEvent(new Event('ngt-intro-ready'));
   }
+
+  function revealPage() {
+    phase = 'revealing';
+    root.classList.add('intro-reveal');
+    overlay.style.transition = 'opacity ' + (reduced ? 0 : 650) + 'ms ease';
+    overlay.style.opacity = '0';
+    setTimeout(end, reduced ? 30 : 700);
+  }
+
+  function showFinalLogo() {
+    if (formed || done) return;
+    formed = true;
+    phase = 'formed';
+    if (finalLogo) {
+      finalLogo.style.visibility = 'visible';
+      finalLogo.style.opacity = '1';
+      if (!reduced) finalLogo.style.animation = 'ngt82Formed .95s ease both';
+    }
+    if (canvas) {
+      canvas.style.transition = 'opacity .55s ease';
+      canvas.style.opacity = '0';
+    }
+    overlay.dataset.logoFormed = 'true';
+    setTimeout(() => { if (!done) revealPage(); }, reduced ? 0 : 420);
+  }
+
   function finish(ok) {
     if (ready || done) return;
-    // A warm cache must not skip the animation before it has actually appeared.
     if (ok && !reduced && performance.now() < Math.max(startedAt + 1850, visibleSince + 1450)) {
       if (!finishDeferred) {
         finishDeferred = true;
@@ -62,11 +81,11 @@
     ready = true;
     phase = 'forming';
     progress = 1;
+    formingAt = performance.now();
     clearTimeout(watchdog);
     clearTimeout(deadline);
     skip.hidden = true;
     overlay.dataset.result = ok ? 'rendered' : 'fallback';
-    stopWorker();
     if (!ok) {
       root.classList.add('static');
       root.classList.remove('ready');
@@ -76,56 +95,131 @@
       end();
       return;
     }
-    if (!stage || !clip || !inner || !finalLogo) { end(); return; }
-    // Freeze the compositor at its actual current position, then complete the reveal.
-    // No progress report, elapsed timer, or worker can reveal 100% before this call.
-    try {
-      for (const el of [clip, inner]) {
-        const transform = getComputedStyle(el).transform;
-        el.style.animation = 'none';
-        el.style.transform = transform;
-      }
-      motion.style.opacity = '0';
-      const duration = reduced ? 0 : 620;
-      // Commit the sampled transforms before starting the completion transition.
-      void clip.offsetWidth;
-      for (const el of [clip, inner]) {
-        el.style.transition = 'transform ' + duration + 'ms cubic-bezier(.22,1,.36,1)';
-        el.style.transform = 'translateX(0%)';
-      }
-      setTimeout(() => {
-        if (done) return;
-        phase = 'formed';
-        // The full, original bitmap replaces the masked copy, without any filter.
-        finalLogo.style.visibility = 'visible';
-        if (!reduced) finalLogo.style.animation = 'ngt82Formed .95s ease both';
-        clip.style.visibility = 'hidden';
-        overlay.dataset.logoFormed = 'true';
-        setTimeout(() => {
-          if (done) return;
-          phase = 'revealing';
-          root.classList.add('intro-reveal');
-          overlay.style.transition = 'opacity ' + (reduced ? 0 : 650) + 'ms ease';
-          overlay.style.opacity = '0';
-          setTimeout(end, reduced ? 30 : 700);
-        }, reduced ? 0 : 320);
-      }, duration + 40);
-      // Independent recovery in case the completion transition is interrupted.
-      setTimeout(end, 2300);
-    } catch (error) {
-      console.warn('NGT intro completion:', error);
-      end();
-    }
+    if (!stage || !finalLogo) { end(); return; }
+    if (simple || !particles.length) showFinalLogo();
+    setTimeout(end, 2600);
   }
 
   skip.addEventListener('click', () => { api.skipped = true; finish(false); });
   watchdog = setTimeout(() => { if (!ready) skip.hidden = false; }, 25000);
   deadline = setTimeout(() => { if (!ready) { api.skipped = true; finish(false); } }, 180000);
-  // The main scene is never allowed to wait indefinitely for the intro renderer.
   setTimeout(resolvePaint, 1500);
   root.classList.add('intro-running');
-  overlay.dataset.introEngine = 'engraving-v82';
-  overlay.dataset.worker = 'none-light-reveal';
+  overlay.dataset.introEngine = 'nebula-v82';
+  overlay.dataset.worker = 'none-nebula';
+
+  function makeSprite(rgb) {
+    const s = document.createElement('canvas');
+    s.width = s.height = 64;
+    const c = s.getContext('2d');
+    const g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(.25, 'rgba(' + rgb + ',.95)');
+    g.addColorStop(.6, 'rgba(' + rgb + ',.28)');
+    g.addColorStop(1, 'rgba(' + rgb + ',0)');
+    c.fillStyle = g;
+    c.fillRect(0, 0, 64, 64);
+    return s;
+  }
+
+  function buildParticles(img) {
+    const sw = 460, sh = Math.round(sw * img.naturalHeight / img.naturalWidth);
+    const off = document.createElement('canvas');
+    off.width = sw; off.height = sh;
+    const oc = off.getContext('2d', { willReadFrequently: true });
+    oc.drawImage(img, 0, 0, sw, sh);
+    let data;
+    try { data = oc.getImageData(0, 0, sw, sh).data; } catch (e) { return false; }
+    const points = [];
+    for (let y = 0; y < sh; y += 2) {
+      for (let x = 0; x < sw; x += 2) {
+        const i = (y * sw + x) * 4;
+        if (data[i + 3] > 90) points.push([x / sw, y / sh]);
+      }
+    }
+    if (points.length < 200) return false;
+    for (let i = points.length - 1; i > 0; i--) {
+      const j = (Math.random() * (i + 1)) | 0;
+      const tmp = points[i]; points[i] = points[j]; points[j] = tmp;
+    }
+    const mobile = innerWidth < 851;
+    const count = Math.min(points.length, mobile ? 1150 : 2200);
+    const brand = ['147,221,237', '28,180,239', '199,136,255', '169,82,170'];
+    sprites = brand.map(makeSprite);
+    particles = [];
+    for (let i = 0; i < count; i++) {
+      const p = points[(i * points.length / count) | 0];
+      const ang = Math.random() * Math.PI * 2;
+      const rad = .25 + Math.pow(Math.random(), .6) * .95;
+      particles.push({
+        tx: p[0], ty: p[1],
+        sx: .5 + Math.cos(ang) * rad * .62,
+        sy: .5 + Math.sin(ang) * rad * .85,
+        delay: Math.random() * .38,
+        size: .9 + Math.random() * 2.1,
+        tw: Math.random() * Math.PI * 2,
+        drift: .5 + Math.random(),
+        sprite: sprites[i % sprites.length]
+      });
+    }
+    clouds = [];
+    const cloudCount = mobile ? 26 : 40;
+    for (let i = 0; i < cloudCount; i++) {
+      clouds.push({
+        x: .08 + Math.random() * .84,
+        y: .05 + Math.random() * .9,
+        r: .10 + Math.random() * .22,
+        sprite: sprites[i % sprites.length],
+        a: .05 + Math.random() * .08,
+        ph: Math.random() * Math.PI * 2
+      });
+    }
+    return true;
+  }
+
+  function draw(now) {
+    if (done) return;
+    raf = requestAnimationFrame(draw);
+    if (!ctx || !particles.length) return;
+    const rect = mark.getBoundingClientRect();
+    if (rect.width < 10) return;
+    const dpr = Math.min(devicePixelRatio || 1, innerWidth < 851 ? 1.5 : 2);
+    const W = Math.round(rect.width * 1.5), H = Math.round(rect.height * 2.1);
+    if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const lx = W / 6, ly = H * (1.1 / 4.2), lw = rect.width, lh = rect.height;
+    const elapsed = (now - visibleSince) / 1000;
+    let form = Math.min(1, elapsed / 2.4);
+    if (formingAt) form = Math.max(form, Math.min(1, (now - formingAt) / 620));
+    ctx.globalCompositeOperation = 'lighter';
+    for (const c of clouds) {
+      const breathe = .85 + .15 * Math.sin(now / 900 + c.ph);
+      const r = c.r * W * breathe * (1 - form * .55);
+      ctx.globalAlpha = c.a * (1 - form * .7);
+      ctx.drawImage(c.sprite, c.x * W - r, c.y * H - r, r * 2, r * 2);
+    }
+    for (const p of particles) {
+      const local = Math.min(1, Math.max(0, (form - p.delay * .55) / (1 - p.delay * .55)));
+      const e = 1 - Math.pow(1 - local, 3);
+      const wob = (1 - e) * 7;
+      const x = lx + (p.sx + (p.tx - p.sx) * e) * lw + Math.sin(now / 620 * p.drift + p.tw) * wob;
+      const y = ly + (p.sy + (p.ty - p.sy) * e) * lh + Math.cos(now / 540 * p.drift + p.tw) * wob;
+      const twinkle = .72 + .28 * Math.sin(now / 260 + p.tw * 3);
+      const size = p.size * (2.6 - e * 1.1) * twinkle;
+      ctx.globalAlpha = Math.min(1, .25 + e * .75) * twinkle;
+      ctx.drawImage(p.sprite, x - size, y - size, size * 2, size * 2);
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+    if (form >= 1 && formingAt) {
+      cancelAnimationFrame(raf);
+      showFinalLogo();
+    }
+  }
 
   try {
     const make = (tag, className) => {
@@ -134,144 +228,67 @@
       return el;
     };
     stage = make('div', 'ngt82-stage');
-    const mark = make('div', 'ngt82-mark');
-    clip = make('div', 'ngt82-clip');
-    inner = make('img', 'ngt82-inner');
+    mark = make('div', 'ngt82-mark');
     finalLogo = make('img', 'ngt82-final');
-    inner.alt = '';
     finalLogo.alt = 'Next Generation Tour';
     finalLogo.style.visibility = 'hidden';
-    motion = make('div', 'ngt82-motion');
-    // Revelado de luz sin objeto-imagen: frente luminoso celeste/morado
-    // siguiendo el contorno del logo, con partículas que convergen.
-    const lightFront = make('div', 'ngt82-lightfront');
-    const spark = make('div', 'ngt82-spark');
-    const edge = make('div', 'ngt82-edge');
-    lightFront.append(spark, edge);
-    motion.append(lightFront);
-    clip.append(inner);
-    mark.append(clip, finalLogo, motion);
+    finalLogo.style.opacity = '0';
+    canvas = make('canvas', 'ngt82-nebula');
+    ctx = canvas.getContext('2d');
+    mark.append(finalLogo, canvas);
     stage.append(mark);
     stage.setAttribute('aria-hidden', 'true');
     const oldCanvas = document.getElementById('brand-intro-canvas');
     if (oldCanvas) oldCanvas.style.display = 'none';
 
-    // All three tracks use the same time curve. The translated clipping window
-    // and counter-translated image reveal the original pixels (no opaque cover).
-    // CSS transforms/opacity are composited, even when JS on this thread stalls.
-    const total = 60000;
-    const path = t => {
-      const p = .985 - .965 * Math.exp(-t / 2600);
-      const y = gentle ? .50 : .47 + .155 * Math.sin(p * Math.PI * 5) + .012 * Math.sin(t / 320);
-      return [p, y];
-    };
-    const revealFrames = [], imageFrames = [], tipFrames = [];
-    for (let t = 0; t <= total; t += 125) {
-      const [p, y] = path(t);
-      const at = (100 * t / total).toFixed(5) + '%';
-      const x = (p * 100).toFixed(4);
-      const remaining = ((1 - p) * 100).toFixed(4);
-      revealFrames.push(at + '{transform:translate3d(-' + remaining + '%,0,0)}');
-      imageFrames.push(at + '{transform:translate3d(' + remaining + '%,0,0)}');
-      tipFrames.push(at + '{transform:translate3d(' + x + '%,' + (y * 100).toFixed(4) + '%,0)}');
-    }
-    // Partículas de luz: convergen hacia el frente de revelado (misma curva path) con los colores de marca azul celeste/morado.
-    if (!reduced && !gentle) {
-      const tints = ['#93dded', '#1cb4ef', '#c788ff', '#a952aa', '#fff1b3'];
-      const sparks = make('div', 'ngt82-sparks');
-      const totalSparks = innerWidth < 851 ? 64 : 96;
-      for (let i = 0; i < totalSparks; i++) {
-        const t = 120 + (i / totalSparks) * 3600 + Math.random() * 160;
-        const [px, py] = path(t);
-        const dot = make('i', 'ngt82-dot');
-        dot.style.left = (px * 100).toFixed(2) + '%';
-        dot.style.top = (py * 100).toFixed(2) + '%';
-        dot.style.setProperty('--tint', tints[i % tints.length]);
-        dot.style.setProperty('--dx', ((Math.random() - .5) * 220).toFixed(0) + 'px');
-        dot.style.setProperty('--dy', ((Math.random() - .5) * 170).toFixed(0) + 'px');
-        dot.style.setProperty('--sz', (2 + Math.random() * 2.6).toFixed(1) + 'px');
-        dot.style.animationDelay = Math.round(t) + 'ms';
-        dot.style.animationDuration = Math.round(750 + Math.random() * 650) + 'ms';
-        sparks.append(dot);
-      }
-      mark.append(sparks);
-    }
     style = make('style', '');
     style.textContent = `
-      #brand-intro[data-intro-engine="engraving-v82"] {background:#050713}
+      #brand-intro[data-intro-engine="nebula-v82"] {background:#050713}
       #brand-intro .ngt82-stage{position:absolute;inset:0;overflow:hidden;pointer-events:none;
         background:radial-gradient(ellipse at 50% 47%,#17132a 0%,#090c19 43%,#03050d 82%)}
       #brand-intro .ngt82-mark{position:absolute;left:50%;top:48%;width:min(78vw,760px,150vh);
         aspect-ratio:838/332;transform:translate(-50%,-50%);overflow:visible}
-      #brand-intro .ngt82-clip,#brand-intro .ngt82-inner,#brand-intro .ngt82-final,#brand-intro .ngt82-motion{
-        position:absolute;inset:0;width:100%;height:100%}
-      #brand-intro .ngt82-clip{overflow:hidden;contain:paint;will-change:transform;
-        transform:translate3d(-98%,0,0);animation:ngt82Reveal ${total}ms linear both}
-      #brand-intro .ngt82-inner,#brand-intro .ngt82-final{object-fit:contain;max-width:none;max-height:none}
-      #brand-intro .ngt82-inner{will-change:transform;transform:translate3d(98%,0,0);
-        animation:ngt82Image ${total}ms linear both}
-      #brand-intro .ngt82-motion{will-change:transform,opacity;
-        animation:ngt82Motion ${total}ms linear both;transition:opacity .25s ease}
-      #brand-intro .ngt82-lightfront{position:absolute;top:0;left:0;width:0;height:0}
-      #brand-intro .ngt82-edge{position:absolute;left:-1px;top:-16vh;width:2px;height:32vh;
-        background:linear-gradient(180deg,transparent,rgba(147,221,237,.55) 30%,#fff 50%,rgba(199,136,255,.55) 70%,transparent);
-        filter:blur(.4px);opacity:.85}
-      #brand-intro .ngt82-sparks{position:absolute;inset:0;overflow:visible;pointer-events:none}
-      #brand-intro .ngt82-dot{position:absolute;width:var(--sz);height:var(--sz);border-radius:50%;
-        background:var(--tint);box-shadow:0 0 6px var(--tint),0 0 14px var(--tint);opacity:0;
-        will-change:transform,opacity;animation:ngt82Dot 1s cubic-bezier(.16,.7,.3,1) both}
-      @keyframes ngt82Dot{0%{transform:translate(var(--dx),var(--dy)) scale(.4);opacity:0}
-        30%{opacity:1}70%{opacity:.9}
-        100%{transform:translate(0,0) scale(.55);opacity:0}}
+      #brand-intro .ngt82-final{position:absolute;inset:0;width:100%;height:100%;
+        object-fit:contain;max-width:none;max-height:none;transition:opacity .55s ease}
+      #brand-intro .ngt82-nebula{position:absolute;left:-25%;top:-55%;width:150%;height:210%;
+        pointer-events:none}
       @keyframes ngt82Formed{0%{filter:brightness(1.9) drop-shadow(0 0 26px rgba(147,221,237,.85))}
         55%{filter:brightness(1.25) drop-shadow(0 0 14px rgba(199,136,255,.55))}
         100%{filter:brightness(1) drop-shadow(0 0 0 rgba(0,0,0,0))}}
-      #brand-intro .ngt82-spark{position:absolute;left:-32px;top:-32px;width:64px;height:64px;
-        border-radius:50%;background:radial-gradient(circle,#fff 0 2%,#fff1b3 5%,#97e1ffbf 10%,#1cb4ef55 23%,#a952aa25 42%,transparent 67%);
-        will-change:transform,opacity;animation:ngt82Pulse .62s ease-in-out infinite alternate}
-      #brand-intro .ngt82-worker{position:absolute;left:-12%;top:-12%;width:124%;height:124%;
-        pointer-events:none}
-      #brand-intro .ngt82-reduced .ngt82-clip,#brand-intro .ngt82-reduced .ngt82-inner,
-      #brand-intro .ngt82-reduced .ngt82-motion{animation:none}
-      #brand-intro .ngt82-reduced .ngt82-clip{transform:translateX(-5%)}
-      #brand-intro .ngt82-reduced .ngt82-inner{transform:translateX(5%)}
-      #brand-intro .ngt82-reduced .ngt82-motion{display:none}
-      #brand-intro .ngt82-gentle .ngt82-spark{animation:none}
-      @keyframes ngt82Reveal{${revealFrames.join('')}}
-      @keyframes ngt82Image{${imageFrames.join('')}}
-      @keyframes ngt82Motion{${tipFrames.join('')}}
-      @keyframes ngt82Pulse{from{transform:scale(.75);opacity:.78}to{transform:scale(1.15);opacity:1}}
-      @keyframes ngt82Trail{from{opacity:.45}to{opacity:1}}
     `;
     document.head.append(style);
-    if (reduced) stage.classList.add('ngt82-reduced');
-    else if (gentle) stage.classList.add('ngt82-gentle');
     overlay.insertBefore(stage, skip);
-    const animationEpoch = performance.timeOrigin + performance.now();
     overlay.dataset.motion = reduced ? 'off' : gentle ? 'gentle' : 'full';
-    // Use the same exact logo already used in production. The original PNG is
-    // only a backup for an unsuccessful network request.
+
     const logoURL = new URL('./intro-logo.webp?v=35', scriptURL).href;
     const backupURL = new URL('../assets/LogoWeb.png', scriptURL).href;
     let backedUp = false;
-    inner.onerror = () => {
+    finalLogo.onerror = () => {
       if (backedUp) { resolvePaint(); return; }
       backedUp = true;
-      inner.src = finalLogo.src = backupURL;
+      finalLogo.src = backupURL;
     };
-    const painted = () => requestAnimationFrame(() => requestAnimationFrame(() => {
-      // Let the browser submit compositor layers before WebGL starts.
+    const onLogo = () => {
       visibleSince = performance.now();
-      setTimeout(resolvePaint, 220);
-    }));
-    inner.addEventListener('load', painted, { once: true });
-    inner.src = finalLogo.src = logoURL;
-    if (inner.complete && inner.naturalWidth) painted();
-
-    overlay.dataset.worker = 'none-light-reveal';
+      if (!simple && ctx) {
+        try {
+          if (buildParticles(finalLogo)) raf = requestAnimationFrame(draw);
+        } catch (error) {
+          console.warn('NGT nebula sampling:', error);
+          particles = [];
+        }
+      }
+      if (simple) {
+        finalLogo.style.visibility = 'visible';
+        finalLogo.style.opacity = '1';
+      }
+      requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolvePaint, 220)));
+    };
+    finalLogo.addEventListener('load', onLogo, { once: true });
+    finalLogo.src = logoURL;
+    if (finalLogo.complete && finalLogo.naturalWidth) onLogo();
   } catch (error) {
-    console.warn('NGT engraving initialization:', error);
-    // A decorative intro must never prevent the actual web application starting.
+    console.warn('NGT nebula initialization:', error);
     end();
   }
 })();
