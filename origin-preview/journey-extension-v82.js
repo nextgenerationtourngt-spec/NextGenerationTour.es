@@ -5,8 +5,6 @@ const originalCatalogue=[
  ['Magic Experience','experiencia-magica.webp','Domina hechizos y descubre enigmas ancestrales.','magic'],
  ['Batalla campal','batalla-campal.webp','Revive batallas históricas en tu entorno real.','battle'],
  ['Experiencia infantil','experiencia-infantil.webp','Descubre, juega y aprende mediante desafíos interactivos.','kids'],
- ['Experiencia museográfica','experiencia-museografica.webp','Convierte el museo en un relato museográfico inmersivo donde cada pieza revela su contexto.','museum'],
- ['Experiencia taína','experiencia-taina.webp','Explora símbolos y tradiciones ancestrales.','taino'],
  ['Experiencia de acción','experiencia-accion.webp','Pon a prueba tus reflejos y habilidades.','action']
 ];
 const L=globalThis.NGT_LOCALE||{};
